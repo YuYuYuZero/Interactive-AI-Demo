@@ -2457,8 +2457,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
       g.fillStyle = a > 0.5 ? '#ffd7b4' : '#aab4c1'; g.fillRect(p.x, base - hgt, p.w, hgt);
       g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillRect(p.x, base - hgt, p.w, 1);
       g.globalAlpha = 0.4 + 0.6 * a; g.strokeStyle = a > 0.5 ? '#ffe3cc' : '#c9d1db'; g.lineWidth = 1.4;
-      glyph(g, p.ch, p.x + p.w / 2, base - 17 - (RM ? 0 : Math.sin(gt * 0.05 + p.x) * 1.5), 4); g.stroke();
+      var gy = base - 17 - (RM ? 0 : Math.sin(gt * 0.05 + p.x) * 1.5);
+      glyph(g, p.ch, p.x + p.w / 2, gy, 4); g.stroke();
       g.globalAlpha = 1;
+      var hs = w.L.chan[p.ch];
+      if (hs && hs.hold) {   // 延时板（「余温」）：光圈；松开后沿光圈倒数剩余时间
+        g.strokeStyle = 'rgba(63,224,255,0.45)'; g.lineWidth = 1.2;
+        g.beginPath(); g.arc(p.x + p.w / 2, gy, 9, 0, Math.PI * 2); g.stroke();
+        var left = w.holdT[p.ch] / hs.hold;
+        if (left > 0 && !p.pressed) {
+          g.strokeStyle = COL.cold; g.lineWidth = 2.2;
+          g.beginPath(); g.arc(p.x + p.w / 2, gy, 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left); g.stroke();
+        }
+      }
     });
   }
   function drawDoors(g, w) {
@@ -2473,9 +2484,21 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
         var y = d.y + i * sh - f * (i + 1) * sh;
         g.fillStyle = cyc ? '#2d2a3d' : '#29303a'; g.fillRect(d.x + 5, y + 1, d.w - 10, sh - 2);
         g.fillStyle = cyc ? '#7f70c4' : '#5d6878'; g.fillRect(d.x + 5, y + 1, d.w - 10, 1.2);
+        if (d.inv) {   // 反向门：斜纹（压力板按下时关上）
+          g.save(); g.beginPath(); g.rect(d.x + 5, y + 2.2, d.w - 10, sh - 3.2); g.clip();
+          g.strokeStyle = 'rgba(255,138,61,0.32)'; g.lineWidth = 2;
+          for (var sx = -sh; sx < d.w; sx += 7) { g.beginPath(); g.moveTo(d.x + sx, y + sh); g.lineTo(d.x + sx + sh, y); g.stroke(); }
+          g.restore();
+        }
         if (i === Math.floor(segs / 2) - 1 || segs === 1) { g.strokeStyle = lit ? '#ffe3cc' : (cyc ? '#b9a8ff' : '#9aa6b5'); g.lineWidth = 1.3; glyph(g, d.ch, d.x + d.w / 2, y + sh / 2 + sh / 2, 4.2); g.stroke(); }
       }
       g.restore();
+      if (d.inv) {   // 反向门开着时门洞里也留一层淡斜纹，一眼认得出
+        g.save(); g.beginPath(); g.rect(d.x + 4, d.y, d.w - 8, d.h); g.clip();
+        g.strokeStyle = 'rgba(255,138,61,0.16)'; g.lineWidth = 2;
+        for (var sy = -d.w; sy < d.h + d.w; sy += 8) { g.beginPath(); g.moveTo(d.x, d.y + sy + d.w); g.lineTo(d.x + d.w, d.y + sy); g.stroke(); }
+        g.restore();
+      }
       g.fillStyle = '#3a424d'; g.fillRect(d.x + 1.5, d.y, 2.5, d.h); g.fillRect(d.x + d.w - 4, d.y, 2.5, d.h);
       g.fillStyle = lit ? '#ffd2ad' : '#4a3038';
       g.fillRect(d.x + 1.5, d.y + 2, 2.5, 4); g.fillRect(d.x + d.w - 4, d.y + 2, 2.5, 4);
