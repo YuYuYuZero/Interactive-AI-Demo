@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f6f1e7">
+<meta name="apple-mobile-web-app-title" content="Star Slide">
+<title>Star Slide</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 12l11 23 25 3-18 17 5 25-23-12-23 12 5-25-18-17 25-3z' fill='%23fad0d9' stroke='%23eba3b5' stroke-width='14' stroke-linejoin='round'/%3E%3Cpath d='M50 12l11 23 25 3-18 17 5 25-23-12-23 12 5-25-18-17 25-3z' fill='%23fad0d9' stroke='%23fad0d9' stroke-width='9' stroke-linejoin='round'/%3E%3Cellipse cx='40' cy='50' rx='5' ry='6.5' fill='%231e1f2b'/%3E%3Cellipse cx='60' cy='50' rx='5' ry='6.5' fill='%231e1f2b'/%3E%3Ccircle cx='39' cy='47.5' r='2' fill='%23fff'/%3E%3Ccircle cx='59' cy='47.5' r='2' fill='%23fff'/%3E%3Cpath d='M45 59q5 5 10 0' stroke='%23c9424f' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;background:#f6f1e7;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#33364d}
+#app{position:relative;max-width:520px;height:100%;margin:0 auto;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+button{font-family:inherit;border:none;cursor:pointer;outline:none}
+.btn{background:#33364d;color:#fff;border-radius:16px;padding:14px 26px;font-size:18px;font-weight:700;box-shadow:0 4px 0 #1d1f2e;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1d1f2e}
+.btn.light{background:#fff;color:#33364d;box-shadow:0 4px 0 #d8cfbf}
+.btn.coral{background:#ff5e62;box-shadow:0 4px 0 #c9393d}
+.icon{width:44px;height:44px;border-radius:14px;background:#fff;box-shadow:0 3px 0 #d8cfbf;font-size:20px;display:flex;align-items:center;justify-content:center;color:#33364d}
+.icon:active{transform:translateY(2px);box-shadow:0 1px 0 #d8cfbf}
+.icon .lbl{font-size:10px;display:block;margin-top:-2px}
+/* home */
+#home{align-items:center;justify-content:center;gap:18px;padding:30px}
+#home h1{font-size:50px;letter-spacing:1px;margin-top:-30px;font-family:"Arial Rounded MT Bold","Segoe UI",-apple-system,sans-serif;font-weight:900;white-space:nowrap}
+#home h1 span{-webkit-text-stroke:2px #33364d;text-shadow:0 4px 0 #33364d}
+#home h1 span:nth-child(1){color:#ff9cbd}#home h1 span:nth-child(2){color:#8cc8ef}
+/* 语言切换 */
+.lang{display:flex;background:#fff;border-radius:14px;box-shadow:0 3px 0 #d8cfbf;padding:3px;height:36px;align-items:center;flex-shrink:0}
+.lang b{font-size:12px;font-weight:800;color:#b0a896;padding:0 7px;line-height:30px;border-radius:11px}
+.lang b.on{background:#33364d;color:#fff}
+#home .lang{position:absolute;top:14px;right:14px}
+#home .sub{color:#8a8473;font-size:15px;margin-bottom:6px;text-align:center}
+#homeCanvas{width:260px;height:170px}
+#home .row{display:flex;gap:12px}
+#home .foot{position:absolute;bottom:18px;font-size:12px;color:#b0a896}
+/* select */
+#select{padding:14px 14px 0}
+#select .top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#select .top h2{flex:1;font-size:20px}
+#select .stars{font-weight:700;color:#e0a100}
+#chapters{flex:1;overflow-y:auto;padding-bottom:30px}
+.chap{background:#fff;border-radius:18px;padding:12px;margin-bottom:12px;box-shadow:0 3px 0 #e4dccd}
+.chap h3{font-size:15px;margin-bottom:2px}
+.chap p{font-size:12px;color:#8a8473;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.lv{aspect-ratio:1;border-radius:12px;font-size:17px;font-weight:800;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.lv small{font-size:12px;line-height:1;margin-top:4px;color:#fff3c4;display:flex}
+.lv.lock{background:#ddd5c5!important;color:#b9b09e;box-shadow:none}
+.toggle{font-size:12px;color:#8a8473;display:flex;align-items:center;gap:6px;justify-content:center;padding:6px 0 12px}
+/* game */
+#game .bar{display:flex;align-items:center;gap:8px;padding:12px 12px 4px}
+#game .title{flex:1;text-align:center;line-height:1.2}
+#game .title b{font-size:17px;display:block}
+#game .title span{font-size:12px;color:#8a8473}
+#game .info{display:flex;justify-content:space-between;align-items:center;padding:4px 18px;font-size:14px;color:#6b6656}
+#game .info b{color:#33364d;font-size:18px}
+#prog{height:8px;border-radius:4px;background:#e7dfd0;margin:2px 18px 0;overflow:hidden}
+#progIn{height:100%;width:0;background:linear-gradient(90deg,#ff5e62,#ffb627,#20c4b0);transition:width .2s}
+#board{flex:1;position:relative;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+#tip{min-height:44px;padding:4px 22px 6px;text-align:center;font-size:13px;color:#7a7462;line-height:1.5}
+#game .tools{display:flex;justify-content:center;gap:16px;padding:6px 0 18px}
+#game .tools .icon{width:62px;height:52px;flex-direction:column;font-size:19px}
+#shop.on ~ #toast{top:auto;bottom:40px}
+#toast{position:absolute;left:50%;top:132px;z-index:12;transform:translateX(-50%) translateY(-20px);background:#33364d;color:#fff;padding:10px 18px;border-radius:14px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;z-index:5}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+/* modal */
+.mask{position:absolute;inset:0;background:rgba(40,42,60,.45);display:none;align-items:center;justify-content:center;z-index:10;padding:24px}
+.mask.on{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.card{background:#fffaf1;border-radius:24px;padding:24px 22px;width:100%;max-width:340px;text-align:center;box-shadow:0 8px 0 #d8cfbf;animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.7)}}
+.card h2{font-size:24px;margin-bottom:8px}
+.card p{font-size:14px;color:#6b6656;line-height:1.6;margin-bottom:16px}
+.card .bigstars{margin:6px 0 8px;line-height:1}
+.card .bigstars i{font-style:normal;color:#e4dccd;display:inline-block}
+.card .bigstars i.on{color:#ffb627;animation:star .4s cubic-bezier(.3,1.8,.5,1) backwards}
+@keyframes star{from{transform:scale(0) rotate(-90deg)}}
+.card .row{display:flex;gap:10px;justify-content:center}
+.card canvas{width:220px;height:120px;margin:0 auto 10px;display:block}
+/* 鼓励大字 */
+#cheer{will-change:transform,opacity;position:absolute;left:0;right:0;top:36%;text-align:center;pointer-events:none;z-index:6;opacity:0}
+#cheer b{display:block;font-size:50px;font-weight:900;font-style:italic;letter-spacing:1px;color:var(--cc,#ffd23f);-webkit-text-stroke:2.5px #33364d;text-shadow:0 5px 0 #33364d}
+#cheer small{display:inline-block;margin-top:6px;font-size:14px;font-weight:700;color:#fff;background:#33364d;border-radius:10px;padding:2px 10px}
+#cheer.on{animation:cheer 1.35s ease-out forwards}
+@keyframes cheer{0%{opacity:0;transform:scale(.3) rotate(-10deg)}14%{opacity:1;transform:scale(1.25) rotate(4deg)}26%{transform:scale(1) rotate(0)}72%{opacity:1;transform:translateY(-8px)}100%{opacity:0;transform:translateY(-40px)}}
+/* Bonus Time */
+#bonus{position:absolute;inset:0;z-index:9;display:none;background:radial-gradient(circle at 50% 25%,#45478a,#1b1c33 70%);overflow:hidden}
+#bonus.on{display:block;animation:fade .3s}
+#bcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+#bonus .bhead{position:absolute;top:18px;left:0;right:0;text-align:center;color:#fff;pointer-events:none}
+#bTitle{will-change:transform;display:block;font-size:38px;font-weight:900;font-style:italic;color:#ffd23f;-webkit-text-stroke:1.5px #7a4b00;text-shadow:0 4px 0 #7a4b00;animation:pop .5s cubic-bezier(.3,1.8,.5,1)}
+#bonus .bhead span{font-size:14px;opacity:.85}
+#bTime{width:70%;height:10px;margin:10px auto 0;background:rgba(255,255,255,.15);border-radius:5px;overflow:hidden}
+#bTimeIn{height:100%;width:100%;background:linear-gradient(90deg,#ffd23f,#ff7ac6)}
+#bScore{margin-top:8px;font-size:30px;font-weight:900;color:#fff}
+#bSkip{position:absolute;right:16px;bottom:20px;background:rgba(255,255,255,.15);color:#fff;border-radius:12px;padding:8px 14px;font-size:13px}
+/* 星星衣橱 */
+#shop{padding:14px 14px 0}
+#shop .top{display:flex;align-items:center;gap:10px}
+#shop .top h2{flex:1;font-size:20px}
+#shDust{font-weight:800;color:#e09a00}
+#shPrev{width:100%;height:150px;display:block;cursor:pointer;flex-shrink:0}
+#shWho{text-align:center;font-size:12px;color:#8a8473;margin:-2px 0 8px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;padding:8px 0;border-radius:12px;background:#fff;font-weight:800;font-size:14px;color:#8a8473;box-shadow:0 3px 0 #e4dccd}
+.tabs button.on{background:#33364d;color:#fff;box-shadow:0 3px 0 #1d1f2e}
+#shList{flex:1;overflow-y:auto;padding:2px 2px 24px}
+.items{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.item{background:#fff;border-radius:16px;padding:6px 4px 8px;text-align:center;box-shadow:0 3px 0 #e4dccd;position:relative;color:#33364d}
+.item canvas{width:72px;height:72px;display:block;margin:0 auto}
+.item b{display:block;font-size:13px}
+.item span{font-size:12px;color:#e09a00;font-weight:800}
+.item span.own{color:#8a8473;font-weight:600}
+.item.eq{box-shadow:0 0 0 3px #ff8fb4,0 3px 0 #e4dccd}
+.item.eq span{color:#ff5d8f;font-weight:800}
+.item .tag{position:absolute;top:6px;left:6px;font-size:10px;font-style:normal;background:linear-gradient(90deg,#ff8fb4,#ffc94a,#6cb8ea);color:#fff;border-radius:6px;padding:1px 6px;font-weight:800}
+.wish{background:#fff;border-radius:18px;padding:12px 16px 14px;text-align:center;box-shadow:0 3px 0 #e4dccd}
+.wish canvas{width:150px;height:150px;display:block;margin:0 auto}
+.wish h3{font-size:18px;margin-bottom:2px}
+.wish p{font-size:13px;color:#6b6656;margin:4px 0 12px}
+.wish p.odds{font-size:11px;color:#b0a896;margin:12px 0 0}
+#mShop .card canvas{width:140px;height:140px}
+#home .row .btn{padding:14px 18px}
+/* 圆角星形图标（替代原来的文字星号） */
+.st{width:1em;height:1em;display:inline-block;vertical-align:-.13em;fill:currentColor;overflow:visible}
+.st .hl{fill:#fff;opacity:.55}
+.st.off{opacity:.35}.st.off .hl{display:none}
+.lv small .st{width:13px;height:13px;margin:0 .5px}
+.card .bigstars i .st{width:52px;height:52px;margin:0 3px;vertical-align:middle}
+.badge{display:inline-block;background:#33364d;color:#fff;border-radius:8px;padding:2px 10px;font-size:12px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 首页 -->
+  <div id="home" class="screen on">
+    <button class="lang" data-lang></button>
+    <h1><span>Star</span> <span>Slide</span></h1>
+    <div class="sub" data-t="sub"></div>
+    <canvas id="homeCanvas"></canvas>
+    <button class="btn coral" id="btnPlay" data-t="play"></button>
+    <div class="row">
+      <button class="btn light" id="btnSelect" data-t="levels"></button>
+      <button class="btn light" id="btnShop" data-t="closetBtn"></button>
+      <button class="btn light" id="btnSound">🔊</button>
+    </div>
+    <div class="foot" data-t="foot"></div>
+  </div>
+  <!-- 选关 -->
+  <div id="select" class="screen">
+    <div class="top"><button class="icon" id="selBack">←</button><h2 data-t="levels"></h2><button class="icon" id="selShop">👗</button><div class="stars" id="totalStars"></div><button class="lang" data-lang></button></div>
+    <div id="chapters"></div>
+  </div>
+  <!-- 游戏 -->
+  <div id="game" class="screen">
+    <div class="bar">
+      <button class="icon" id="gBack">←</button>
+      <div class="title"><b id="gName">-</b><span id="gChap">-</span></div>
+      <button class="lang" data-lang></button>
+      <button class="icon" id="gSound">🔊</button>
+    </div>
+    <div class="info"><span><span data-t="moves"></span> <b id="gMoves">0</b></span><span id="gPar">三星 ≤ 0 步</span></div>
+    <div id="prog"><div id="progIn"></div></div>
+    <div id="board"><canvas id="cv"></canvas></div>
+    <div id="tip"></div>
+    <div class="tools">
+      <button class="icon" id="gUndo">↶<span class="lbl" data-t="undo"></span></button>
+      <button class="icon" id="gReset">⟲<span class="lbl" data-t="reset"></span></button>
+      <button class="icon" id="gHint">💡<span class="lbl" data-t="hint"></span></button>
+    </div>
+    <div id="cheer"><b>Nice!</b><small></small></div>
+  </div>
+  <!-- 星星衣橱 -->
+  <div id="shop" class="screen">
+    <div class="top"><button class="icon" id="shBack">←</button><h2 data-t="closet"></h2><div id="shDust">✨ 0</div><button class="lang" data-lang></button></div>
+    <canvas id="shPrev"></canvas>
+    <div id="shWho"></div>
+    <div class="tabs" id="shTabs"></div>
+    <div id="shList"></div>
+  </div>
+  <div id="toast"></div>
+  <!-- Bonus Time：每 5 关一次的接星星小游戏 -->
+  <div id="bonus">
+    <canvas id="bcv"></canvas>
+    <div class="bhead"><b id="bTitle">BONUS TIME!</b><span id="bSub"></span><div id="bTime"><div id="bTimeIn"></div></div><div id="bScore">✨ 0</div></div>
+    <button id="bSkip" data-t="skip"></button>
+  </div>
+  <!-- 弹窗 -->
+  <div class="mask" id="mIntro"><div class="card">
+    <div class="badge" id="iBadge"></div>
+    <h2 id="iTitle">-</h2>
+    <canvas id="iCanvas"></canvas>
+    <p id="iText">-</p>
+    <button class="btn coral" id="iGo" data-t="gotIt"></button>
+  </div></div>
+  <div class="mask" id="mWin"><div class="card">
+    <h2 id="wTitle"></h2>
+    <div class="bigstars" id="wStars"></div>
+    <p id="wText">-</p>
+    <div class="row"><button class="btn light" id="wRetry" data-t="retry"></button><button class="btn coral" id="wNext">下一关</button></div>
+  </div></div>
+  <div class="mask" id="mShop"><div class="card">
+    <canvas id="mSCv"></canvas>
+    <h2 id="mSTitle">-</h2>
+    <p id="mSText">-</p>
+    <div class="row"><button class="btn light" id="mSNo"></button><button class="btn coral" id="mSYes"></button></div>
+  </div></div>
+  <div class="mask" id="mEnd"><div class="card">
+    <h2 data-t="allClear"></h2>
+    <p id="eText">-</p>
+    <button class="btn coral" id="eOk" data-t="backSel"></button>
+  </div></div>
+</div>
+
+<script>
+// ============================================================
+// 同步涂涂 · Sync Slide —— 核心规则引擎 + BFS 求解器
+// 游戏运行时与离线关卡生成器共用同一份代码，保证规则一致。
+// ============================================================
+// 关卡字符：
+//   #  墙            .  地板（需涂色）
+//   A B C  球初始位置（所在格为地板，开局即已涂色）
+//   ^ v < >  箭头：球进入后转向（箭头格需涂色）
+//   x  易碎砖：只能进入一次，离开后变成坑（需涂色）
+//   1 2 3  传送门（成对出现），进入后从另一端出来并保持方向（不需涂色）
+// ============================================================
+(function (root) {
+  const DV = [[-1, 0], [1, 0], [0, -1], [0, 1]]; // 0上 1下 2左 3右
+  const DIR_NAMES = ['上', '下', '左', '右'];
+  const ARROW = { '^': 0, 'v': 1, '<': 2, '>': 3 };
+  const T_WALL = 0, T_FLOOR = 1, T_ARROW = 2, T_CRACK = 3, T_PORTAL = 4;
+
+  function parseLevel(rows) {
+    const h = rows.length, w = Math.max(...rows.map(r => r.length));
+    const N = w * h;
+    const type = new Uint8Array(N), adir = new Int8Array(N).fill(-1), partner = new Int32Array(N).fill(-1);
+    const bit = new Int32Array(N).fill(-1);
+    const balls = [];
+    const portals = {};
+    let nPaint = 0;
+    for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
+      const ch = rows[r][c] || '#', i = r * w + c;
+      if (ch === '#' || ch === ' ') { type[i] = T_WALL; continue; }
+      if (ch === '.') type[i] = T_FLOOR;
+      else if (ch in ARROW) { type[i] = T_ARROW; adir[i] = ARROW[ch]; }
+      else if (ch === 'x') type[i] = T_CRACK;
+      else if (ch >= '1' && ch <= '9') { type[i] = T_PORTAL; (portals[ch] = portals[ch] || []).push(i); }
+      else if (ch >= 'A' && ch <= 'D') { type[i] = T_FLOOR; balls[ch.charCodeAt(0) - 65] = i; }
+      else throw new Error('未知字符 ' + ch);
+      if (type[i] !== T_PORTAL) bit[i] = nPaint++;
+    }
+    for (const k in portals) {
+      const p = portals[k];
+      if (p.length !== 2) throw new Error('传送门 ' + k + ' 必须成对');
+      partner[p[0]] = p[1]; partner[p[1]] = p[0];
+    }
+    const bitMask = [];
+    for (let i = 0; i < N; i++) bitMask[i] = bit[i] >= 0 ? (1n << BigInt(bit[i])) : 0n;
+    const full = nPaint > 0 ? (1n << BigInt(nPaint)) - 1n : 0n;
+    let startMask = 0n;
+    for (const b of balls) startMask |= bitMask[b];
+    return { rows, w, h, N, type, adir, partner, bit, bitMask, nPaint, full, balls: balls.filter(b => b !== undefined), startMask };
+  }
+
+  // 计算球从 cell 沿 dir 前进一步的目标。返回 {t, via} 或 null（被地形挡住）
+  function step(L, cell, dir, isPainted) {
+    const r = (cell / L.w) | 0, c = cell % L.w;
+    const nr = r + DV[dir][0], nc = c + DV[dir][1];
+    if (nr < 0 || nc < 0 || nr >= L.h || nc >= L.w) return null;
+    const n = nr * L.w + nc, t = L.type[n];
+    if (t === T_WALL) return null;
+    if (t === T_CRACK && isPainted(n)) return null;
+    if (t === T_PORTAL) {
+      const p = L.partner[n];
+      return { t: p, via: n };
+    }
+    return { t: n, via: -1 };
+  }
+
+  // 模拟一次滑动：所有球同时沿 dir 方向滑行，逐 tick 推进。
+  // 返回 { pos, frames, newly, moved, ballBlock, teleported, arrowUsed }
+  function simulate(L, pos0, mask, dir) {
+    const n = pos0.length;
+    const p = pos0.slice();
+    const d = new Array(n).fill(dir);
+    const moving = new Array(n).fill(true);
+    let m = mask;
+    const isPainted = c => (m & L.bitMask[c]) !== 0n;
+    const seen = pos0.map(() => new Set());
+    const frames = [{ pos: p.slice(), tele: new Array(n).fill(-1) }];
+    let ballBlock = false, teleported = false, arrowUsed = false, moved = false;
+    const newly = [];
+    for (let tick = 0; tick < 400; tick++) {
+      const tgt = new Array(n).fill(-1), via = new Array(n).fill(-1);
+      for (let i = 0; i < n; i++) {
+        if (!moving[i]) continue;
+        const s = step(L, p[i], d[i], isPainted);
+        if (!s) { moving[i] = false; continue; }
+        tgt[i] = s.t; via[i] = s.via;
+      }
+      // 冲突消解：被停住的球挡住 / 两球抢同一格 / 正面对撞
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (let i = 0; i < n; i++) {
+          if (!moving[i]) continue;
+          for (let j = 0; j < n; j++) {
+            if (j === i) continue;
+            let stop = false, both = false;
+            if (!moving[j] && (p[j] === tgt[i] || p[j] === via[i])) stop = true;
+            else if (moving[j] && tgt[j] === tgt[i]) { stop = true; both = true; }
+            else if (moving[j] && p[j] === tgt[i] && tgt[j] === p[i]) { stop = true; both = true; }
+            if (stop) {
+              moving[i] = false; ballBlock = true; changed = true;
+              if (both) moving[j] = false;
+              break;
+            }
+          }
+        }
+      }
+      if (!moving.some(x => x)) break;
+      const tele = new Array(n).fill(-1);
+      for (let i = 0; i < n; i++) {
+        if (!moving[i]) continue;
+        if (via[i] >= 0) { tele[i] = via[i]; teleported = true; }
+        p[i] = tgt[i]; moved = true;
+        const bm = L.bitMask[p[i]];
+        if (bm && !(m & bm)) { m |= bm; newly.push([p[i], i, frames.length]); }
+        if (L.type[p[i]] === T_ARROW) {
+          if (d[i] !== L.adir[p[i]]) arrowUsed = true;
+          d[i] = L.adir[p[i]];
+        }
+        const key = p[i] * 4 + d[i];
+        if (seen[i].has(key)) moving[i] = false; // 箭头死循环保护
+        seen[i].add(key);
+      }
+      frames.push({ pos: p.slice(), tele });
+    }
+    return { pos: p, mask: m, frames, newly, moved, ballBlock, teleported, arrowUsed };
+  }
+
+  function stateKey(pos, mask) {
+    return pos.slice().sort((a, b) => a - b).join(',') + '|' + mask.toString(36);
+  }
+
+  // BFS 全状态搜索。返回最少步数、最优解、可达状态数、死局率等指标。
+  // opts.full=false 时找到解就停（游戏内提示用）。
+  function solve(L, pos0, mask0, opts) {
+    opts = opts || {};
+    const maxStates = opts.maxStates || 200000;
+    const full = opts.full !== false;
+    const pos = [], msk = [], par = [], pdir = [], dep = [];
+    const index = new Map();
+    const radj = []; // 反向边
+    const goals = [];
+    const push = (ps, mk, parent, dir, depth) => {
+      const k = stateKey(ps, mk);
+      let id = index.get(k);
+      if (id !== undefined) return [id, false];
+      id = pos.length; index.set(k, id);
+      pos.push(ps); msk.push(mk); par.push(parent); pdir.push(dir); dep.push(depth); radj.push([]);
+      return [id, true];
+    };
+    push(pos0.slice(), mask0, -1, -1, 0);
+    let best = -1, overflow = false, edges = 0;
+    for (let q = 0; q < pos.length; q++) {
+      if (msk[q] === L.full) { goals.push(q); if (best < 0) { best = q; if (!full) break; } continue; }
+      for (let dir = 0; dir < 4; dir++) {
+        const r = simulate(L, pos[q], msk[q], dir);
+        if (!r.moved) continue;
+        const [id] = push(r.pos, r.mask, q, dir, dep[q] + 1);
+        radj[id].push(q); edges++;
+      }
+      if (pos.length > maxStates) { overflow = true; break; }
+    }
+    const res = { solvable: best >= 0, states: pos.length, overflow, edges };
+    if (best >= 0) {
+      const path = [];
+      for (let s = best; par[s] >= 0; s = par[s]) path.push(pdir[s]);
+      path.reverse();
+      res.minMoves = path.length; res.solution = path;
+    }
+    if (full && !overflow && best >= 0) {
+      // 反向传播：能到达终点的状态为"活"，其余为"死局"
+      const alive = new Uint8Array(pos.length);
+      const st = goals.slice(); for (const g of goals) alive[g] = 1;
+      while (st.length) { const s = st.pop(); for (const pr of radj[s]) if (!alive[pr]) { alive[pr] = 1; st.push(pr); } }
+      let dead = 0; for (let i = 0; i < pos.length; i++) if (!alive[i]) dead++;
+      res.deadStates = dead; res.deadRatio = dead / pos.length;
+      // 开局分支中有多少是"走错一步就死"
+      let firstDead = 0, firstAll = 0;
+      for (let i = 1; i < pos.length; i++) if (par[i] === 0) { firstAll++; if (!alive[i]) firstDead++; }
+      res.firstMoveDead = firstDead; res.firstMoves = firstAll;
+      // 平均每步"正确选项"占比（沿最优路径统计）
+      res.goals = goals.length;
+    }
+    return res;
+  }
+
+  const api = { parseLevel, simulate, solve, stateKey, DIR_NAMES, DV, T_WALL, T_FLOOR, T_ARROW, T_CRACK, T_PORTAL };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.SyncCore = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+const LEVELS = [{"id":1,"chapter":1,"name":"第一次滑行","tip":"滑动屏幕（或方向键），星星会一直滑到撞墙为止。把所有格子涂满！","rows":["#######","#A....#","#####.#","#####.#","#######"],"par":2},{"id":2,"chapter":1,"name":"绕一圈","tip":"星星停不下来，路线要提前想好。","rows":["#######","#A....#","#.###.#","#.....#","#######"],"par":4},{"id":3,"chapter":1,"name":"中途刹车","tip":"墙角可以让你\"刹车\"在中间——利用它。","rows":["########","#A.....#","#.####.#","#.#....#","#.#.####","#...####","########"],"par":6},{"id":4,"chapter":1,"name":"回字形","tip":"","rows":["######","#...A#","#.#..#","#...##","#.####","######"],"par":7},{"id":5,"chapter":1,"name":"小迷宫","tip":"只剩一步也可能是死局，记得用撤销。","rows":["######","##..##","###.##","##..##","#A...#","##...#","######"],"par":7},{"id":6,"chapter":1,"name":"晒太阳","tip":"","rows":["######","#..A.#","#.####","#....#","####.#","####.#","#....#","######"],"par":6},{"id":7,"chapter":1,"name":"之字路","tip":"","rows":["######","#...##","#....#","#A...#","#....#","######"],"par":8},{"id":8,"chapter":1,"name":"岔路口","tip":"","rows":["########","#......#","#.#.##.#","#.#.##.#","#..A...#","########"],"par":6},{"id":9,"chapter":1,"name":"想清楚再滑","tip":"先想好最后一步停在哪里。","rows":["######","#.#..#","#....#","#..A##","#....#","#....#","##...#","######"],"par":12},{"id":10,"chapter":1,"name":"第一章 · 终点","tip":"","rows":["########","###A..##","#####.##","##.....#","##....##","##.#####","#...####","########"],"par":9},{"id":11,"chapter":2,"name":"双星登场","tip":"新机制：一次滑动，所有星星一起动！","rows":["########","#A.....#","######.#","#B.....#","########"],"par":2},{"id":12,"chapter":2,"name":"互相挡路","tip":"星星会被另一颗星星挡住——把同伴当成可移动的墙。","rows":["#######","#.....#","#.###.#","#AB...#","#######"],"par":3},{"id":13,"chapter":2,"name":"镜像舞步","tip":"","rows":["#######","#....B#","#..####","#.A####","#.....#","#.#####","#######"],"par":4},{"id":14,"chapter":2,"name":"跟屁虫","tip":"","rows":["######","#....#","#..#.#","#.BA.#","#....#","#.#..#","######"],"par":6},{"id":15,"chapter":2,"name":"借力停车","tip":"放松一下，享受滑行。","rows":["########","#..#####","#..#####","#..#####","#...####","#...####","#...####","#.AB...#","########"],"par":4},{"id":16,"chapter":2,"name":"休息一下","tip":"","rows":["#######","#.....#","#.##..#","##....#","##.B..#","#A...##","#######"],"par":7},{"id":17,"chapter":2,"name":"错位","tip":"","rows":["########","#.######","#....###","#......#","#####..#","#####A.#","#####B.#","########"],"par":7},{"id":18,"chapter":2,"name":"一前一后","tip":"","rows":["######","#.#..#","#.A..#","#B..##","#...##","#....#","#...##","######"],"par":8},{"id":19,"chapter":2,"name":"同步难题","tip":"","rows":["#######","#..A..#","##.B..#","###.#.#","##....#","#######"],"par":6},{"id":20,"chapter":2,"name":"第二章 · 双星舞","tip":"","rows":["#########","#..A.B..#","#....##.#","##......#","#.......#","#..###..#","#..#....#","#########"],"par":10},{"id":21,"chapter":3,"name":"转角箭头","tip":"新机制：箭头会让星星立刻转向。","rows":["#######","#A...v#","#####.#","#<....#","#######"],"par":2},{"id":22,"chapter":3,"name":"急转弯","tip":"","rows":["#######","#####v#","#####.#","#####.#","#####^#","#####.#","#....A#","#..><<#","#######"],"par":6},{"id":23,"chapter":3,"name":"回旋","tip":"","rows":["######","#..###","#..<.#","#A>.<#","##>..#","######"],"par":7},{"id":24,"chapter":3,"name":"箭头森林","tip":"","rows":["#########","###.#####","#...##.B#","##.A##.##","#>.###>.#","#########"],"par":7},{"id":25,"chapter":3,"name":"指路牌","tip":"箭头也会让星星\"刹车\"——指向墙的箭头会让星星停在上面。","rows":["######","#.v..#","#.^.##","#.A^##","#.#.##","#...##","######"],"par":7},{"id":26,"chapter":3,"name":"顺风车","tip":"","rows":["#######","#..#..#","#...A.#","#..#.##","#...><#","#######"],"par":9},{"id":27,"chapter":3,"name":"迷向","tip":"","rows":["######","####v#","#....#","#.##^#","#...B#","###..#","###v.#","###A.#","###^.#","######"],"par":5},{"id":28,"chapter":3,"name":"风车","tip":"","rows":["#######","#>...##","#A....#","#.##.##","#.>.<##","#######"],"par":5},{"id":29,"chapter":3,"name":"十字路口","tip":"","rows":["#######","#v#####","#v...##","#A<..##","#B..<.#","#######"],"par":9},{"id":30,"chapter":3,"name":"第三章 · 风暴眼","tip":"","rows":["#########","#.<###.A#","#B#####v#","#.#####.#","#><###..#","#########"],"par":5},{"id":31,"chapter":4,"name":"任意门","tip":"新机制：进入传送门，会从另一扇门出来，方向不变。","rows":["#########","#A..1####","#########","####1...#","#######.#","#.......#","#########"],"par":3},{"id":32,"chapter":4,"name":"穿墙术","tip":"","rows":["######","#>.1##","##...#","#....#","#^.A1#","######"],"par":6},{"id":33,"chapter":4,"name":"另一边","tip":"","rows":["#########","#.....12#","#2...##.#","##....A.#","#......1#","#########"],"par":6},{"id":34,"chapter":4,"name":"门后有门","tip":"","rows":["#######","#v###1#","#.###.#","#.###v#","#1..#A#","##B####","##.####","#######"],"par":6},{"id":35,"chapter":4,"name":"虫洞","tip":"星星可以停在传送门出口上。","rows":["#######","#.A..1#","#^#..v#","#.....#","##1B.^#","#######"],"par":4},{"id":36,"chapter":4,"name":"散步","tip":"","rows":["########","##2#.12#","##.#.#.#","##..B..#","#.^...1#","#####A##","########"],"par":6},{"id":37,"chapter":4,"name":"传送阵","tip":"","rows":["#######","#v##1.#","#...#.#","#...#2#","#.#.#.#","#.BA.##","#12#.##","#######"],"par":9},{"id":38,"chapter":4,"name":"时空折叠","tip":"","rows":["#########","#......##","#..######","#.#1#####","#B....1A#","#########"],"par":6},{"id":39,"chapter":4,"name":"迷失之门","tip":"","rows":["#########","#....<.1#","#...B..A#","#..#....#","#.2#1.<2#","#########"],"par":7},{"id":40,"chapter":4,"name":"第四章 · 星际之门","tip":"","rows":["#######","#A>..1#","#.##v.#","#..#..#","#1B...#","#######"],"par":4},{"id":41,"chapter":5,"name":"小心脚下","tip":"新机制：易碎砖只能踩一次，离开后变成坑。死胡同要留到最后！","rows":["#######","#A....#","#.###.#","#.....#","#####x#","#####.#","#######"],"par":6},{"id":42,"chapter":5,"name":"薄冰","tip":"","rows":["#######","###.###","#A#.xv#","#.#x#x#","#...x.#","#######"],"par":6},{"id":43,"chapter":5,"name":"过河拆桥","tip":"","rows":["########","#x.xxxx#","#..###1#","#......#","#.....<#","#1.^.A##","########"],"par":9},{"id":44,"chapter":5,"name":"一次机会","tip":"","rows":["########","#.####A#","#.####x#","#x####x#","#..##v.#","#.B##x.#","########"],"par":4},{"id":45,"chapter":5,"name":"冰面漫步","tip":"易碎砖留给最后一趟。","rows":["#########","####>A..#","###....x#","#.1.#####","#^#######","#xx.1..##","#########"],"par":7},{"id":46,"chapter":5,"name":"断桥","tip":"","rows":["########","#x.x#xx#","#v.....#","#x.....#","###....#","#A.....#","#....<B#","########"],"par":11},{"id":47,"chapter":5,"name":"有去无回","tip":"","rows":["#########","##1###x##","##v###C##","#Ax###.1#","#x^.##Bx#","#########"],"par":6},{"id":48,"chapter":5,"name":"三思","tip":"","rows":["########","#.######","#.###.##","#x##x..#","#x.C.#.#","##.A.B##","##x##v##","##x...##","########"],"par":7},{"id":49,"chapter":5,"name":"碎裂回廊","tip":"","rows":["#########","#.xx....#","#1##..###","#.x#....#","#^......#","#B....#x#","#..A#.>1#","#x.##.###","#########"],"par":11},{"id":50,"chapter":5,"name":"终章 · 万物归一","tip":"最终关：三颗星星，全部机制。祝你好运！","rows":["########","#.##.#.#","#..x..B#","#..#...#","#....#.#","##...x.#","#....#x#","#x.A.xC#","########"],"par":9}];
+(function () {
+'use strict';
+const C = window.SyncCore;
+const $ = id => document.getElementById(id);
+const BALL = ['#ff8fb4', '#6cb8ea', '#ffc94a', '#b9a8ff'];
+const PAINT = ['#ffe0ea', '#c6e5f8', '#ffe39a', '#d4ccff'];
+const PORTAL = ['#7b6cf6', '#ff7ac6', '#3aa0ff'];
+const CH_COLOR = ['#ff7eaa', '#4fa8e0', '#ffb627', '#7b6cf6', '#33364d'];
+
+// ---------- 双语文案（中文 / English） ----------
+const I18N = {
+  zh: {
+    sub: '一划，群星出发 · 50 关点亮夜空的解谜', play: '开始游戏', levels: '选择关卡',
+    foot: '滑动屏幕 / 方向键操作 · Z 撤销 · R 重来 · H 提示', moves: '步数', undo: '撤销', reset: '重来', hint: '提示',
+    skip: '跳过 ›', gotIt: '知道了', retry: '重玩', next: '下一关', finish: '完成', allClear: '🎉 全部通关！', backSel: '回到选关',
+    badgeRule: '玩法', badgeNew: '新机制', unlockAll: '试玩模式：解锁全部关卡',
+    lvName: (id, n) => `第 ${id} 关 · ${n}`, par: p => `三星 ≤ ${p} 步`,
+    dead: '😵 已经无解了——点「撤销」退一步试试', thinking: '思考中…', dirs: ['上', '下', '左', '右'],
+    hintTo: (d, n) => `💡 试试向<b>${d}</b>滑（还需 ${n} 步）`, deadNow: '😵 当前已无解，先撤销吧', tooHard: '情况太复杂了，试试重来',
+    triple: '三星同步', double: '双星同步', lit: n => '一划点亮 ' + n + ' 格', nice: '漂亮',
+    streak: n => n + ' 连完美！', boss: 'Boss 击破！', w3: ['精彩', '完美', '了不起'], great: '很棒', done: '过关',
+    winT: ['过关！', '很棒！', '完美！'], winText: (m, p) => `用了 <b>${m}</b> 步（三星目标 ≤ ${p} 步）`,
+    tryLess: '再试试更少的步数？', optimal: '你找到了最优解！',
+    bonusGot: n => `✨ Bonus Time 收集了 <b>${n}</b> 颗星尘`, bonusNext: '下一关过后有 Bonus Time！',
+    endText: (n, t, mx) => `你完成了全部 ${n} 关，共获得 <b>${t}</b> / ${mx} 颗星。<br>感谢游玩！`,
+    bSub: '点击掉落的星星！彩虹星 +5', bEnd: ['星尘大丰收', '手速惊人', '收集完成'], bGot: n => ' · 获得 ' + n + ' 颗星尘',
+    chapters: [
+      ['第一章 · 初次滑行', '一颗星星，一直滑到撞墙为止。'],
+      ['第二章 · 双星同步', '一次滑动，所有星星一起动。同伴就是会动的墙。'],
+      ['第三章 · 转向箭头', '踩上箭头立刻转向，指向墙的箭头会让星星停下。'],
+      ['第四章 · 传送门', '进门出门，方向不变。'],
+      ['第五章 · 易碎地砖', '只能踩一次。走错顺序就回不去了。'],
+    ],
+    intro: {
+      1: ['欢迎来到 Star Slide', '滑动屏幕（电脑用方向键），星星会<b>一直滑到撞墙</b>才停下。<br>经过的格子都会被点亮——<b>点亮所有格子</b>就过关！'],
+      11: ['双星同步', '现在有两颗星星了。<br><b>一次滑动，所有星星同时朝同一方向滑行。</b><br>星星会被另一颗星星挡住——善用这一点！'],
+      21: ['转向箭头', '星星踩上箭头会<b>立刻转向</b>箭头的方向。<br>箭头格也需要涂色。'],
+      31: ['传送门', '进入一扇门，就会从<b>同色的另一扇门</b>出来，<b>方向保持不变</b>。<br>门本身不需要涂色。'],
+      41: ['易碎地砖', '有裂纹的砖<b>只能踩一次</b>，星星离开后它就碎成坑，再也过不去。<br>想好顺序，必要时用撤销！'],
+    },
+  },
+  en: {
+    sub: 'One swipe, every star goes · 50 puzzles to light up the night', play: 'Play', levels: 'Levels',
+    foot: 'Swipe / arrow keys · Z undo · R reset · H hint', moves: 'Moves', undo: 'Undo', reset: 'Reset', hint: 'Hint',
+    skip: 'Skip ›', gotIt: 'Got it!', retry: 'Retry', next: 'Next', finish: 'Finish', allClear: '🎉 All Clear!', backSel: 'Back to Levels',
+    badgeRule: 'How to play', badgeNew: 'New!', unlockAll: 'Trial mode: unlock all levels',
+    lvName: (id, n) => `Level ${id} · ${n}`, par: p => `3${starIcon()} ≤ ${p} moves`,
+    dead: '😵 No way out now — tap Undo to step back', thinking: 'Thinking…', dirs: ['UP', 'DOWN', 'LEFT', 'RIGHT'],
+    hintTo: (d, n) => `💡 Try swiping <b>${d}</b> (${n} moves left)`, deadNow: '😵 No solution from here — undo first', tooHard: 'Too complex — try a reset',
+    triple: 'Triple sync', double: 'Twin sync', lit: n => n + ' tiles in one swipe', nice: 'Nice move',
+    streak: n => n + ' perfect in a row!', boss: 'Boss cleared!', w3: ['Brilliant', 'Flawless', 'Superb'], great: 'Well played', done: 'Cleared',
+    winT: ['Cleared!', 'Great!', 'Perfect!'], winText: (m, p) => `You used <b>${m}</b> moves (3${starIcon()} target ≤ ${p})`,
+    tryLess: 'Can you do it in fewer moves?', optimal: 'You found the best solution!',
+    bonusGot: n => `✨ Bonus Time: <b>${n}</b> stardust collected`, bonusNext: 'Bonus Time after the next level!',
+    endText: (n, t, mx) => `You cleared all ${n} levels and earned <b>${t}</b> / ${mx} stars.<br>Thanks for playing!`,
+    bSub: 'Tap the falling stars! Rainbow star +5', bEnd: ['Stardust jackpot', 'Lightning fingers', 'All collected'], bGot: n => ' · ' + n + ' stardust',
+    chapters: [
+      ['Chapter 1 · First Slide', 'One star slides until it hits a wall.'],
+      ['Chapter 2 · Twin Stars', 'One swipe moves every star. Your partner is a moving wall.'],
+      ['Chapter 3 · Arrows', 'Arrows turn stars instantly. An arrow facing a wall stops the star.'],
+      ['Chapter 4 · Portals', 'In one door, out the other — same direction.'],
+      ['Chapter 5 · Fragile Tiles', 'Each can be crossed once. Wrong order, no way back.'],
+    ],
+    intro: {
+      1: ['Welcome to Star Slide', 'Swipe the screen (arrow keys on PC). The star <b>slides until it hits a wall</b>.<br>Every tile it passes lights up — <b>light up every tile</b> to win!'],
+      11: ['Twin Stars', 'Now there are two stars.<br><b>One swipe moves every star in the same direction.</b><br>A star can be blocked by the other one — use that!'],
+      21: ['Arrows', 'A star stepping on an arrow <b>turns instantly</b> to face it.<br>Arrow tiles need lighting too.'],
+      31: ['Portals', 'Enter one door and pop out of <b>the other door of the same color</b>, <b>keeping your direction</b>.<br>Doors don\'t need lighting.'],
+      41: ['Fragile Tiles', 'Cracked tiles <b>can be crossed only once</b> — after the star leaves, they break into holes.<br>Plan your order, and undo when needed!'],
+    },
+  },
+};
+// 关卡名与提示的英文版（中文版在关卡数据里）
+const LV_EN = {
+  1: ['First Slide', 'Swipe (or use arrow keys). The star slides until it hits a wall. Light up every tile!'],
+  2: ['Loop Around', "The star can't stop midway — plan your route ahead."], 3: ['Wall Brakes', 'Corners let you "brake" midway — use them.'],
+  4: ['Square Spiral'], 5: ['Little Maze', 'Even one move from the end can be a dead end. Remember Undo.'], 6: ['Sunbathing'], 7: ['Zigzag'],
+  8: ['Fork in the Road'], 9: ['Think First', 'Decide where your last move should stop.'], 10: ['Chapter 1 · Finale'],
+  11: ['Twin Debut', 'New: one swipe moves every star together!'], 12: ['Roadblock', 'Stars block each other — treat your partner as a moving wall.'],
+  13: ['Mirror Steps'], 14: ['Tagalong'], 15: ['Borrowed Brakes', 'Relax and enjoy the slide.'], 16: ['Take a Break'], 17: ['Offset'],
+  18: ['Follow the Leader'], 19: ['Sync Puzzle'], 20: ['Chapter 2 · Twin Dance'],
+  21: ['Corner Arrows', 'New: arrows turn stars instantly.'], 22: ['Sharp Turn'], 23: ['Boomerang'], 24: ['Arrow Forest'],
+  25: ['Signposts', 'Arrows can brake too — an arrow facing a wall stops the star on it.'], 26: ['Free Ride'], 27: ['Lost Bearings'],
+  28: ['Windmill'], 29: ['Intersection'], 30: ['Chapter 3 · Eye of the Storm'],
+  31: ['Any Door', 'New: enter a portal, exit the other one, same direction.'], 32: ['Through Walls'], 33: ['The Other Side'],
+  34: ['Doors Behind Doors'], 35: ['Wormhole', 'Stars can stop on a portal exit.'], 36: ['Stroll'], 37: ['Teleport Array'],
+  38: ['Space Fold'], 39: ['Lost Gates'], 40: ['Chapter 4 · Stargate'],
+  41: ['Watch Your Step', 'New: fragile tiles break after one crossing. Save dead ends for last!'], 42: ['Thin Ice'], 43: ['Burn the Bridge'],
+  44: ['One Chance'], 45: ['Ice Walk', 'Save the fragile tiles for the final trip.'], 46: ['Broken Bridge'], 47: ['No Return'],
+  48: ['Think Twice'], 49: ['Cracked Corridor'], 50: ['Finale · All as One', 'Final level: three stars, every mechanic. Good luck!'],
+};
+Object.assign(I18N.zh, {
+  closet: '星星衣橱', closetBtn: '👗 衣橱', tabs: ['颜色', '头饰', '配饰', '星愿'],
+  who: n => `点星星切换 · 正在打扮${n ? '右边' : '左边'}那颗`, owned: '已拥有', wearing: '穿戴中', secret: '隐藏款', secretHow: '星愿获得',
+  item: { pink: '粉粉', blue: '蓝蓝', yellow: '柠檬黄', green: '薄荷绿', black: '夜空黑', rainbow: '彩虹星', bow: '蝴蝶结', flower: '小花', party: '派对帽', witch: '魔法帽', crown: '小皇冠', glasses: '圆框眼镜', shades: '酷酷墨镜', scarf: '条纹围巾', bowtie: '小领结' },
+  buyT: n => `兑换「${n}」？`, buyText: (p, d) => `花费 <b>✨${p}</b> 星尘（你有 ✨${d}）`, buy: '兑换', cancel: '再想想',
+  poor: n => `星尘不够，还差 ✨${n}，去 Bonus Time 多接点星星吧`, got: n => `获得「${n}」，已经穿上啦！`,
+  wishTitle: '星愿池', wishBtn: p => `许愿一次 ✨${p}`, pity: n => `再许愿 ${n} 次，必得隐藏款彩虹星`, wishDone: '彩虹星已收入衣橱！许愿还能抽到装扮',
+  wishOdds: '彩虹星 6%（第 15 次保底）· 未拥有的装扮 40% · 其余返还 5~15 星尘', allDone: '衣橱已集齐！',
+  gRainbow: '🌈 隐藏款：彩虹星！', gItem: n => `获得「${n}」`, gNew: '新装扮已放进衣橱', gDustT: '小小星愿', gDust: n => `星尘返还 <b>✨${n}</b>，下次好运！`, ok: '好的', wearNow: '穿上',
+  clearDust: n => `✨ 新获得星星奖励 +${n} 星尘`,
+});
+Object.assign(I18N.zh, { sndAll: '🔊 音乐和音效：开', sndFx: '🔉 只开音效', sndOff: '🔇 静音' });
+Object.assign(I18N.en, { sndAll: '🔊 Music & sound on', sndFx: '🔉 Sound effects only', sndOff: '🔇 Muted' });
+Object.assign(I18N.en, {
+  closet: 'Star Closet', closetBtn: '👗 Closet', tabs: ['Colors', 'Hats', 'Extras', 'Wish'],
+  who: n => `Tap a star to switch · Dressing the ${n ? 'right' : 'left'} one`, owned: 'Owned', wearing: 'Wearing', secret: 'Secret', secretHow: 'Wish only',
+  item: { pink: 'Pink', blue: 'Blue', yellow: 'Lemon', green: 'Mint', black: 'Midnight', rainbow: 'Rainbow', bow: 'Bow', flower: 'Flower', party: 'Party Hat', witch: 'Wizard Hat', crown: 'Crown', glasses: 'Round Glasses', shades: 'Shades', scarf: 'Scarf', bowtie: 'Bow Tie' },
+  buyT: n => `Get "${n}"?`, buyText: (p, d) => `Costs <b>✨${p}</b> stardust (you have ✨${d})`, buy: 'Get it', cancel: 'Not now',
+  poor: n => `Need ✨${n} more — catch more stars in Bonus Time!`, got: n => `Got "${n}" — now wearing it!`,
+  wishTitle: 'Wishing Well', wishBtn: p => `Make a wish ✨${p}`, pity: n => `Rainbow Star guaranteed within ${n} wishes`, wishDone: 'Rainbow Star collected! Wishes still give items',
+  wishOdds: 'Rainbow Star 6% (guaranteed by wish 15) · new item 40% · otherwise 5–15 stardust back', allDone: 'Closet complete!',
+  gRainbow: '🌈 Secret: Rainbow Star!', gItem: n => `You got "${n}"`, gNew: 'Added to your closet', gDustT: 'A little wish', gDust: n => `<b>✨${n}</b> stardust back. Better luck next time!`, ok: 'OK', wearNow: 'Wear it',
+  clearDust: n => `✨ New stars bonus: +${n} stardust`,
+});
+let T = I18N.zh;
+const INTRO_DEMO = { 1: 'slide', 11: 'sync', 21: 'arrow', 31: 'portal', 41: 'crack' };
+const isEn = () => T === I18N.en;
+const lvName = l => isEn() ? LV_EN[l.id][0] : l.name;
+const lvTip = l => isEn() ? (LV_EN[l.id][1] || '') : (l.tip || '');
+
+// ---------- 存档 ----------
+const SAVE_KEY = 'syncslide_v1';
+let save = { stars: {}, sound: true, all: false };
+try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) {}
+save.own = Object.assign({ pink: 1, blue: 1 }, save.own);
+if (!Array.isArray(save.wear) || save.wear.length < 2) save.wear = [{ c: 'pink' }, { c: 'blue' }];
+const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+const cleared = () => Object.keys(save.stars).length;
+const maxUnlocked = () => {
+  if (save.all) return LEVELS.length;
+  let m = 1; while (save.stars[m]) m++; return Math.min(m, LEVELS.length);
+};
+
+// ---------- 音频（WebAudio 实时合成，无外部资源）：音效 + 背景音乐 ----------
+// 所有声音经过一个压缩器再输出，听起来更饱满、更"有劲"
+let actx = null, sfxBus = null, musBus = null, noiseBuf = null;
+function ac() {
+  if (!actx) {
+    try {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = actx.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = .003; comp.release.value = .15;
+      comp.connect(actx.destination);
+      sfxBus = actx.createGain(); sfxBus.gain.value = 1; sfxBus.connect(comp);
+      musBus = actx.createGain(); musBus.gain.value = 0; musBus.connect(comp);
+      noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    } catch (e) { actx = null; }
+  }
+  if (actx && actx.state === 'suspended') actx.resume();
+  return actx;
+}
+// 单个音：t0 为绝对时间（不传则立刻）；快速起音 + 指数衰减，听起来更"弹"
+function voice(freq, dur, type, vol, slide, t0, bus) {
+  const a = ac(); if (!a) return;
+  const t = t0 || a.currentTime, o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + .006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(bus || sfxBus); o.start(t); o.stop(t + dur + .02);
+}
+function noise(dur, vol, f0, f1, t0, bus, q) {
+  const a = ac(); if (!a) return;
+  const t = t0 || a.currentTime, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = noiseBuf; f.type = 'bandpass'; f.Q.value = q || 1.2;
+  f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(bus || sfxBus); s.start(t); s.stop(t + dur + .02);
+}
+function tone(freq, dur, type, vol, slide) { if (save.sound) voice(freq, dur, type, vol, slide); }
+const at = s => (actx ? actx.currentTime : 0) + s;
+const midi = n => 440 * Math.pow(2, (n - 69) / 12);
+const PENTA = [0, 2, 4, 7, 9];
+const SFX = {
+  // 滑动：一阵"嗖"的风声 + 上扬的小滑音
+  slide: () => { if (!save.sound) return; noise(.18, .16, 700, 3200); voice(330, .12, 'triangle', .07, 700); },
+  // 撞墙：Q 弹的"啵嘤"
+  stop: () => { if (!save.sound) return; voice(240, .16, 'sine', .3, 95); voice(720, .05, 'triangle', .05, 500); },
+  // 点亮格子：沿五声音阶一格一格往上走，一划越长越高
+  paint: k => { if (!save.sound) return; const n = Math.max(0, k - 1), f = midi(72 + PENTA[n % 5] + 12 * Math.min(2, Math.floor(n / 5))); voice(f, .1, 'triangle', .08); voice(f * 2, .06, 'sine', .03); },
+  undo: () => tone(700, .12, 'triangle', .09, 330),
+  tele: () => { if (!save.sound) return; voice(500, .22, 'sine', .12, 1700); voice(750, .22, 'triangle', .05, 2500); },
+  crack: () => { if (!save.sound) return; noise(.14, .2, 500, 180, 0, null, 2); voice(110, .1, 'square', .04, 60); },
+  // 死局：可爱的"哇哇哇～"下滑音
+  dead: () => { if (!save.sound || !ac()) return; [[392, 370], [370, 349], [349, 294]].forEach(([a, b], i) => voice(a, i < 2 ? .2 : .5, 'triangle', .1, b, at(i * .22))); },
+  // 过关：号角式上行琶音 + 和弦 + 闪闪发光的高音
+  win: () => {
+    if (!save.sound || !ac()) return;
+    [72, 76, 79, 84].forEach((n, i) => { voice(midi(n), .18, 'square', .05, 0, at(i * .08)); voice(midi(n), .22, 'triangle', .09, 0, at(i * .08)); });
+    [84, 88, 91].forEach(n => voice(midi(n), .7, 'triangle', .06, 0, at(.34)));
+    for (let i = 0; i < 6; i++) voice(midi(96 + PENTA[i % 5]), .12, 'sine', .04, 0, at(.4 + i * .07));
+  },
+  cheer: () => { if (!save.sound || !ac()) return; [84, 88, 91, 96].forEach((n, i) => voice(midi(n), .14, 'triangle', .08, 0, at(i * .04))); noise(.3, .05, 6000, 9000, at(.05), null, .8); },
+  coin: k => { if (!save.sound) return; const f = 880 * Math.pow(2, Math.min(k, 14) / 12); voice(f, .1, 'square', .05); voice(f * 1.5, .1, 'triangle', .08, 0, at(.04)); },
+  tick: () => tone(1400, .05, 'square', .04),
+};
+
+// ---------- 背景音乐：118 BPM 的欢快循环（C – G – Am – F），Bonus Time 加速 ----------
+const MUS = (() => {
+  const CH = [[48, [0, 4, 7]], [43, [0, 4, 7]], [45, [0, 3, 7]], [41, [0, 4, 7]]]; // 每小节一个和弦
+  const MEL = [ // 64 个八分音符，0 表示休止
+    72, 0, 76, 79, 76, 0, 72, 74, 74, 0, 71, 74, 79, 0, 77, 76, 76, 0, 72, 76, 81, 79, 76, 0, 77, 0, 76, 74, 72, 0, 74, 0,
+    72, 0, 76, 79, 84, 0, 79, 76, 74, 0, 71, 74, 79, 0, 81, 79, 76, 0, 72, 76, 81, 0, 84, 81, 77, 76, 74, 72, 74, 76, 72, 0,
+  ];
+  let on = false, next = 0, step = 0, timer = 0, tempo = 1;
+  function beat(s, t) {
+    const bar = Math.floor(s / 8) % 4, e = s % 8, [root, iv] = CH[bar], b = musBus;
+    if (e === 0 || e === 4) voice(150, .16, 'sine', .5, 45, t, b);                 // 底鼓
+    if (e === 2 || e === 6) noise(.12, .22, 1800, 900, t, b, .7);                  // 拍手
+    noise(.035, e % 2 ? .07 : .035, 9000, 0, t, b, .5);                            // 踩镲
+    voice(midi(root + (e % 2 ? 12 : 0)), .2, 'triangle', .22, 0, t, b);            // 跳跃贝斯
+    if (e % 2) iv.forEach(k => voice(midi(root + 24 + k), .12, 'square', .022, 0, t, b)); // 反拍和弦
+    const m = MEL[s % 64];
+    if (m) { voice(midi(m), .22, 'triangle', .11, 0, t, b); voice(midi(m + 12), .1, 'sine', .025, 0, t, b); } // 旋律
+  }
+  function pump() {
+    if (!actx) return;
+    const dur = 60 / (118 * tempo) / 2;
+    while (next < actx.currentTime + .15) { beat(step++, next); next += dur; }
+  }
+  return {
+    start() {
+      if (on || !save.sound || save.music === false || !ac()) return;
+      on = true; next = actx.currentTime + .08;
+      musBus.gain.cancelScheduledValues(actx.currentTime); musBus.gain.setTargetAtTime(.3, actx.currentTime, .4);
+      timer = setInterval(pump, 30); pump();
+    },
+    stop() { if (!on) return; on = false; clearInterval(timer); if (actx) { musBus.gain.cancelScheduledValues(actx.currentTime); musBus.gain.setTargetAtTime(0, actx.currentTime, .08); } },
+    fast(f) { tempo = f ? 1.3 : 1; },
+    get on() { return on; },
+  };
+})();
+// 切到后台时暂停声音，回来时恢复
+document.addEventListener('visibilitychange', () => { if (!actx) return; if (document.hidden) actx.suspend(); else actx.resume(); });
+// 第一次触摸 / 按键时启动音频（手机浏览器要求必须由用户手势触发），顺便预热语音合成
+let audioUnlocked = false;
+function unlockAudio() {
+  if (audioUnlocked) return; audioUnlocked = true;
+  ac(); MUS.start();
+  try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}
+}
+['pointerdown', 'touchend', 'keydown'].forEach(k => document.addEventListener(k, unlockAudio, { capture: true, passive: true }));
+
+// ---------- 鼓励语音：浏览器自带语音合成，调高音调做出"可爱"音色 ----------
+const VOICE = { ok: typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined', v: null };
+function pickVoice() {
+  if (!VOICE.ok) return;
+  const en = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+  const pref = ['Ana', 'Jenny', 'Aria', 'Samantha', 'Zira', 'Karen', 'Google US English', 'Female'];
+  VOICE.v = pref.map(p => en.find(v => v.name.includes(p))).find(Boolean) || en[0] || null;
+}
+if (VOICE.ok) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text) {
+  if (!save.sound || !VOICE.ok) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    if (VOICE.v) u.voice = VOICE.v;
+    u.lang = 'en-US'; u.pitch = 2; u.rate = 1.2; u.volume = 1;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+// 屏幕大字 + 叮咚 + 语音，三者同时给出
+const CHEER_COLOR = { gold: '#ffd23f', teal: '#3fe0c5', pink: '#ff8fc8', purple: '#a99cff', coral: '#ff7b7e' };
+function cheer(word, sub, color) {
+  const el = $('cheer');
+  el.innerHTML = '<b>' + word + '</b><small>' + sub + '</small>';
+  el.style.setProperty('--cc', CHEER_COLOR[color] || color || '#ffd23f');
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  SFX.cheer(); speak(word);
+}
+
+let introId = 0, lastWin = null;
+function applyLang() {
+  T = I18N[save.lang] || I18N.zh;
+  document.documentElement.lang = isEn() ? 'en' : 'zh-CN';
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = T[e.dataset.t]);
+  document.querySelectorAll('[data-lang]').forEach(e => e.innerHTML = `<b class="${isEn() ? '' : 'on'}">中</b><b class="${isEn() ? 'on' : ''}">EN</b>`);
+  if ($('select').classList.contains('on')) buildSelect();
+  if (lv) {
+    updLevelText();
+    if ($('mIntro').classList.contains('on') && introId) fillIntro(introId);
+    if ($('mWin').classList.contains('on') && lastWin) showWin(...lastWin);
+  }
+  if ($('shop').classList.contains('on')) shop.render();
+  if ($('bonus').classList.contains('on') && $('bTitle').textContent === 'BONUS TIME!') $('bSub').textContent = T.bSub;
+}
+function syncSoundBtns() { $('btnSound').textContent = $('gSound').textContent = !save.sound ? '🔇' : save.music === false ? '🔉' : '🔊'; }
+
+// ---------- 屏幕切换 ----------
+function show(id) { if (id !== 'game' && typeof bonus !== 'undefined' && bonus.on) bonus.close(); show2(id); }
+function show2(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (id === 'select') buildSelect(); }
+function modal(id, on) { $(id).classList.toggle('on', on); }
+
+// ---------- 选关 ----------
+function buildSelect() {
+  const box = $('chapters'); box.innerHTML = '';
+  const mu = maxUnlocked();
+  let total = 0; for (const k in save.stars) total += save.stars[k];
+  $('totalStars').innerHTML = `${starIcon()} ${total}/${LEVELS.length * 3}  ✨ ${save.dust || 0}`;
+  T.chapters.forEach((ch, ci) => {
+    const d = document.createElement('div'); d.className = 'chap';
+    d.innerHTML = `<h3 style="color:${CH_COLOR[ci]}">${ch[0]}</h3><p>${ch[1]}</p>`;
+    const g = document.createElement('div'); g.className = 'grid';
+    for (let i = ci * 10 + 1; i <= ci * 10 + 10; i++) {
+      const b = document.createElement('button');
+      const st = save.stars[i] || 0, lock = i > mu;
+      b.className = 'lv' + (lock ? ' lock' : '');
+      b.style.background = CH_COLOR[ci];
+      b.innerHTML = lock ? '🔒' : `${i}<small>${[0, 1, 2].map(k => starIcon(k < st)).join('')}</small>`;
+      if (!lock) b.onclick = () => startLevel(i);
+      g.appendChild(b);
+    }
+    d.appendChild(g); box.appendChild(d);
+  });
+  const t = document.createElement('label'); t.className = 'toggle';
+  t.innerHTML = `<input type="checkbox" ${save.all ? 'checked' : ''}> ${T.unlockAll}`;
+  t.querySelector('input').onchange = e => { save.all = e.target.checked; persist(); buildSelect(); };
+  box.appendChild(t);
+}
+
+// ---------- 游戏状态 ----------
+let lv = null, L = null, st = null, hist = [], anim = null, queue = [], hintDir = -1, deadShown = false, winFx = null, busySolve = false;
+const canvas = $('cv'), ctx = canvas.getContext('2d');
+let geo = { cs: 40, ox: 0, oy: 0, W: 0, H: 0, dpr: 1 };
+let shake = 0, lastT = 0, cheerCool = 0, renderAcc = 0, frameN = 0;
+
+function startLevel(id) {
+  lv = LEVELS[id - 1];
+  L = C.parseLevel(lv.rows);
+  st = { pos: L.balls.slice(), mask: L.startMask, color: new Int8Array(L.N).fill(-1), moves: 0, face: L.balls.map(() => 3), squash: L.balls.map(() => 0) };
+  L.balls.forEach((b, i) => st.color[b] = i);
+  hist = []; anim = null; queue = []; hintDir = -1; deadShown = false; winFx = null; boardVer++;
+  updLevelText();
+  show('game'); modal('mWin', false); lastWin = null;
+  updHud(); resize();
+  if (INTRO_DEMO[id] && !save['seen' + id]) openIntro(id);
+}
+function updLevelText() {
+  $('gName').textContent = T.lvName(lv.id, lvName(lv));
+  $('gChap').textContent = T.chapters[lv.chapter - 1][0];
+  $('gPar').innerHTML = T.par(lv.par);
+  $('tip').innerHTML = lvTip(lv);
+}
+function fillIntro(id) {
+  $('iBadge').textContent = id === 1 ? T.badgeRule : T.badgeNew;
+  $('iTitle').textContent = T.intro[id][0]; $('iText').innerHTML = T.intro[id][1];
+}
+function openIntro(id) {
+  introId = id; fillIntro(id);
+  demo.start(INTRO_DEMO[id]);
+  modal('mIntro', true);
+  save['seen' + id] = 1; persist();
+}
+function updHud() {
+  $('gMoves').textContent = st.moves;
+  $('gMoves').style.color = st.moves > lv.par ? '#ff5e62' : '';
+  let n = 0; for (let i = 0; i < L.N; i++) if (L.bit[i] >= 0 && (st.mask & L.bitMask[i])) n++;
+  $('progIn').style.width = (n / L.nPaint * 100) + '%';
+}
+let toastTimer = 0;
+function toast(msg, ms) {
+  const t = $('toast'); t.innerHTML = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), ms || 1800);
+}
+
+function doMove(dir) {
+  if (!st || winFx || $('mWin').classList.contains('on') || $('mIntro').classList.contains('on')) return;
+  if (anim) { if (queue.length < 1) queue.push(dir); return; }
+  const r = C.simulate(L, st.pos, st.mask, dir);
+  if (!r.moved) { // 撞墙原地抖一下
+    st.squash = st.squash.map(() => 1); st.face = st.face.map(() => dir); shake = 3; SFX.stop(); return;
+  }
+  hist.push({ pos: st.pos.slice(), mask: st.mask, color: st.color.slice(), moves: st.moves });
+  hintDir = -1; deadShown = false;
+  const dur = Math.max(0.12, (r.frames.length - 1) / 24);
+  anim = { r, t: 0, dur, n: r.frames.length - 1, painted: 0 };
+  st.face = st.face.map(() => dir);
+  SFX.slide(); if (r.teleported) setTimeout(SFX.tele, 60);
+}
+function finishMove() {
+  const r = anim.r; anim = null;
+  for (const [c, b] of r.newly) st.color[c] = b;
+  r.frames[r.frames.length - 1].pos.forEach((p, i) => { if (p !== st.pos[i]) st.squash[i] = 1; });
+  st.pos = r.pos; st.mask = r.mask; st.moves++; boardVer++;
+  shake = 2.5; SFX.stop();
+  if (r.newly.some(([c]) => L.type[c] === C.T_CRACK)) setTimeout(SFX.crack, 80);
+  updHud();
+  if (st.mask === L.full) return win();
+  moveCheer(r);
+  if (queue.length) { const d = queue.shift(); setTimeout(() => doMove(d), 10); return; }
+  checkDead();
+}
+// 一划涂得多 / 多颗星星同时涂色 → 即时鼓励（触发后冷却 1 步，避免吵）
+function moveCheer(r) {
+  cheerCool--;
+  if (cheerCool > 0) return;
+  const per = st.pos.map(() => 0);
+  for (const [, b] of r.newly) per[b]++;
+  const multi = per.filter(x => x >= 3).length, n = r.newly.length;
+  if (multi >= 3) cheer('Triple!', T.triple, 'purple');
+  else if (multi === 2) cheer('Double!', T.double, 'teal');
+  else if (n >= 9) cheer('Great!', T.lit(n), 'pink');
+  else if (n >= 6) cheer('Nice!', T.nice, 'gold');
+  else return;
+  cheerCool = 2;
+}
+// 求解器放在 Web Worker（后台线程）里跑，手机上也不会卡住滑动；Worker 不可用时退回主线程
+const solver = (() => {
+  let w = null, seq = 0; const wait = {};
+  try {
+    const src = document.scripts[0].textContent + `
+      const C = self.SyncCore, cache = {};
+      onmessage = e => {
+        const d = e.data, L = cache[d.key] || (cache[d.key] = C.parseLevel(d.rows));
+        const r = C.solve(L, d.pos, d.mask, { full: false, maxStates: d.max });
+        postMessage({ id: d.id, solvable: r.solvable, overflow: r.overflow, first: r.solution ? r.solution[0] : -1, minMoves: r.minMoves });
+      };`;
+    w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    w.onmessage = e => { const f = wait[e.data.id]; delete wait[e.data.id]; if (f) f(e.data); };
+    w.onerror = () => { w = null; for (const k in wait) { wait[k](null); delete wait[k]; } };
+  } catch (e) { w = null; }
+  function local(pos, mask, max) {
+    const r = C.solve(L, pos, mask, { full: false, maxStates: max });
+    return { solvable: r.solvable, overflow: r.overflow, first: r.solution ? r.solution[0] : -1, minMoves: r.minMoves };
+  }
+  return {
+    get threaded() { return !!w; },
+    run(max) {
+      const pos = st.pos.slice(), mask = st.mask;
+      if (!w) return new Promise(res => setTimeout(() => res(local(pos, mask, max)), 30));
+      const id = ++seq;
+      return new Promise(res => { wait[id] = r => res(r || local(pos, mask, max)); w.postMessage({ id, key: lv.id, rows: lv.rows, pos, mask, max }); });
+    },
+  };
+})();
+function checkDead() {
+  const myMoves = st.moves, myLv = lv;
+  solver.run(60000).then(r => {
+    if (lv !== myLv || st.moves !== myMoves || anim) return;
+    if (!r.solvable && !r.overflow) {
+      deadShown = true; SFX.dead();
+      toast(T.dead, 3200);
+    }
+  });
+}
+function undo() {
+  if (anim || winFx || !hist.length) return;
+  const h = hist.pop();
+  st.pos = h.pos; st.mask = h.mask; st.color = h.color; st.moves = h.moves; boardVer++;
+  hintDir = -1; deadShown = false; SFX.undo(); updHud();
+}
+function reset() { if (anim || winFx) return; startLevel(lv.id); SFX.undo(); }
+function hint() {
+  if (anim || winFx || busySolve) return;
+  busySolve = true; toast(T.thinking, 600);
+  const myMoves = st.moves, myLv = lv;
+  solver.run(200000).then(r => {
+    busySolve = false;
+    if (lv !== myLv || st.moves !== myMoves) return;
+    if (r.solvable) { hintDir = r.first; toast(T.hintTo(T.dirs[hintDir], r.minMoves), 2400); }
+    else if (!r.overflow) { toast(T.deadNow, 2400); }
+    else toast(T.tooHard, 2000);
+  });
+}
+function win() {
+  const par = lv.par, m = st.moves;
+  const stars = m <= par ? 3 : m <= par + Math.max(2, Math.ceil(par * 0.3)) ? 2 : 1;
+  const prev = save.stars[lv.id] || 0;
+  save.stars[lv.id] = Math.max(prev, stars);
+  const gain = Math.max(0, stars - prev) * 2; save.dust = (save.dust || 0) + gain; persist();
+  winFx = { t: 0, stars, parts: [] };
+  for (let i = 0; i < 70; i++) winFx.parts.push({
+    x: geo.W / 2, y: geo.H / 2,
+    vx: (Math.random() - .5) * 900, vy: -Math.random() * 800 - 150,
+    c: BALL[i % 4], s: 4 + Math.random() * 6, r: Math.random() * 6,
+  });
+  SFX.win();
+  save.streak = stars === 3 ? (save.streak || 0) + 1 : 0; persist();
+  const myLv = lv;
+  setTimeout(() => {
+    if (lv !== myLv) return;
+    if (stars === 3) {
+      if (save.streak === 3 || (save.streak >= 5 && save.streak % 5 === 0)) cheer('Unbelievable!', T.streak(save.streak), 'pink'); // 只在连胜里程碑喊，保持稀缺感
+      else if (lv.id % 10 === 0) cheer('Fantastic!', T.boss, 'purple');
+      else { const k = Math.floor(Math.random() * 3); cheer(['Excellent!', 'Perfect!', 'Amazing!'][k], T.w3[k], 'gold'); }
+    } else if (stars === 2) cheer('Great job!', T.great, 'teal');
+    else cheer('Well done!', T.done, 'coral');
+  }, 250);
+  setTimeout(() => {
+    if (lv !== myLv) return;
+    if (lv.id % 5 === 0) bonus.open(n => showWin(stars, m, par, n, gain));
+    else showWin(stars, m, par, -1, gain);
+  }, 1500);
+}
+function showWin(stars, m, par, dust, gain) {
+  lastWin = [stars, m, par, dust, gain];
+  {
+    const st3 = stars;
+    $('wTitle').textContent = T.winT[st3 - 1];
+    $('wStars').innerHTML = [0, 1, 2].map(i => `<i class="${i < st3 ? 'on' : ''}" style="animation-delay:${i * .15}s">${starIcon()}</i>`).join('');
+    $('wText').innerHTML = T.winText(m, par) + '<br>' + (st3 < 3 ? T.tryLess : T.optimal)
+      + (gain > 0 ? '<br>' + T.clearDust(gain) : '') + (dust >= 0 ? '<br>' + T.bonusGot(dust) : '')
+      + (lv.id % 5 === 4 && lv.id < LEVELS.length ? '<br><span style="color:#e09a00">' + T.bonusNext + '</span>' : '');
+    $('wNext').textContent = lv.id >= LEVELS.length ? T.finish : T.next;
+    modal('mWin', true);
+  }
+}
+function nextLevel() {
+  modal('mWin', false);
+  if (lv.id >= LEVELS.length) {
+    let total = 0; for (const k in save.stars) total += save.stars[k];
+    $('eText').innerHTML = T.endText(LEVELS.length, total, LEVELS.length * 3);
+    modal('mEnd', true); return;
+  }
+  startLevel(lv.id + 1);
+}
+
+// ---------- 渲染 ----------
+function resize() {
+  const b = $('board').getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2); // 3 倍屏肉眼几乎看不出区别，像素却多一倍多
+  canvas.width = b.width * dpr; canvas.height = b.height * dpr;
+  tileCache.key = '';
+  geo.W = b.width; geo.H = b.height; geo.dpr = dpr;
+  if (!L) return;
+  // 只按"有效区域"（非墙格的包围盒）取景，外圈墙不占屏幕空间
+  let x0 = L.w, y0 = L.h, x1 = 0, y1 = 0;
+  for (let i = 0; i < L.N; i++) if (L.type[i] !== C.T_WALL) { const x = i % L.w, y = (i / L.w) | 0; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, pad = 12;
+  // 底板外边距为 0.3 格，取景时一并算进去
+  geo.cs = Math.floor(Math.min((b.width - pad * 2) / (bw + .6), (b.height - pad * 2) / (bh + .6), 68));
+  geo.ox = (b.width - geo.cs * bw) / 2 - x0 * geo.cs; geo.oy = (b.height - geo.cs * bh) / 2 - y0 * geo.cs;
+  geo.bx = [x0, y0, bw, bh];
+}
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function drawArrow(c, cx, cy, s, dir, col) {
+  const ang = [-Math.PI / 2, Math.PI / 2, Math.PI, 0][dir];
+  c.save(); c.translate(cx, cy); c.rotate(ang); c.fillStyle = col;
+  c.beginPath(); c.moveTo(s * .32, 0); c.lineTo(-s * .12, -s * .26); c.lineTo(-s * .12, -s * .1); c.lineTo(-s * .3, -s * .1); c.lineTo(-s * .3, s * .1); c.lineTo(-s * .12, s * .1); c.lineTo(-s * .12, s * .26); c.closePath(); c.fill();
+  c.restore();
+}
+// 胖乎乎的软糖星星：圆角尖 + 圆滑内角
+function puffyStar(c, cx, cy, R, r0) {
+  const V = [];
+  for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rad = k % 2 ? r0 : R; V.push([cx + Math.cos(a) * rad, cy + Math.sin(a) * rad]); }
+  c.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const p = V[(i + 9) % 10], v = V[i], n = V[(i + 1) % 10], f = i % 2 ? .3 : .42;
+    const ax = v[0] + (p[0] - v[0]) * f, ay = v[1] + (p[1] - v[1]) * f;
+    if (i === 0) c.moveTo(ax, ay); else c.lineTo(ax, ay);
+    c.quadraticCurveTo(v[0], v[1], v[0] + (n[0] - v[0]) * f, v[1] + (n[1] - v[1]) * f);
+  }
+  c.closePath();
+}
+// 四角闪光
+function sparkle(c, x, y, k) {
+  c.beginPath(); c.moveTo(x, y - k);
+  c.quadraticCurveTo(x, y, x + k, y); c.quadraticCurveTo(x, y, x, y + k);
+  c.quadraticCurveTo(x, y, x - k, y); c.quadraticCurveTo(x, y, x, y - k); c.fill();
+}
+// 角色外观（参考设计者提供的图）：同一款脸——大黑眼 + 双高光、小弧线笑、圆腮红
+// pink / blue 为初始款，yellow / green / black 在衣橱兑换，rainbow 为隐藏款（只能许愿获得）
+const LOOKS = {
+  pink: { light: '#fff1f4', base: '#fad0d9', dark: '#f0b0bf', rim: '#eba3b5', eye: '#1e1f2b', smile: '#c9424f' },
+  blue: { light: '#f0f9ff', base: '#c3e3f4', dark: '#9cc9e6', rim: '#8dbbdc', eye: '#1e2433', smile: '#26324d' },
+  yellow: { light: '#fffaea', base: '#ffe6a8', dark: '#f5c96d', rim: '#e8b65a', eye: '#1e1f2b', smile: '#b5632a' },
+  green: { light: '#f0fff5', base: '#c4edd2', dark: '#96d5ab', rim: '#84c79b', eye: '#1e1f2b', smile: '#2f7a4a' },
+  black: { light: '#6b6e88', base: '#3d3f55', dark: '#25263a', rim: '#191a26', eye: '#0e0f16', smile: '#ff9db5', ring: '#ffffff' },
+  rainbow: { rainbow: true, eye: '#1e1f2b', smile: '#c9424f' },
+};
+// w = { c: 颜色, h: 头饰, f: 脸部配饰, n: 颈部配饰 }
+function drawStarChar(c, R, w, dv, blink, tFix) {
+  const L = LOOKS[w.c] || LOOKS.pink, now = tFix != null ? tFix : performance.now() / 1000;
+  let g;
+  if (L.rainbow) { // 彩虹款：颜色缓慢流动
+    g = c.createLinearGradient(-R, -R * .8, R, R * .8);
+    for (let k = 0; k <= 6; k++) g.addColorStop(k / 6, `hsl(${(k * 55 + now * 50) % 360},95%,82%)`);
+  } else { // 左上亮 → 右下暗的柔和渐变
+    g = c.createRadialGradient(-R * .25, -R * .35, R * .05, 0, 0, R * 1.1);
+    g.addColorStop(0, L.light); g.addColorStop(.6, L.base); g.addColorStop(1, L.dark);
+  }
+  puffyStar(c, 0, R * .05, R, R * .62);
+  c.lineJoin = 'round'; c.lineWidth = R * .2; c.strokeStyle = '#fff'; c.stroke(); // 贴纸式白边，在同色格子上也清楚
+  c.fillStyle = g; c.fill();
+  if (L.rainbow) {
+    const g2 = c.createRadialGradient(-R * .25, -R * .35, R * .05, 0, 0, R * 1.1);
+    g2.addColorStop(0, 'rgba(255,255,255,.55)'); g2.addColorStop(.6, 'rgba(255,255,255,0)'); g2.addColorStop(1, 'rgba(120,80,160,.18)');
+    c.fillStyle = g2; c.fill();
+  }
+  c.lineWidth = Math.max(1, R * .06); c.strokeStyle = L.rainbow ? `hsl(${(now * 50) % 360},70%,72%)` : L.rim; c.globalAlpha = .8; c.stroke(); c.globalAlpha = 1;
+  // 光泽高光：顶角一道长条 + 左臂一道 + 小圆点
+  c.fillStyle = 'rgba(255,255,255,.8)';
+  c.beginPath(); c.ellipse(-R * .12, -R * .52, R * .06, R * .21, .4, 0, 7); c.fill();
+  c.beginPath(); c.ellipse(-R * .6, -R * .2, R * .16, R * .045, -.15, 0, 7); c.fill();
+  c.beginPath(); c.arc(-R * .82, -R * .12, R * .035, 0, 7); c.fill();
+  // 五官（随运动方向微微偏移）
+  const fx = dv[1] * R * .1, fy = dv[0] * R * .08 + R * .1;
+  const ey = fy - R * .04, ex = R * .26;
+  for (const s of [-1, 1]) { // 圆腮红 + 小亮点
+    const bx = fx + s * R * .43, by = fy + R * .16;
+    c.fillStyle = w.c === 'black' ? 'rgba(255,120,160,.6)' : 'rgba(255,120,145,.5)'; c.beginPath(); c.ellipse(bx, by, R * .12, R * .09, 0, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.arc(bx - R * .04, by - R * .03, R * .018, 0, 7); c.fill();
+  }
+  for (const s of [-1, 1]) {
+    const x = fx + s * ex;
+    if (blink) { c.strokeStyle = L.ring || L.eye; c.lineWidth = R * .05; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - R * .1, ey); c.quadraticCurveTo(x, ey + R * .07, x + R * .1, ey); c.stroke(); continue; }
+    c.fillStyle = L.ring || 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(x, ey, R * .145, R * .18, 0, 0, 7); c.fill(); // 眼眶浅色描边
+    c.fillStyle = L.eye; c.beginPath(); c.ellipse(x, ey, R * .125, R * .16, 0, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(x - R * .02, ey - R * .06, R * .055, 0, 7); c.fill();
+    c.beginPath(); c.arc(x + R * .055, ey + R * .06, R * .025, 0, 7); c.fill();
+  }
+  // 小弧线笑
+  c.strokeStyle = L.smile; c.lineWidth = R * .045; c.lineCap = 'round';
+  c.beginPath(); c.arc(fx, fy + R * .07, R * .1, .18 * Math.PI, .82 * Math.PI); c.stroke();
+  drawWear(c, R, w, fx, fy, ex, ey);
+  if (L.rainbow) { // 隐藏款专属：身边一闪一闪的小星光
+    c.fillStyle = '#fff';
+    c.globalAlpha = .5 + .5 * Math.sin(now * 5); sparkle(c, R * .9, -R * .55, R * .14);
+    c.globalAlpha = .5 + .5 * Math.sin(now * 5 + 2); sparkle(c, -R * .85, R * .6, R * .1);
+    c.globalAlpha = 1;
+  }
+}
+// 装扮：头饰 h / 脸部 f / 颈部 n，全部用 Canvas 矢量绘制
+function drawWear(c, R, w, fx, fy, ex, ey) {
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  if (w.n === 'scarf') {
+    const x = fx * .5, y = fy + R * .36;
+    c.fillStyle = '#ff6b6b';
+    c.save(); c.translate(x + R * .18, y); c.rotate(.15); rr(c, -R * .07, 0, R * .15, R * .34, R * .05); c.fill();
+    c.fillStyle = '#fff'; c.fillRect(-R * .07, R * .14, R * .15, R * .05); c.fillRect(-R * .07, R * .24, R * .15, R * .05); c.restore();
+    c.fillStyle = '#ff6b6b'; rr(c, x - R * .44, y - R * .075, R * .88, R * .15, R * .07); c.fill();
+    c.fillStyle = '#fff'; for (const k of [-.25, 0, .25]) c.fillRect(x + k * R - R * .025, y - R * .075, R * .05, R * .15);
+  }
+  if (w.n === 'bowtie') {
+    const x = fx, y = fy + R * .33;
+    c.fillStyle = '#ff5d8f'; c.beginPath();
+    c.moveTo(x, y); c.lineTo(x - R * .2, y - R * .11); c.lineTo(x - R * .2, y + R * .11); c.closePath();
+    c.moveTo(x, y); c.lineTo(x + R * .2, y - R * .11); c.lineTo(x + R * .2, y + R * .11); c.closePath(); c.fill();
+    c.fillStyle = '#e0406f'; c.beginPath(); c.arc(x, y, R * .055, 0, 7); c.fill();
+  }
+  if (w.f === 'glasses') {
+    c.strokeStyle = '#6b4a32'; c.lineWidth = R * .045; c.fillStyle = 'rgba(255,255,255,.18)';
+    for (const s of [-1, 1]) { c.beginPath(); c.arc(fx + s * ex, ey, R * .19, 0, 7); c.fill(); c.stroke(); }
+    c.beginPath(); c.moveTo(fx - ex + R * .19, ey); c.quadraticCurveTo(fx, ey - R * .07, fx + ex - R * .19, ey); c.stroke();
+  }
+  if (w.f === 'shades') {
+    c.fillStyle = '#1e1f2b';
+    for (const s of [-1, 1]) { rr(c, fx + s * ex - R * .17, ey - R * .12, R * .34, R * .24, R * .09); c.fill(); }
+    c.fillRect(fx - R * .1, ey - R * .08, R * .2, R * .045);
+    c.fillStyle = 'rgba(255,255,255,.55)';
+    for (const s of [-1, 1]) { c.beginPath(); c.ellipse(fx + s * ex - R * .07, ey - R * .04, R * .05, R * .025, -.5, 0, 7); c.fill(); }
+  }
+  const h = w.h;
+  if (h === 'crown') {
+    c.fillStyle = '#ffd23f'; c.strokeStyle = '#e0a100'; c.lineWidth = R * .04;
+    c.beginPath(); c.moveTo(-R * .3, -R * .6); c.lineTo(-R * .34, -R * 1.02); c.lineTo(-R * .15, -R * .82); c.lineTo(0, -R * 1.1);
+    c.lineTo(R * .15, -R * .82); c.lineTo(R * .34, -R * 1.02); c.lineTo(R * .3, -R * .6); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#ff5d8f'; c.beginPath(); c.arc(0, -R * .72, R * .06, 0, 7); c.fill();
+    c.fillStyle = '#6cb8ea'; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * R * .2, -R * .7, R * .045, 0, 7); c.fill(); }
+    c.fillStyle = '#fff3b0'; for (const [x, y] of [[-R * .34, -R * 1.02], [0, -R * 1.1], [R * .34, -R * 1.02]]) { c.beginPath(); c.arc(x, y, R * .045, 0, 7); c.fill(); }
+  }
+  if (h === 'party') {
+    c.save(); c.rotate(.12);
+    c.beginPath(); c.moveTo(-R * .25, -R * .62); c.lineTo(R * .25, -R * .62); c.lineTo(0, -R * 1.35); c.closePath();
+    c.fillStyle = '#7b6cf6'; c.fill();
+    c.save(); c.clip(); c.fillStyle = '#ffd23f'; for (let k = 0; k < 3; k++) c.fillRect(-R * .4, -R * (.8 + k * .19), R * .8, R * .07); c.restore();
+    c.fillStyle = '#fff'; rr(c, -R * .28, -R * .67, R * .56, R * .09, R * .045); c.fill();
+    c.fillStyle = '#ff8fb4'; c.beginPath(); c.arc(0, -R * 1.37, R * .09, 0, 7); c.fill();
+    c.restore();
+  }
+  if (h === 'witch') {
+    c.fillStyle = '#6a4fc9';
+    c.beginPath(); c.ellipse(0, -R * .64, R * .5, R * .11, 0, 0, 7); c.fill();
+    c.beginPath(); c.moveTo(-R * .26, -R * .66); c.quadraticCurveTo(-R * .1, -R * 1.0, R * .05, -R * 1.25); c.lineTo(R * .34, -R * 1.12);
+    c.quadraticCurveTo(R * .12, -R * 1.0, R * .26, -R * .66); c.closePath(); c.fill();
+    c.fillStyle = '#ffd23f'; c.fillRect(-R * .23, -R * .78, R * .47, R * .07);
+    sparkle(c, 0, -R * .93, R * .08);
+  }
+  if (h === 'bow') {
+    c.save(); c.translate(R * .34, -R * .5); c.rotate(.5);
+    c.fillStyle = '#ff5d8f';
+    for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * R * .13, 0, R * .14, R * .09, s * .3, 0, 7); c.fill(); }
+    c.fillStyle = '#e0406f'; c.beginPath(); c.arc(0, 0, R * .06, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(-R * .15, -R * .03, R * .05, R * .025, .3, 0, 7); c.fill();
+    c.restore();
+  }
+  if (h === 'flower') {
+    c.save(); c.translate(-R * .36, -R * .5);
+    c.fillStyle = '#fff'; c.strokeStyle = '#ffb3c8'; c.lineWidth = R * .02;
+    for (let k = 0; k < 5; k++) { const a = k * 1.2566; c.beginPath(); c.arc(Math.cos(a) * R * .1, Math.sin(a) * R * .1, R * .075, 0, 7); c.fill(); c.stroke(); }
+    c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(0, 0, R * .06, 0, 7); c.fill();
+    c.restore();
+  }
+}
+// 棋盘上第 i 颗星星穿什么：前两颗跟随衣橱设置，第三颗自动挑一个没被占用的颜色
+// 涂色格跟随星星当前的颜色；彩虹星涂出彩虹渐变的格子
+const PAINT_OF = { pink: '#ffe0ea', blue: '#c6e5f8', yellow: '#ffe39a', green: '#cdeed8', black: '#b8bad0' };
+function paintOf(i, x, y) { const c = wearOf(i).c; return c === 'rainbow' ? `hsl(${((x + y) * 40) % 360},90%,87%)` : PAINT_OF[c] || PAINT[i]; }
+function wearOf(i) {
+  const W = save.wear || [];
+  if (i < 2) return W[i] || { c: i ? 'blue' : 'pink' };
+  const used = W.map(x => x && x.c);
+  return { c: ['yellow', 'green', 'pink', 'blue', 'black'].find(k => !used.includes(k)) || 'yellow' };
+}
+// SVG 版圆角星（与 puffyStar 同一套几何），用于界面上的得星图标
+const STAR_D = (() => {
+  const V = [], f2 = v => +v.toFixed(3);
+  for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? .62 : 1; V.push([Math.cos(a) * r, Math.sin(a) * r + .05]); }
+  let d = '';
+  for (let i = 0; i < 10; i++) {
+    const p = V[(i + 9) % 10], v = V[i], n = V[(i + 1) % 10], f = i % 2 ? .3 : .42;
+    d += (i ? 'L' : 'M') + f2(v[0] + (p[0] - v[0]) * f) + ' ' + f2(v[1] + (p[1] - v[1]) * f);
+    d += 'Q' + f2(v[0]) + ' ' + f2(v[1]) + ' ' + f2(v[0] + (n[0] - v[0]) * f) + ' ' + f2(v[1] + (n[1] - v[1]) * f);
+  }
+  return d + 'Z';
+})();
+const starIcon = on => `<svg class="st${on === false ? ' off' : ''}" viewBox="-1 -1 2 2"><path d="${STAR_D}"/><ellipse class="hl" cx="-.12" cy="-.48" rx=".07" ry=".2" transform="rotate(23 -.12 -.48)"/><ellipse class="hl" cx="-.58" cy="-.18" rx=".15" ry=".045" transform="rotate(-9 -.58 -.18)"/></svg>`;
+// 星星贴图缓存：渐变、高光、五官、装扮一次画好存起来；彩虹款按色相分 24 档缓存
+const SPRITES = new Map(), SPR_DPR = Math.min(window.devicePixelRatio || 1, 2);
+function starSprite(w, face, blink, R) {
+  R = Math.round(R * 2) / 2;
+  const rb = w.c === 'rainbow' ? Math.floor(performance.now() / 300) % 24 : 0;
+  const key = [w.c, w.h, w.f, w.n, face, blink ? 1 : 0, R, rb].join();
+  let sp = SPRITES.get(key);
+  if (!sp) {
+    if (SPRITES.size > 300) SPRITES.clear();
+    sp = document.createElement('canvas');
+    sp.width = Math.ceil(R * 2.6 * SPR_DPR); sp.height = Math.ceil(R * 3 * SPR_DPR);
+    const c = sp.getContext('2d'); c.setTransform(SPR_DPR, 0, 0, SPR_DPR, R * 1.3 * SPR_DPR, R * 1.75 * SPR_DPR);
+    drawStarChar(c, R, w, C.DV[face], blink, rb * .3);
+    SPRITES.set(key, sp);
+  }
+  return [sp, R];
+}
+function drawBall(c, x, y, s, i, face, squash, scale) {
+  const r = s * .36 * (scale == null ? 1 : scale);
+  if (r <= 0.5) return;
+  const dv = C.DV[face];
+  const sq = squash * 0.18;
+  c.save(); c.translate(x, y);
+  // 撞墙压扁效果：沿运动方向压缩
+  const horiz = dv[1] !== 0;
+  c.scale(horiz ? 1 - sq : 1 + sq * .6, horiz ? 1 + sq * .6 : 1 - sq);
+  c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(0, r * 1.05, r * .85, r * .2, 0, 0, 7); c.fill();
+  c.rotate(dv[1] * .1 * (1 - squash));
+  // 偶尔眨眼（两颗星错开节奏）
+  const tt = performance.now() / 1000 + i * 1.7;
+  const [sp, R0] = starSprite(wearOf(i), face, tt % 3.6 < .14, s * .36 * 1.22), R = R0 * (scale == null ? 1 : scale);
+  c.drawImage(sp, -1.3 * R, -1.75 * R, 2.6 * R, 3 * R);
+  c.restore();
+}
+// 棋盘格子（底板、涂色、箭头、裂纹）画进离屏画布；只有涂色或星星经过易碎砖时才重画，平时每帧只贴一张图
+const tileCache = { cv: document.createElement('canvas'), key: '' };
+let boardVer = 0;
+function drawTiles(c2, colorAt, near) {
+  const { cs } = geo, [bx0, by0, bw, bh] = geo.bx, m = cs * .3;
+  c2.fillStyle = '#33364d'; rr(c2, bx0 * cs - m, by0 * cs - m, bw * cs + m * 2, bh * cs + m * 2, Math.min(18, cs * .4)); c2.fill();
+  const g = Math.max(1.5, cs * .05);
+  for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) {
+    const c = y * L.w + x, t = L.type[c];
+    const px = x * cs, py = y * cs;
+    if (t === C.T_WALL) continue;
+    let wave = 0;
+    if (winFx) { const d = (x + y) * .05; const k = winFx.t - d; if (k > 0 && k < .35) wave = Math.sin(k / .35 * Math.PI) * .12; }
+    const ins = g - wave * cs;
+    const col = colorAt(c);
+    if (t === C.T_CRACK && col >= 0 && !near(c)) { // 碎成坑
+      c2.fillStyle = '#1d1f2e'; rr(c2, px + ins, py + ins, cs - ins * 2, cs - ins * 2, cs * .18); c2.fill();
+      c2.strokeStyle = '#4a4d68'; c2.lineWidth = 1.5; c2.beginPath();
+      c2.moveTo(px + cs * .25, py + cs * .3); c2.lineTo(px + cs * .45, py + cs * .5); c2.lineTo(px + cs * .7, py + cs * .35);
+      c2.moveTo(px + cs * .45, py + cs * .5); c2.lineTo(px + cs * .5, py + cs * .75); c2.stroke();
+      continue;
+    }
+    c2.fillStyle = t === C.T_PORTAL ? '#ece5d6' : col >= 0 ? paintOf(col, x, y) : '#ece5d6';
+    rr(c2, px + ins, py + ins, cs - ins * 2, cs - ins * 2, cs * .18); c2.fill();
+    if (t === C.T_ARROW) drawArrow(c2, px + cs / 2, py + cs / 2, cs, L.adir[c], col >= 0 ? 'rgba(51,54,77,.55)' : '#b7ae9a');
+    if (t === C.T_CRACK) {
+      c2.strokeStyle = col >= 0 ? 'rgba(51,54,77,.5)' : '#a89f8b'; c2.lineWidth = Math.max(1.2, cs * .04); c2.beginPath();
+      c2.moveTo(px + cs * .2, py + cs * .25); c2.lineTo(px + cs * .42, py + cs * .48); c2.lineTo(px + cs * .35, py + cs * .78);
+      c2.moveTo(px + cs * .42, py + cs * .48); c2.lineTo(px + cs * .78, py + cs * .4); c2.lineTo(px + cs * .82, py + cs * .2);
+      c2.moveTo(px + cs * .6, py + cs * .44); c2.lineTo(px + cs * .7, py + cs * .8); c2.stroke();
+    }
+  }
+}
+function render(dt) {
+  const { dpr, W, H } = geo;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  if (!L) return;
+  const { cs, ox, oy } = geo;
+  let sx = 0, sy = 0;
+  if (shake > 0) { sx = (Math.random() - .5) * shake; sy = (Math.random() - .5) * shake; shake = Math.max(0, shake - dt * 30); }
+  ctx.save(); ctx.translate(ox + sx, oy + sy);
+  const now = performance.now() / 1000;
+
+  // 当前帧的球位置（动画插值）
+  let bpos = st.pos.map(p => ({ x: p % L.w, y: (p / L.w) | 0, s: 1 }));
+  let paintedNow = null; // 动画中新涂的格子
+  if (anim) {
+    const fr = anim.r.frames, f = Math.min(anim.t / anim.dur * anim.n, anim.n - 1e-6);
+    const i = Math.floor(f), u = f - i;
+    bpos = fr[i].pos.map((p0, b) => {
+      const p1 = fr[i + 1].pos[b], tele = fr[i + 1].tele[b];
+      const x0 = p0 % L.w, y0 = (p0 / L.w) | 0, x1 = p1 % L.w, y1 = (p1 / L.w) | 0;
+      if (tele >= 0) {
+        const vx = tele % L.w, vy = (tele / L.w) | 0;
+        return u < .5 ? { x: x0 + (vx - x0) * u * 2, y: y0 + (vy - y0) * u * 2, s: 1 - u * 2 } : { x: x1, y: y1, s: (u - .5) * 2 };
+      }
+      return { x: x0 + (x1 - x0) * u, y: y0 + (y1 - y0) * u, s: 1 };
+    });
+    paintedNow = new Map();
+    let cnt = 0;
+    for (const [c, b, fi] of anim.r.newly) if (fi <= f + .5) { paintedNow.set(c, b); cnt++; }
+    if (cnt > anim.painted) { SFX.paint(cnt); anim.painted = cnt; }
+  }
+  const colorAt = c => st.color[c] >= 0 ? st.color[c] : (paintedNow && paintedNow.has(c) ? paintedNow.get(c) : -1);
+  const near = c => { const x = c % L.w, y = (c / L.w) | 0; return bpos.some(p => Math.abs(p.x - x) < .75 && Math.abs(p.y - y) < .75); };
+
+  // 棋盘底（缓存）
+  let key = boardVer + '|' + (anim ? anim.painted : -1) + '|' + (save.wear || []).map(w => w.c).join();
+  for (let c = 0; c < L.N; c++) if (L.type[c] === C.T_CRACK && colorAt(c) >= 0) key += near(c) ? 'n' : 'f';
+  const live = !!winFx; // 过关波浪动画期间直接画
+  const tc = tileCache.cv;
+  if (live || key !== tileCache.key) {
+    if (tc.width !== canvas.width || tc.height !== canvas.height) { tc.width = canvas.width; tc.height = canvas.height; }
+    const cx2 = live ? ctx : tc.getContext('2d');
+    if (!live) { cx2.setTransform(dpr, 0, 0, dpr, 0, 0); cx2.clearRect(0, 0, W, H); cx2.translate(ox, oy); tileCache.key = key; }
+    drawTiles(cx2, colorAt, near);
+  }
+  if (!live) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(tc, Math.round(sx * dpr), Math.round(sy * dpr)); ctx.restore(); }
+  // 传送门旋转动画每帧画
+  for (let c = 0; c < L.N; c++) if (L.type[c] === C.T_PORTAL) {
+    const x = c % L.w, y = (c / L.w) | 0, pc = PORTAL[(+lv.rows[y][x] - 1) % 3];
+    ctx.save(); ctx.translate(x * cs + cs / 2, y * cs + cs / 2);
+    ctx.fillStyle = pc; ctx.globalAlpha = .25; ctx.beginPath(); ctx.arc(0, 0, cs * .38, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = pc; ctx.lineWidth = cs * .08;
+    for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(0, 0, cs * (.14 + k * .09), now * (2 + k) + k, now * (2 + k) + k + 3.6); ctx.stroke(); }
+    ctx.restore();
+  }
+  // 提示箭头
+  // 提示箭头
+  if (hintDir >= 0 && !anim) {
+    const a = .45 + Math.sin(now * 6) * .25;
+    ctx.globalAlpha = a;
+    for (const p of bpos) {
+      const dv = C.DV[hintDir];
+      drawArrow(ctx, (p.x + .5 + dv[1] * .9) * cs, (p.y + .5 + dv[0] * .9) * cs, cs * 1.1, hintDir, '#ff5e62');
+    }
+    ctx.globalAlpha = 1;
+  }
+  // 球
+  bpos.forEach((p, i) => {
+    st.squash[i] = Math.max(0, st.squash[i] - dt * 6);
+    const sqz = Math.sin(st.squash[i] * Math.PI) * (st.squash[i] > 0 ? 1 : 0);
+    drawBall(ctx, (p.x + .5) * cs, (p.y + .5) * cs, cs, i, st.face[i], sqz, p.s);
+  });
+  ctx.restore();
+  // 胜利粒子
+  if (winFx) {
+    winFx.t += dt;
+    for (const q of winFx.parts) {
+      q.vy += 1400 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.r += dt * 8;
+      ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.r); ctx.fillStyle = q.c; ctx.fillRect(-q.s / 2, -q.s / 4, q.s, q.s / 2); ctx.restore();
+    }
+  }
+}
+function loop(t) {
+  const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
+  if (anim) { anim.t += dt; if (anim.t >= anim.dur) finishMove(); }
+  if ($('game').classList.contains('on')) {
+    const idle = !anim && !winFx && shake <= 0 && hintDir < 0 && st && st.squash.every(v => v <= 0);
+    renderAcc += dt;
+    if (!idle || (frameN++ & 1)) { render(renderAcc); renderAcc = 0; }
+  }
+  demo.tick(dt); home.tick(dt); bonus.tick(dt); shop.tick();
+  requestAnimationFrame(loop);
+}
+
+// Bonus 下落星星的贴图缓存
+const FALL = new Map();
+function fallSprite(hue, size) {
+  size = Math.round(size / 2) * 2;
+  const key = hue + ',' + size;
+  let sp = FALL.get(key);
+  if (!sp) {
+    const s = SPR_DPR, hw = size * 1.5;
+    sp = document.createElement('canvas'); sp.width = sp.height = Math.ceil(hw * 2 * s);
+    const c = sp.getContext('2d'); c.setTransform(s, 0, 0, s, hw * s, hw * s);
+    puffyStar(c, 0, 0, size * 1.15, size * .7);
+    c.lineJoin = 'round'; c.lineWidth = size * .12;
+    const col = hue >= 0 ? 'hsl(' + hue * 15 + ',90%,62%)' : '#ffd23f';
+    c.strokeStyle = col; c.stroke(); c.fillStyle = col; c.fill();
+    c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.arc(-size * .2, -size * .25, size * .15, 0, 7); c.fill();
+    FALL.set(key, sp);
+  }
+  return sp;
+}
+// ---------- Bonus Time：8 秒接星星（每 5 关一次） ----------
+const bonus = (() => {
+  const cv = $('bcv'), c = cv.getContext('2d');
+  let on = false, t = 0, items = [], pops = [], score = 0, spawn = 0, combo = 0, lastHit = -9, done = null, W = 0, H = 0, ending = false, nextTick = 3, said = false;
+  const DUR = 8;
+  function open(cb) {
+    done = cb; on = true; t = 0; items = []; pops = []; score = 0; spawn = 0; combo = 0; ending = false; nextTick = 3; said = false;
+    $('bonus').classList.add('on');
+    const b = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = b.width; H = b.height; cv.width = W * dpr; cv.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    $('bTitle').textContent = 'BONUS TIME!'; $('bSub').textContent = T.bSub;
+    $('bScore').textContent = '✨ 0'; $('bTimeIn').style.width = '100%';
+    SFX.cheer(); speak('Bonus time!'); MUS.fast(true);
+  }
+  function close() {
+    if (!on) return;
+    on = false; $('bonus').classList.remove('on'); MUS.fast(false);
+    save.dust = (save.dust || 0) + score; persist();
+    const cb = done; done = null; if (cb) cb(score);
+  }
+  function hit(x, y) {
+    if (!on || ending) return;
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      if (Math.hypot(it.x - x, it.y - y) < it.s * 1.15) {
+        items.splice(i, 1);
+        const pts = it.rainbow ? 5 : 1;
+        combo = t - lastHit < 0.8 ? combo + 1 : 1; lastHit = t;
+        score += pts; $('bScore').textContent = '✨ ' + score;
+        SFX.coin(combo + (it.rainbow ? 5 : 0));
+        for (let k = 0; k < 10; k++) {
+          const a = Math.random() * 7, v = 80 + Math.random() * 160;
+          pops.push({ x: it.x, y: it.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .5, c: it.rainbow ? 'hsl(' + Math.floor(Math.random() * 360) + ',90%,65%)' : '#ffd23f' });
+        }
+        pops.push({ x: it.x, y: it.y, vx: 0, vy: -60, life: .7, txt: '+' + pts + (combo >= 3 ? ' ×' + combo : '') });
+        if (combo === 6 && !said) { said = true; speak('Wonderful!'); }
+        return;
+      }
+    }
+  }
+  function tick(dt) {
+    if (!on) return;
+    if (!ending) {
+      t += dt; spawn -= dt;
+      if (spawn <= 0) {
+        spawn = 0.2 + Math.random() * 0.16;
+        const rainbow = Math.random() < 0.1, sz = rainbow ? 30 : 20 + Math.random() * 10;
+        items.push({ x: sz + Math.random() * (W - sz * 2), y: -sz, vy: (120 + Math.random() * 110) * (1 + t / DUR * 0.7), vx: (Math.random() - .5) * 40, s: sz, r: Math.random() * 6, vr: (Math.random() - .5) * 3, rainbow });
+      }
+      const left = DUR - t;
+      $('bTimeIn').style.width = Math.max(0, left / DUR * 100) + '%';
+      if (left <= nextTick && nextTick > 0) { SFX.tick(); nextTick--; }
+      if (left <= 0) {
+        ending = true; items = [];
+        const k = score >= 25 ? 0 : score >= 12 ? 1 : 2, w = ['Unbelievable!', 'Amazing!', 'Nice!'][k];
+        $('bTitle').textContent = w; $('bSub').textContent = T.bEnd[k] + T.bGot(score);
+        SFX.win(); speak(w);
+        setTimeout(close, 1600);
+      }
+    }
+    c.clearRect(0, 0, W, H);
+    // 背景闪烁的小星点
+    c.fillStyle = '#fff';
+    for (let k = 0; k < 40; k++) { const x = (k * 97.3) % W, y = (k * 57.7 + t * 10) % H; c.globalAlpha = .3 + .3 * Math.sin(t * 3 + k); c.fillRect(x, y, 2, 2); }
+    c.globalAlpha = 1;
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      it.y += it.vy * dt; it.x += it.vx * dt; it.r += it.vr * dt;
+      if (it.y > H + it.s) { items.splice(i, 1); continue; }
+      // 贴图缓存：金星按大小分档、彩虹星按色相分 24 档，每帧只做旋转贴图（手机上 Bonus 不掉帧）
+      const sp = fallSprite(it.rainbow ? Math.floor(((t * 300 + it.x) % 360) / 15) : -1, it.s), hw = it.s * 1.5;
+      c.save(); c.translate(it.x, it.y); c.rotate(it.r); c.drawImage(sp, -hw, -hw, hw * 2, hw * 2); c.restore();
+    }
+    for (let i = pops.length - 1; i >= 0; i--) {
+      const p = pops[i]; p.life -= dt; if (p.life <= 0) { pops.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      c.globalAlpha = Math.min(1, p.life * 2);
+      if (p.txt) { c.font = 'bold 22px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(p.txt, p.x, p.y); }
+      else { c.fillStyle = p.c; c.fillRect(p.x - 3, p.y - 3, 6, 6); }
+      c.globalAlpha = 1;
+    }
+  }
+  cv.addEventListener('pointerdown', e => { const b = cv.getBoundingClientRect(); hit(e.clientX - b.left, e.clientY - b.top); });
+  $('bSkip').onclick = close;
+  return { open, close, tick, get on() { return on; }, debugHitAll() { for (const it of items.slice()) hit(it.x, it.y); } };
+})();
+
+// ---------- 星星衣橱：用星尘兑换颜色和装扮；隐藏款彩虹星只能许愿获得 ----------
+const SHOP = {
+  colors: [{ id: 'pink', p: 0 }, { id: 'blue', p: 0 }, { id: 'yellow', p: 30 }, { id: 'green', p: 30 }, { id: 'black', p: 50 }, { id: 'rainbow', p: -1 }],
+  wear: [
+    { id: 'bow', s: 'h', p: 20 }, { id: 'flower', s: 'h', p: 20 }, { id: 'party', s: 'h', p: 30 }, { id: 'witch', s: 'h', p: 50 }, { id: 'crown', s: 'h', p: 60 },
+    { id: 'glasses', s: 'f', p: 25 }, { id: 'shades', s: 'f', p: 40 }, { id: 'scarf', s: 'n', p: 30 }, { id: 'bowtie', s: 'n', p: 25 },
+  ],
+};
+const WISH = { cost: 20, rainbow: .06, item: .4, pity: 15 }; // 概率公开展示；保底 15 次
+const shop = (() => {
+  let tab = 0, who = 0, pend = null;
+  const pv = $('shPrev');
+  const all = () => SHOP.colors.map(x => ({ ...x, s: 'c' })).concat(SHOP.wear);
+  const find = id => all().find(x => x.id === id);
+  const cur = () => save.wear[who];
+  function fit(cv) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); return [c, W, H];
+  }
+  // 物品图标：用"当前正在打扮的那颗星星"试穿这件物品
+  function tryOn(it) { const w = { ...cur() }; if (it.s === 'c') w.c = it.id; else w[it.s] = it.id; return w; }
+  function icon(cv, w, mystery) {
+    const [c, W, H] = fit(cv);
+    c.save(); c.translate(W / 2, H * .6);
+    if (mystery) {
+      puffyStar(c, 0, 0, W * .3, W * .19); c.fillStyle = '#e4dccd'; c.fill();
+      c.fillStyle = '#b0a896'; c.font = `900 ${W * .28}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, W * .01);
+    } else drawStarChar(c, W * .3, w, [0, 0], false);
+    c.restore();
+  }
+  function open() { show('shop'); render(); }
+  function render() {
+    $('shDust').textContent = '✨ ' + (save.dust || 0);
+    $('shWho').textContent = T.who(who);
+    $('shTabs').innerHTML = '';
+    T.tabs.forEach((n, i) => { const b = document.createElement('button'); b.textContent = n; b.className = i === tab ? 'on' : ''; b.onclick = () => { tab = i; render(); }; $('shTabs').appendChild(b); });
+    const box = $('shList'); box.innerHTML = '';
+    if (tab === 3) return renderWish(box);
+    const list = tab === 0 ? all().filter(x => x.s === 'c') : tab === 1 ? SHOP.wear.filter(x => x.s === 'h') : SHOP.wear.filter(x => x.s !== 'h');
+    const grid = document.createElement('div'); grid.className = 'items'; box.appendChild(grid);
+    const draws = [];
+    for (const it of list) {
+      const own = !!save.own[it.id], hidden = it.p < 0 && !own, on = (it.s === 'c' ? cur().c : cur()[it.s]) === it.id;
+      const d = document.createElement('button'); d.className = 'item' + (on ? ' eq' : '');
+      d.innerHTML = `<canvas></canvas><b>${hidden ? '???' : T.item[it.id]}</b><span class="${own ? 'own' : ''}">${on ? T.wearing : own ? T.owned : hidden ? T.secretHow : '✨ ' + it.p}</span>` + (it.p < 0 ? `<i class="tag">${T.secret}</i>` : '');
+      d.onclick = () => tap(it);
+      grid.appendChild(d); draws.push([d.querySelector('canvas'), tryOn(it), hidden]);
+    }
+    draws.forEach(a => icon(...a));
+  }
+  function tap(it) {
+    if (save.own[it.id]) { // 已拥有：穿上 / 再点一次脱下（颜色不能脱）
+      const w = cur();
+      if (it.s === 'c') w.c = it.id; else w[it.s] = w[it.s] === it.id ? null : it.id;
+      persist(); SFX.undo(); render(); return;
+    }
+    if (it.p < 0) { tab = 3; render(); return; }
+    const d = save.dust || 0;
+    if (d < it.p) { toast(T.poor(it.p - d), 2400); SFX.stop(); return; }
+    pend = { kind: 'buy', it };
+    $('mSTitle').textContent = T.buyT(T.item[it.id]); $('mSText').innerHTML = T.buyText(it.p, d);
+    $('mSNo').style.display = ''; $('mSNo').textContent = T.cancel; $('mSYes').textContent = T.buy;
+    modal('mShop', true); icon($('mSCv'), tryOn(it));
+  }
+  function equip(it) { const w = cur(); if (it.s === 'c') w.c = it.id; else w[it.s] = it.id; }
+  function yes() {
+    modal('mShop', false);
+    if (pend && pend.kind === 'buy') {
+      const it = pend.it; save.dust -= it.p; save.own[it.id] = 1; equip(it); persist();
+      SFX.coin(8); SFX.cheer(); toast(T.got(T.item[it.id]), 2200);
+    } else if (pend && pend.kind === 'wish' && pend.it) { equip(pend.it); persist(); SFX.undo(); }
+    pend = null; render();
+  }
+  function renderWish(box) {
+    const left = all().filter(x => x.p > 0 && !save.own[x.id]);
+    const done = save.own.rainbow && !left.length;
+    const p = document.createElement('div'); p.className = 'wish';
+    p.innerHTML = `<canvas></canvas><h3>${T.wishTitle}</h3><p>${save.own.rainbow ? T.wishDone : T.pity(WISH.pity - (save.pity || 0))}</p>
+      <button class="btn coral" ${done ? 'disabled style="opacity:.5"' : ''}>${done ? T.allDone : T.wishBtn(WISH.cost)}</button><p class="odds">${T.wishOdds}</p>`;
+    box.appendChild(p);
+    p.querySelector('button').onclick = () => { if (!done) wish(); };
+    icon(p.querySelector('canvas'), { c: 'rainbow' }, !save.own.rainbow);
+  }
+  // 许愿：未拥有彩虹星时 6% 出彩虹星（第 15 次保底）；40% 出一件还没拥有的装扮；其余返还 5~15 星尘
+  function wish(rand) {
+    rand = rand || Math.random;
+    const d = save.dust || 0;
+    if (d < WISH.cost) { toast(T.poor(WISH.cost - d), 2400); SFX.stop(); return null; }
+    save.dust = d - WISH.cost;
+    let res;
+    const left = all().filter(x => x.p > 0 && !save.own[x.id]);
+    if (!save.own.rainbow) save.pity = (save.pity || 0) + 1;
+    if (!save.own.rainbow && (save.pity >= WISH.pity || rand() < WISH.rainbow)) { res = find('rainbow'); save.pity = 0; }
+    else if (left.length && rand() < WISH.item) res = left[Math.floor(rand() * left.length)];
+    if (res) save.own[res.id] = 1;
+    const back = res ? 0 : 5 + Math.floor(rand() * 11);
+    save.dust += back; persist();
+    pend = { kind: 'wish', it: res };
+    $('mSNo').style.display = res ? '' : 'none';
+    if (res) {
+      $('mSTitle').textContent = res.id === 'rainbow' ? T.gRainbow : T.gItem(T.item[res.id]);
+      $('mSText').innerHTML = T.gNew; $('mSNo').textContent = T.ok; $('mSYes').textContent = T.wearNow;
+      if (res.id === 'rainbow') { SFX.win(); speak('Wow! Rainbow star!'); } else { SFX.cheer(); speak('Yay!'); }
+    } else {
+      $('mSTitle').textContent = T.gDustT; $('mSText').innerHTML = T.gDust(back); $('mSYes').textContent = T.ok; SFX.coin(4);
+    }
+    modal('mShop', true);
+    icon($('mSCv'), res ? tryOn(res) : { c: cur().c }, false);
+    render();
+    return res ? res.id : 'dust:' + back;
+  }
+  // 预览区：左右两颗星星，点哪颗就打扮哪颗
+  function tick() {
+    if (!$('shop').classList.contains('on')) return;
+    const [c, W, H] = fit(pv), now = performance.now() / 1000;
+    for (let i = 0; i < 2; i++) {
+      const x = W * (i ? .7 : .3), y = H * .58 + Math.sin(now * 3 + i * 1.5) * 4, R = Math.min(H * .3, W * .16);
+      if (i === who) {
+        c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.ellipse(x, H * .58 + R * 1.05, R * 1.1, R * .25, 0, 0, 7); c.fill();
+        c.fillStyle = '#ff8fb4'; c.beginPath(); c.moveTo(x - 7, 6); c.lineTo(x + 7, 6); c.lineTo(x, 15); c.closePath(); c.fill();
+      } else { c.fillStyle = 'rgba(0,0,0,.08)'; c.beginPath(); c.ellipse(x, H * .58 + R * 1.05, R * .9, R * .2, 0, 0, 7); c.fill(); }
+      c.save(); c.translate(x, y); c.globalAlpha = i === who ? 1 : .75;
+      drawStarChar(c, R, save.wear[i], [0, 0], (now + i * 1.7) % 3.6 < .14);
+      c.restore();
+    }
+  }
+  pv.addEventListener('pointerdown', e => { const b = pv.getBoundingClientRect(); const w = e.clientX - b.left < b.width / 2 ? 0 : 1; if (w !== who) { who = w; SFX.slide(); render(); } });
+  $('shBack').onclick = () => show('home');
+  $('mSYes').onclick = yes;
+  $('mSNo').onclick = () => { modal('mShop', false); pend = null; };
+  return { open, render, tick, wish, get who() { return who; }, set who(v) { who = v; } };
+})();
+
+window.__debug = { bonus, shop, save: () => save, audio: { MUS, SFX, get ctx() { return actx; }, get bus() { return [sfxBus, musBus]; } } }; // 供自动试玩机器人使用
+
+// ---------- 迷你演示动画（首页 & 新机制弹窗） ----------
+function miniScene(cv, visible) {
+  const c = cv.getContext('2d');
+  let scene = null, t = 0;
+  const S = {
+    home: { rows: ['#########', '#A......#', '#.##1##.#', '#B.....1#', '#########'], moves: [3, 2, 0, 3, 1] },
+    slide: { rows: ['#######', '#A....#', '#.###.#', '#.....#', '#######'], moves: [3, 1, 2, 0] },
+    sync: { rows: ['#######', '#A....#', '#.#####', '#B....#', '#######'], moves: [3, 2, 1, 0] },
+    arrow: { rows: ['#######', '#A...v#', '#####.#', '#<....#', '#######'], moves: [3, 2] },
+    portal: { rows: ['#########', '#A..1####', '#########', '####1...#', '#########'], moves: [3, 2] },
+    crack: { rows: ['#######', '#A.x..#', '#######'], moves: [3, 2, 3] },
+  };
+  function start(name) {
+    const s = S[name]; const Lm = C.parseLevel(s.rows);
+    scene = { s, L: Lm, pos: Lm.balls.slice(), mask: Lm.startMask, color: new Int8Array(Lm.N).fill(-1), mi: 0, anim: null, wait: .6, face: Lm.balls.map(() => 3) };
+    Lm.balls.forEach((b, i) => scene.color[b] = i);
+  }
+  function tick(dt) {
+    if (!scene || !visible()) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    const sc = scene, Lm = sc.L;
+    if (!sc.anim) {
+      sc.wait -= dt;
+      if (sc.wait <= 0) {
+        if (sc.mi >= sc.s.moves.length) { start(Object.keys(S).find(k => S[k] === sc.s)); return; }
+        const d = sc.s.moves[sc.mi++]; const r = C.simulate(Lm, sc.pos, sc.mask, d);
+        sc.face = sc.face.map(() => d);
+        sc.anim = { r, t: 0, dur: Math.max(.15, (r.frames.length - 1) / 14), n: r.frames.length - 1 };
+      }
+    } else {
+      sc.anim.t += dt;
+      if (sc.anim.t >= sc.anim.dur) { const r = sc.anim.r; for (const [cc, b] of r.newly) sc.color[cc] = b; sc.pos = r.pos; sc.mask = r.mask; sc.anim = null; sc.wait = sc.mi >= sc.s.moves.length ? 1.4 : .45; }
+    }
+    const cs = Math.min(W / Lm.w, H / Lm.h), ox = (W - cs * Lm.w) / 2, oy = (H - cs * Lm.h) / 2;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); c.save(); c.translate(ox, oy);
+    let bp = sc.pos.map(p => ({ x: p % Lm.w, y: (p / Lm.w) | 0, s: 1 })), pn = new Map();
+    if (sc.anim) {
+      const fr = sc.anim.r.frames, f = Math.min(sc.anim.t / sc.anim.dur * sc.anim.n, sc.anim.n - 1e-6), i = Math.floor(f), u = f - i;
+      bp = fr[i].pos.map((p0, b) => { const p1 = fr[i + 1].pos[b], te = fr[i + 1].tele[b]; const x0 = p0 % Lm.w, y0 = (p0 / Lm.w) | 0, x1 = p1 % Lm.w, y1 = (p1 / Lm.w) | 0;
+        if (te >= 0) { const vx = te % Lm.w, vy = (te / Lm.w) | 0; return u < .5 ? { x: x0 + (vx - x0) * u * 2, y: y0 + (vy - y0) * u * 2, s: 1 - u * 2 } : { x: x1, y: y1, s: (u - .5) * 2 }; }
+        return { x: x0 + (x1 - x0) * u, y: y0 + (y1 - y0) * u, s: 1 }; });
+      for (const [cc, b, fi] of sc.anim.r.newly) if (fi <= f + .5) pn.set(cc, b);
+    }
+    c.fillStyle = '#33364d'; rr(c, -3, -3, Lm.w * cs + 6, Lm.h * cs + 6, 8); c.fill();
+    for (let y = 0; y < Lm.h; y++) for (let x = 0; x < Lm.w; x++) {
+      const id = y * Lm.w + x, ty = Lm.type[id]; if (ty === C.T_WALL) continue;
+      const col = sc.color[id] >= 0 ? sc.color[id] : pn.has(id) ? pn.get(id) : -1;
+      const nearB = bp.some(p => Math.abs(p.x - x) < .75 && Math.abs(p.y - y) < .75);
+      if (ty === C.T_CRACK && col >= 0 && !nearB) { c.fillStyle = '#1d1f2e'; rr(c, x * cs + 1.5, y * cs + 1.5, cs - 3, cs - 3, cs * .18); c.fill(); continue; }
+      c.fillStyle = ty !== C.T_PORTAL && col >= 0 ? paintOf(col, x, y) : '#ece5d6'; rr(c, x * cs + 1.5, y * cs + 1.5, cs - 3, cs - 3, cs * .18); c.fill();
+      if (ty === C.T_ARROW) drawArrow(c, x * cs + cs / 2, y * cs + cs / 2, cs, Lm.adir[id], 'rgba(51,54,77,.5)');
+      if (ty === C.T_CRACK) { c.strokeStyle = 'rgba(51,54,77,.5)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x * cs + cs * .2, y * cs + cs * .25); c.lineTo(x * cs + cs * .45, y * cs + cs * .5); c.lineTo(x * cs + cs * .8, y * cs + cs * .3); c.moveTo(x * cs + cs * .45, y * cs + cs * .5); c.lineTo(x * cs + cs * .5, y * cs + cs * .8); c.stroke(); }
+      if (ty === C.T_PORTAL) { c.strokeStyle = PORTAL[0]; c.lineWidth = cs * .08; const n = performance.now() / 1000; for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(x * cs + cs / 2, y * cs + cs / 2, cs * (.12 + k * .09), n * 3 + k, n * 3 + k + 3.6); c.stroke(); } }
+    }
+    bp.forEach((p, i) => drawBall(c, (p.x + .5) * cs, (p.y + .5) * cs, cs, i, sc.face[i], 0, p.s));
+    c.restore();
+  }
+  return { start, tick };
+}
+const demo = miniScene($('iCanvas'), () => $('mIntro').classList.contains('on'));
+const home = miniScene($('homeCanvas'), () => $('home').classList.contains('on'));
+home.start('home');
+
+// ---------- 输入 ----------
+let touch = null;
+const board = $('board');
+board.addEventListener('pointerdown', e => { touch = { x: e.clientX, y: e.clientY, done: false }; });
+board.addEventListener('pointermove', e => {
+  if (!touch || touch.done) return;
+  const dx = e.clientX - touch.x, dy = e.clientY - touch.y;
+  if (Math.hypot(dx, dy) > 28) { touch.done = true; doMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : (dy > 0 ? 1 : 0)); }
+});
+const endTouch = e => {
+  if (touch && !touch.done) {
+    const dx = e.clientX - touch.x, dy = e.clientY - touch.y;
+    if (Math.hypot(dx, dy) > 14) doMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : (dy > 0 ? 1 : 0));
+  }
+  touch = null;
+};
+board.addEventListener('pointerup', endTouch);
+// 微信 / 抖音等内置浏览器里，滑动会被当成页面回弹或下拉刷新；除了可滚动的列表，其余地方一律拦下
+document.addEventListener('touchmove', e => { if (!e.target.closest || !e.target.closest('#chapters,#shList')) e.preventDefault(); }, { passive: false });
+board.addEventListener('pointercancel', () => touch = null);
+document.addEventListener('keydown', e => {
+  if ($('mIntro').classList.contains('on') && (e.key === 'Enter' || e.key === ' ')) { $('iGo').click(); return; }
+  if ($('mWin').classList.contains('on') && (e.key === 'Enter' || e.key === ' ')) { $('wNext').click(); return; }
+  if (!$('game').classList.contains('on') || bonus.on) return;
+  const k = e.key.toLowerCase();
+  const map = { arrowup: 0, w: 0, arrowdown: 1, s: 1, arrowleft: 2, a: 2, arrowright: 3, d: 3 };
+  if (k in map) { e.preventDefault(); doMove(map[k]); }
+  else if (k === 'z' || k === 'backspace') undo();
+  else if (k === 'r') reset();
+  else if (k === 'h') hint();
+  else if (k === 'escape') show('select');
+});
+
+// ---------- 按钮 ----------
+$('btnPlay').onclick = () => { const mu = maxUnlocked(); let id = 1; while (save.stars[id] && id < LEVELS.length) id++; startLevel(Math.min(id, mu)); };
+$('btnSelect').onclick = () => show('select');
+$('btnShop').onclick = $('selShop').onclick = () => shop.open();
+$('selBack').onclick = () => show('home');
+$('gBack').onclick = () => show('select');
+document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { save.lang = isEn() ? 'zh' : 'en'; persist(); applyLang(); });
+$('btnSound').onclick = $('gSound').onclick = () => {
+  if (save.sound && save.music !== false) save.music = false;
+  else if (save.sound) save.sound = false;
+  else { save.sound = true; save.music = true; }
+  persist(); syncSoundBtns();
+  if (save.sound && save.music !== false) MUS.start(); else MUS.stop();
+  toast(!save.sound ? T.sndOff : save.music === false ? T.sndFx : T.sndAll, 1400);
+  if (save.sound) SFX.cheer();
+};
+$('gUndo').onclick = undo; $('gReset').onclick = reset; $('gHint').onclick = hint;
+$('iGo').onclick = () => modal('mIntro', false);
+$('wRetry').onclick = () => { modal('mWin', false); startLevel(lv.id); };
+$('wNext').onclick = nextLevel;
+$('eOk').onclick = () => { modal('mEnd', false); show('select'); };
+window.addEventListener('resize', resize);
+syncSoundBtns();
+// URL 参数：?level=N 直接进入某关（调试用）
+const qp = new URLSearchParams(location.search);
+if (qp.get('all') === '1') { save.all = true; persist(); }
+if (/^(zh|en)$/.test(qp.get('lang') || '')) save.lang = qp.get('lang');
+if (+qp.get('dust') > 0) { save.dust = +qp.get('dust'); persist(); } // 调试用：直接给星尘体验衣橱
+if (qp.get('shop') === '1') setTimeout(() => shop.open(), 0);
+if (!save.lang) save.lang = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+applyLang();
+if (qp.get('level')) startLevel(Math.max(1, Math.min(LEVELS.length, +qp.get('level'))));
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

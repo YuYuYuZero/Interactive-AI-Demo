@@ -261,19 +261,11 @@ button{font-family:inherit;color:inherit;cursor:pointer}
     <div class="stamp">值班结束</div>
     <h2>本线路故事分镜单</h2>
     <p class="lead">9 号线 · 青石桥站失物招领处 · 三个夜班整理。你在登记簿上写下的，是一家人互相等待的二十八年。</p>
-    <span class="tagline">可作为 AI 短片分镜，提交叙事影像赛道</span>
+    <span class="tagline">这张分镜单，可以直接拿去拍一部短片</span>
     <table class="sb">
       <thead><tr><th>镜</th><th>景别</th><th>画面</th><th>声音</th></tr></thead>
       <tbody id="sbBody"></tbody>
     </table>
-    <div class="ugc">
-      <canvas id="ugcCv" width="240" height="180" aria-hidden="true"></canvas>
-      <div>
-        <h3>投递你的失物（即将开放）</h3>
-        <p>拍一件你自己的旧物——一张车票、一把钥匙、一封没寄出的信。AI 会读出它身上的线索，为它写一个主人的故事，然后把它放进另一位夜班管理员的失物筐里。</p>
-        <button class="btn small" disabled>即将开放</button>
-      </div>
-    </div>
     <div class="end-actions">
       <button class="btn" id="btnReplay">从第一夜重新值班</button>
       <button class="btn ghost" id="btnEndHome">回到站台</button>
@@ -1482,7 +1474,7 @@ const SCENES = ["window", "windowLight", "hands", "billboard", "platform", "trai
 /* =====================================================================
  *  UGC / AI 接口桩
  *  ---------------------------------------------------------------------
- *  参赛版计划：玩家用手机拍一件自己的旧物（车票、钥匙、信……），
+ *  后续版本计划：玩家用手机拍一件自己的旧物（车票、钥匙、信……），
  *  ItemGenerator 把照片交给多模态模型，产出与 NIGHTS[*].items[*]
  *  完全相同结构的数据：
  *    { id, name, faces:["front","back","open"], faceLabels,
@@ -1491,13 +1483,13 @@ const SCENES = ["window", "windowLight", "hands", "billboard", "platform", "trai
  *      hints:{...}, ret:{title, panels:[{scene, who, text}]} }
  *  另附 owner 候选（含一个真主人 + 若干干扰项）与一张照片贴图，
  *  这件物品会被放进“别人的失物筐”，由另一位玩家推理它的主人。
- *  演示版不联网，generate() 直接返回“即将开放”。
+ *  当前版本不联网，generate() 直接返回“即将开放”。
  * ===================================================================== */
 class ItemGenerator {
   constructor(opts) { this.endpoint = (opts && opts.endpoint) || null; }
   /** @param {Blob} photo 玩家拍摄的旧物照片  @param {string} memo 玩家的一句话回忆 */
   async generate(photo, memo) {
-    // TODO(参赛版)：上传 photo + memo → 模型返回线索 / 主人故事 / 归还分镜 → validateItem() → 投递到共享失物池
+    // TODO(联网版)：上传 photo + memo → 模型返回线索 / 主人故事 / 归还分镜 → validateItem() → 投递到共享失物池
     void photo; void memo;
     throw new Error("投递你的失物：即将开放");
   }
@@ -1835,7 +1827,7 @@ function enterNight() {
 }
 function playStory(story, done) {
   $("storyTitle").textContent = story.title; const box = $("panels"); box.innerHTML = "";
-  $("storyOv").classList.remove("hidden");
+  $("storyOv").classList.remove("hidden"); $("storyOv").scrollTop = 0; // 连播（如终章）时弹层不会重排，手机上会停在上一段的滚动位置
   story.panels.forEach((p, i) => {
     const el = document.createElement("div"); el.className = "panel"; const cv = document.createElement("canvas"); const tx = document.createElement("p"); tx.textContent = p.text;
     el.appendChild(cv); el.appendChild(tx); box.appendChild(el);
@@ -1878,7 +1870,6 @@ function startGame(cont) {
 function showEnding() {
   view = "ending"; $("game").classList.add("hidden"); $("title").classList.add("hidden"); $("ending").classList.remove("hidden"); $("ending").scrollTop = 0;
   $("sbBody").innerHTML = STORYBOARD.map((r, i) => `<tr><td class="n">${String(i + 1).padStart(2, "0")}</td><td class="k">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("");
-  const u = $("ugcCv"); const c = sizeCanvas(u, 120, 90); drawMystery(c, 120, 90);
 }
 let titleCtx = null, tW = 0, tH = 0;
 function resizeTitle() { const cv = $("titleCv"); tW = window.innerWidth; tH = window.innerHeight; titleCtx = sizeCanvas(cv, tW, tH); }
@@ -1911,7 +1902,7 @@ function init() {
   $("btnEndHome").onclick = () => showTitle();
   $("btnReplay").onclick = () => startGame(false);
   ["btnMute", "btnMuteT"].forEach(id => $(id).onclick = () => { audioInit(); setMuted(!AU.muted); });
-  $("memoGo").onclick = () => { S.memoSeen[night().id] = true; save(); $("memoOv").classList.add("hidden"); SFX.cloth(); };
+  $("memoGo").onclick = () => { S.memoSeen[night().id] = true; save(); $("memoOv").classList.add("hidden"); SFX.cloth(); if (isMobile()) showMobile("desk"); };
   document.querySelectorAll(".side-pane .tabs .tab").forEach(t => t.onclick = () => showSideTab(t.dataset.tab));
   $("mtabs").querySelectorAll(".tab").forEach(t => t.onclick = () => showMobile(t.dataset.m));
   document.addEventListener("pointerdown", () => audioInit(), { once: true });

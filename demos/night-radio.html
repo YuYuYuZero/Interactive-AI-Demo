@@ -95,7 +95,7 @@ button{font:inherit;color:inherit}
 /* ---------- console ---------- */
 .console{position:relative;flex:0 0 auto;z-index:3;background-color:#3a2114;background-image:linear-gradient(180deg,rgba(255,200,140,.10),rgba(0,0,0,0) 30%,rgba(0,0,0,.35)),var(--wood,none);background-size:100% 100%,1024px 256px;border-top:1px solid rgba(255,214,150,.4);box-shadow:0 -22px 46px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,220,170,.16)}
 .console::before{content:"";position:absolute;left:0;right:0;top:-9px;height:9px;background:linear-gradient(180deg,rgba(40,22,12,0),#2a170c 70%,#6b4428);pointer-events:none}
-.console::after{content:"";position:absolute;inset:-80px 0 0 0;background:radial-gradient(ellipse 55% 85% at 86% 0%,rgba(255,168,80,.34),rgba(255,140,60,.08) 55%,transparent 72%);pointer-events:none;mix-blend-mode:screen}
+.console::after{content:"";position:absolute;inset:-80px 0 0 0;background:radial-gradient(ellipse 55% 85% at 86% 0%,rgba(255,168,80,.34),rgba(255,140,60,.08) 55%,transparent 72%);pointer-events:none;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(180deg,transparent,#000 80px);mask-image:linear-gradient(180deg,transparent,#000 80px)}
 .lamp{display:none;position:absolute;right:5%;top:-96px;width:150px;height:96px;pointer-events:none;z-index:4}
 .lamp::before{content:"";position:absolute;left:0;right:0;top:20px;height:46px;background:linear-gradient(180deg,#24382b,#13221a 70%,#0b140f);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);box-shadow:inset 0 0 0 1px #000}
 .lamp::after{content:"";position:absolute;left:-8%;right:-8%;top:62px;height:8px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#fff2cf,#ffbf66 40%,rgba(255,160,60,0) 72%);filter:blur(1px)}
@@ -156,6 +156,9 @@ button{font:inherit;color:inherit}
 /* ---------- ending ---------- */
 .ending{position:fixed;inset:0;z-index:30;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:linear-gradient(180deg,rgba(12,16,28,.20),rgba(6,8,14,.80) 34%,rgba(6,8,14,.94));opacity:0;pointer-events:none;transition:opacity 1.8s ease;-webkit-user-select:text;user-select:text}
 .ending.show{opacity:1;pointer-events:auto}
+/* 结局页是半透明的：把底下的字幕框、时钟和控制台淡出，免得在结局文字后面透出重影 */
+.ended .hud,.ended .stage{opacity:0;transition:opacity 1.8s ease}
+.ended .console{opacity:.15;transition:opacity 1.8s ease}
 .ending .wrap{max-width:760px;margin:0 auto;padding:calc(56px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
 .e-kick{font-family:var(--digit);font-size:24px;color:var(--amber-hi);letter-spacing:.12em;text-shadow:0 0 10px rgba(255,170,70,.5)}
 .e-title{font-size:clamp(32px,8.6vw,56px);font-weight:900;letter-spacing:.06em;line-height:1.25;margin:8px 0 10px;color:#fff1da}
@@ -929,7 +932,7 @@ function buildStoryboard(s){
 }
 function storyboardText(s){
   const E = ENDINGS[computeEnding(s)];
-  return ['《夜航电台 FM 88.7》今夜分镜单 · 结局：'+E.title, '（本夜剧本可直接作为 AI 短片分镜）', '']
+  return ['《夜航电台 FM 88.7》今夜分镜单 · 结局：'+E.title, '（这份分镜单，可以直接拿去拍一部短片）', '']
     .concat(buildStoryboard(s).map((x,i)=>'镜头'+String(i+1).padStart(2,'0')+'｜'+x.size+'｜'+x.pic+'｜声音：'+x.sound))
     .join('\n');
 }
@@ -1767,7 +1770,7 @@ class ScriptedEngine extends CallerEngine {
 /**
  * LLMEngine（桩，未启用，UI 不暴露）
  * ------------------------------------------------------------------
- * 目标：让“第二玩家”真正即兴——同一个夜晚，来电者每次说的话都不一样。
+ * 目标：让来电者真正即兴——同一个夜晚，来电者每次说的话都不一样。
  * 做法：保留剧本的“骨架”，只把“血肉”交给模型。
  *   - 骨架（不交给模型）：节点 ID、跳转 next / branch、状态影响 set / add、选项可见条件 if。
  *     这些决定隐藏线索能否接上、走向哪个结局，必须可控、可被剧本图检查脚本验证。
@@ -1881,6 +1884,13 @@ function showText(who, text){
   lineEl.className = 'line' + (who === 'narr' ? ' narr' : '');
   return typewrite(text);
 }
+/* 字幕框在矮屏（如手机横屏）里装不下选项时会出现内部滚动，选项出来后自动滚到它们，免得玩家看不到可选项 */
+function revealChoices(){
+  requestAnimationFrame(() => {
+    const max = subEl.scrollHeight - subEl.clientHeight;
+    if (max > 1 && subEl.scrollTop < max - 1) subEl.scrollTo({ top: max, behavior: REDUCE ? 'auto' : 'smooth' });
+  });
+}
 function choose(list, s){
   return new Promise(res => {
     choicesEl.innerHTML = '';
@@ -1891,6 +1901,7 @@ function choose(list, s){
       choicesEl.appendChild(b);
     });
     const f = choicesEl.querySelector('button'); if (f && !('ontouchstart' in window)) f.focus({ preventScroll:true });
+    revealChoices();
   });
 }
 function sleeveBg(art){
@@ -1922,6 +1933,7 @@ function records(node, s){
       wrap.appendChild(b);
     });
     choicesEl.appendChild(wrap);
+    revealChoices();
   });
 }
 function setOnAir(v){ onAir = v; onairEl.classList.toggle('on', v); }
@@ -1993,6 +2005,7 @@ async function ending(tk){
   AudioEng.playSong(E.music, { gain:.42 });
   renderEnding(id);
   const en = $('#ending'); en.scrollTop = 0; en.classList.add('show');
+  $('#app').classList.add('ended');
 }
 function renderEnding(id){
   const E = ENDINGS[id];
@@ -2008,7 +2021,7 @@ function renderEnding(id){
     '<h3 class="sec">今夜接上的线</h3>' +
     '<div class="threads">' + th.map(t => '<div class="thread' + (t.on ? ' on' : '') + '"><div class="t-h"><i class="dot"></i><b>' + esc(t.name) + '</b><span class="pair">' + esc(t.pair) + '</span></div><p>' + esc(t.on ? t.done : t.hint) + '</p></div>').join('') + '</div>' +
     (id !== 'lights' ? '<p class="secret">据说，当所有的线都接上，并且有人在收音机里听见了自己的名字，槐安里会有一个不一样的早晨。</p>' : '') +
-    '<div class="board-head"><h3 class="sec">今夜分镜单</h3><span class="note">本夜剧本可直接作为 AI 短片分镜</span></div>' +
+    '<div class="board-head"><h3 class="sec">今夜分镜单</h3><span class="note">这份分镜单，可以直接拿去拍一部短片</span></div>' +
     '<ol class="shots">' + shots.map((s, i) => '<li class="shot"><span class="no">' + String(i+1).padStart(2,'0') + '</span><span class="size">' + esc(s.size) + '</span><p class="pic">' + esc(s.pic) + '</p><p class="snd"><b>声音</b>' + esc(s.sound) + '</p></li>').join('') + '</ol>' +
     '<div class="actions"><button class="btn" type="button" id="againBtn">重新开始今夜</button><button class="btn ghost" type="button" id="copyBtn">复制分镜</button><span class="toast" id="toast"></span></div>' +
     '<h3 class="sec">结局收集</h3><div class="collect">' + ENDING_ORDER.map(k => {
@@ -2040,7 +2053,7 @@ function begin(replay){
 }
 function restart(){
   AudioEng.click();
-  $('#ending').classList.remove('show');
+  $('#ending').classList.remove('show'); $('#app').classList.remove('ended');
   AudioEng.stopMusic(1.2); AudioEng.rainTo(1, 1.5);
   Scene.reset(); setOnAir(false); hintEl.textContent = '雨夜 · 直播间 · 控制台待机中';
   if (typeDone) typeDone(); tapWaiter = null;

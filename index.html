@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI 游戏选题本</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<title>游戏清单</title>
+<meta name="description" content="16 款能直接在浏览器里玩的小游戏：休闲解谜、互动故事和互动体验。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-/* Layout: risograph proposal sheet in the event's orange-ink language — one column of sections, cards only where an item is a playable object */
 :root{
   --paper:#FBFAF8; --ink:#17181C; --ink-2:#5A5C64; --rule:#E3E0DB;
   --orange:#EE5A24; --orange-ink:#C2410C; --tint:#FDEEE6; --card:#FFFFFF;
@@ -17,61 +16,53 @@
   --f-body:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+@media (prefers-color-scheme: dark){:root{
   --paper:#131315; --ink:#F1EFEA; --ink-2:#A5A39F; --rule:#2B2B2F;
   --orange:#FF6B35; --orange-ink:#FF8D5E; --tint:#2A1912; --card:#1B1B1E; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --paper:#131315; --ink:#F1EFEA; --ink-2:#A5A39F; --rule:#2B2B2F;
-  --orange:#FF6B35; --orange-ink:#FF8D5E; --tint:#2A1912; --card:#1B1B1E; color-scheme:dark}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.75;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1120px;margin:0 auto;padding-block:40px 96px;display:flex;flex-direction:column;gap:72px}
-h1,h2,h3{text-wrap:balance;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding-block:44px 80px}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
 p{margin:0}
 a{color:var(--orange-ink)}
 :focus-visible{outline:2px solid var(--orange);outline-offset:3px}
-.mono{font-family:var(--f-mono);letter-spacing:.04em}
-.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--orange-ink);font-weight:700}
 
-/* hero */
-.hero{position:relative;display:grid;gap:20px;padding-top:12px}
-.hero::after{content:"";position:absolute;right:-16px;top:-40px;width:min(46vw,420px);height:300px;pointer-events:none;
+/* 头部 */
+.hero{position:relative;display:grid;gap:14px;padding-bottom:28px}
+.hero::after{content:"";position:absolute;right:-16px;top:-44px;width:min(46vw,400px);height:260px;pointer-events:none;
   background-image:radial-gradient(var(--orange) 1.1px,transparent 1.6px);background-size:7px 7px;
-  -webkit-mask-image:radial-gradient(ellipse at 80% 20%,#000 10%,transparent 68%);mask-image:radial-gradient(ellipse at 80% 20%,#000 10%,transparent 68%);opacity:.55}
-.hero h1{font-family:var(--f-display);font-weight:400;font-size:clamp(44px,9vw,104px);line-height:.98;letter-spacing:.01em;position:relative;z-index:1}
-.hero h1 em{font-style:normal;color:var(--orange)}
-.hero .lede{max-width:62ch;font-size:17px;color:var(--ink-2);position:relative;z-index:1}
-.hero .lede b{color:var(--ink)}
+  -webkit-mask-image:radial-gradient(ellipse at 80% 20%,#000 10%,transparent 68%);mask-image:radial-gradient(ellipse at 80% 20%,#000 10%,transparent 68%);opacity:.5}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;color:var(--orange-ink);font-weight:700;position:relative;z-index:1}
+.hero h1{font-family:var(--f-display);font-weight:400;font-size:clamp(52px,10vw,108px);line-height:1;position:relative;z-index:1}
+.hero .lede{max-width:52ch;font-size:17px;color:var(--ink-2);position:relative;z-index:1}
 
-/* section head */
-.sh{display:grid;gap:8px;border-top:3px solid var(--ink);padding-top:16px}
-.sh h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,5vw,46px);line-height:1.1}
-.sh p{color:var(--ink-2);max-width:66ch}
-section{display:grid;gap:28px}
+/* 分类导航 */
+.cats{position:sticky;top:0;z-index:20;display:flex;gap:8px;flex-wrap:wrap;padding:12px 0;margin-bottom:8px;background:var(--paper);border-bottom:1.5px solid var(--ink)}
+.cats button{font:500 14px var(--f-body);padding:6px 14px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;cursor:pointer}
+.cats button small{font-family:var(--f-mono);font-size:11px;color:var(--ink-2);margin-left:4px}
+.cats button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.cats button[aria-pressed="true"] small{color:inherit;opacity:.7}
+.cats button:hover{border-color:var(--orange)}
 
-/* combos */
-.combos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1.5px solid var(--ink)}
-.combo{padding:22px 22px 24px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.combo+.combo{border-left:1.5px solid var(--ink)}
-.combo.lead{background:var(--tint)}
-.combo .tag{font-family:var(--f-mono);font-size:12px;font-weight:700;letter-spacing:.1em}
-.combo h3{font-size:22px;font-weight:900;line-height:1.3}
-.combo .tracks{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font-size:12px;font-weight:500;padding:2px 9px;border:1px solid currentColor;border-radius:999px;color:var(--orange-ink);white-space:nowrap}
-.chip.ink{color:var(--ink-2)}
-.combo p{color:var(--ink-2);font-size:14px}
+/* 分组 */
+.cat{padding-top:36px}
+.cat>header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding-bottom:6px}
+.cat>header h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,5vw,42px);line-height:1.1}
+.cat>header p{color:var(--ink-2);font-size:14px}
 
-/* demos */
-.demos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.demo{display:flex;flex-direction:column;background:var(--card);border:1.5px solid var(--ink);min-width:0}
-.cover{position:relative;aspect-ratio:4/3;max-width:100%;overflow:hidden;display:flex;align-items:flex-end;padding:18px;cursor:pointer;border:0;width:100%;text-align:left}
+/* 单款游戏 */
+.game{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:32px;padding:30px 0;border-top:1px solid var(--rule)}
+.cover{position:relative;aspect-ratio:4/3;width:100%;overflow:hidden;display:flex;align-items:flex-end;padding:18px;cursor:pointer;border:1.5px solid var(--ink);text-align:left;align-self:start}
 .cover .ct{position:relative;z-index:1;display:grid;gap:4px}
 .cover .ct b{font-size:34px;line-height:1.1;font-weight:400}
 .cover .ct span{font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;opacity:.8}
-.cover .play{position:absolute;right:16px;top:16px;z-index:1;font-family:var(--f-mono);font-size:12px;font-weight:700;letter-spacing:.1em;padding:6px 12px;border-radius:999px}
+.cover .play{position:absolute;right:14px;top:14px;z-index:1;font-family:var(--f-mono);font-size:12px;font-weight:700;letter-spacing:.1em;padding:6px 12px;border-radius:999px;transition:transform .15s}
+.cover:hover .play{transform:scale(1.06)}
+canvas.art{position:absolute;inset:0;width:100%;height:100%}
 /* covers are fixed art surfaces: each defines its own fg/bg */
 .cv-k{background:radial-gradient(ellipse 60% 70% at 50% 35%,#3a2a1c 0%,#140e0a 70%);color:#F2E6C9}
 .cv-k .ct b{font-family:"Ma Shan Zheng","STKaiti","KaiTi",serif;font-size:48px}
@@ -118,119 +109,33 @@ section{display:grid;gap:28px}
 .cv-sh .ct b{font-family:"Ma Shan Zheng","STKaiti","KaiTi",serif;font-size:40px}
 .cv-sh .play{background:#8E1F15;color:#FCE7C8}
 .cv-sh .ct span{opacity:1;color:#2a0d03}
-canvas.art{position:absolute;inset:0;width:100%;height:100%}
-.demo .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px;flex:1}
-.demo .body h3{font-size:18px;font-weight:900}
-.demo .body p{font-size:14px;color:var(--ink-2)}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin:0}
-.kv dt{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--orange-ink);padding-top:3px;white-space:nowrap}
-.kv dd{margin:0;color:var(--ink)}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
-.btn{font:700 14px var(--f-body);padding:9px 16px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.cv-star{background:#F6F1E7;color:#33364D}
+.cv-star .ct b{font-family:"Arial Rounded MT Bold","Noto Sans SC",sans-serif;font-weight:900;font-size:36px;color:#FF9CBD;-webkit-text-stroke:1.5px #33364D;text-shadow:0 3px 0 #33364D}
+.cv-star .ct b i{font-style:normal;color:#8CC8EF}
+.cv-star .play{background:#FF5E62;color:#fff}
+
+.info{display:grid;gap:14px;align-content:start;min-width:0}
+.info .top{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
+.info h3{font-size:26px;font-weight:900;line-height:1.25}
+.info .style{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--orange-ink);font-weight:700}
+.info .quote{font-family:var(--f-display);font-size:22px;line-height:1.4;color:var(--orange)}
+.info .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.info h4{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;color:var(--orange-ink);font-weight:700;margin-bottom:4px}
+.info .cols p{font-size:14px;color:var(--ink-2)}
+.feat{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 24px;font-size:14px}
+.feat li{position:relative;padding-left:16px}
+.feat li::before{content:"";position:absolute;left:0;top:.72em;width:7px;height:7px;background:var(--orange)}
+.info .foot{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding-top:4px}
+.info .meta{font-family:var(--f-mono);font-size:12px;color:var(--ink-2);letter-spacing:.04em}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:700 14px var(--f-body);padding:9px 18px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .btn.ghost{background:transparent;color:var(--ink)}
 .btn:hover{background:var(--orange);border-color:var(--orange);color:#fff}
 
-.dgroup{display:grid;gap:16px}
-.dgroup .demos{grid-template-columns:repeat(6,minmax(0,1fr))}
-.dgroup .demo{grid-column:span 2}
-.dgroup .demo:nth-child(n+4){grid-column:span 3}
-.dgroup .demo:nth-child(n+4) .cover{aspect-ratio:16/9}
-.dgroup+.dgroup{margin-top:12px}
-.dhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.dhead .n{font-family:var(--f-display);font-size:36px;line-height:1;color:var(--orange)}
-.dhead h3{font-size:20px;font-weight:900}
-.demo .style{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--orange-ink);font-weight:700}
-.cnote{grid-column:span 2;align-self:start;border:1.5px dashed var(--rule);padding:20px 22px;display:grid;gap:8px;min-width:0}
-.cnote h4{margin:0;font-size:16px;font-weight:900}
-.cnote p{font-size:14px;color:var(--ink-2)}
-.cnote b{color:var(--ink)}
-.idea .intent{margin:0;font-size:14px;font-weight:700;color:var(--orange-ink)}
-.common{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;background:var(--tint);padding:22px 24px;border:1.5px solid var(--ink)}
-.common h4{margin:0 0 6px;font-size:16px;font-weight:900}
-.common p,.common ul{margin:0;font-size:14px;color:var(--ink-2)}
-.common ul{padding-left:18px;display:grid;gap:4px}
-.common b{color:var(--ink)}
-.visions{display:grid;gap:0}
-.vis{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;padding:28px 0;border-bottom:1px solid var(--rule)}
-.vis:first-child{padding-top:4px}
-.vhead{display:grid;gap:8px;align-content:start}
-.vdir{font-family:var(--f-mono);font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink-2)}
-.vhead h3{font-size:22px;font-weight:900}
-.vthesis{font-family:var(--f-display);font-size:24px;line-height:1.35;color:var(--orange)}
-.vbody{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;min-width:0}
-.vcol{display:grid;gap:8px;align-content:start;min-width:0}
-.vcol h4{margin:0;font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;color:var(--orange-ink);font-weight:700}
-.vcol h4+p{margin-bottom:6px}
-.vcol p{font-size:14px}
-.vcol ul{margin:0;padding-left:18px;font-size:14px;color:var(--ink-2);display:grid;gap:4px}
-.stages{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px}
-.stages dt{font-weight:700;white-space:nowrap}
-.stages dd{margin:0;color:var(--ink-2)}
-.recs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1.5px solid var(--ink)}
-.rec{display:grid;gap:10px;align-content:start;padding:18px;min-width:0}
-.rec+.rec{border-left:1.5px solid var(--ink)}
-.rec:first-child{background:var(--tint)}
-.rec .rk{font-family:var(--f-display);font-size:40px;line-height:1;color:var(--orange)}
-.rec h4{margin:0 0 6px;font-size:15px;font-weight:900}
-.rec p{font-size:13px;color:var(--ink-2)}
-td.rank{font-family:var(--f-mono);font-weight:700;color:var(--ink-2)}
-td.name .badge{margin-left:6px;vertical-align:1px}
-/* ideas */
-.dir{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;border-top:1.5px solid var(--rule);padding-top:22px}
-.dir .side{display:grid;gap:8px;align-content:start;position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}
-.dir .side .n{font-family:var(--f-display);font-size:64px;line-height:.9;color:var(--orange)}
-.dir .side h3{font-size:20px;font-weight:900}
-.dir .side p{font-size:13px;color:var(--ink-2)}
-.ideas{display:grid;gap:0}
-.idea{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--rule)}
-.idea:first-child{padding-top:0}
-.idea .code{font-family:var(--f-mono);font-weight:700;font-size:14px;color:var(--ink-2);padding-top:4px}
-.idea .main{display:grid;gap:8px;min-width:0}
-.idea .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px}
-.idea h4{margin:0;font-size:19px;font-weight:900}
-.idea .pitch{font-size:15px}
-.idea .meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px;font-size:13px;color:var(--ink-2)}
-.idea .meta b{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--orange-ink);font-weight:700;margin-right:6px}
-.badge{font-family:var(--f-mono);font-size:11px;font-weight:700;letter-spacing:.08em;background:var(--orange);color:#fff;padding:2px 8px}
-.badge.alt{background:transparent;color:var(--orange-ink);border:1px solid var(--orange-ink)}
+footer{margin-top:40px;font-size:13px;color:var(--ink-2);border-top:1px solid var(--rule);padding-top:18px}
 
-/* matrix */
-.tablewrap{overflow-x:auto;border:1.5px solid var(--ink)}
-table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
-th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--rule);white-space:nowrap}
-thead th{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;color:var(--ink-2);font-weight:700;background:var(--tint);border-bottom:1.5px solid var(--ink)}
-tbody tr:last-child td{border-bottom:0}
-td.name{font-weight:700}
-td.name small{font-family:var(--f-mono);color:var(--ink-2);font-weight:500;margin-right:8px}
-.dots{display:inline-flex;gap:3px;vertical-align:middle}
-.dots i{width:8px;height:8px;border-radius:50%;border:1.2px solid var(--orange);display:block}
-.dots i.on{background:var(--orange)}
-td.sum{font-family:var(--f-mono);font-weight:700;font-variant-numeric:tabular-nums}
-tr.pick td{background:var(--tint)}
-
-/* pipeline */
-.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1.5px solid var(--ink)}
-.step{padding:18px;display:grid;gap:8px;align-content:start;min-width:0}
-.step+.step{border-left:1.5px solid var(--ink)}
-.step .k{font-family:var(--f-mono);font-size:12px;font-weight:700;color:var(--orange-ink)}
-.step h4{margin:0;font-size:16px;font-weight:900}
-.step p{font-size:13px;color:var(--ink-2)}
-.shared{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
-.shared .col{border-left:3px solid var(--orange);padding:4px 0 4px 16px;display:grid;gap:6px}
-.shared h4{margin:0;font-size:16px;font-weight:900}
-.shared ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:14px}
-
-/* roadmap */
-.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.road .r{display:grid;gap:10px;align-content:start}
-.road h4{margin:0;font-size:17px;font-weight:900;padding-bottom:8px;border-bottom:1.5px solid var(--ink)}
-.road ol{margin:0;padding-left:20px;font-size:14px;color:var(--ink-2);display:grid;gap:6px}
-.road ol b{color:var(--ink)}
-
-footer{font-size:13px;color:var(--ink-2);border-top:1px solid var(--rule);padding-top:18px}
-
-/* player */
-.player{position:fixed;inset:0;z-index:50;background:rgba(10,10,12,.82);display:flex;flex-direction:column;
+/* 页内播放 */
+.player{position:fixed;inset:0;z-index:50;background:rgba(10,10,12,.86);display:flex;flex-direction:column;
   padding:calc(env(safe-area-inset-top,0px) + 12px) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(12px,env(safe-area-inset-left,0px));gap:10px}
 .player .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#F1EFEA}
 .player .bar b{font-weight:900}
@@ -239,641 +144,463 @@ footer{font-size:13px;color:var(--ink-2);border-top:1px solid var(--rule);paddin
 .player iframe{flex:1;width:100%;border:0;background:#000;min-height:0}
 
 @media (max-width:860px){
-  .combos,.demos,.road,.dgroup .demos{grid-template-columns:minmax(0,1fr)}
-  .dgroup .demo,.dgroup .demo:nth-child(n+4){grid-column:auto}
-  .dgroup .demo:nth-child(n+4) .cover{aspect-ratio:4/3}
-  .cnote{grid-column:auto}
-  .combo+.combo{border-left:0;border-top:1.5px solid var(--ink)}
-  .dir{grid-template-columns:minmax(0,1fr);gap:16px}
-  .dir .side{position:static}
-  .dir .side .n{font-size:48px}
-  .pipe{grid-template-columns:minmax(0,1fr)}
-  .step+.step{border-left:0;border-top:1.5px solid var(--ink)}
-  .shared{grid-template-columns:minmax(0,1fr)}
-  .common,.vis,.vbody{grid-template-columns:minmax(0,1fr)}
-  .recs{grid-template-columns:minmax(0,1fr)}
-  .rec+.rec{border-left:0;border-top:1.5px solid var(--ink)}
-  .rec{grid-template-columns:auto minmax(0,1fr);gap:14px}
-  .vis{gap:16px}
+  .game{grid-template-columns:minmax(0,1fr);gap:18px}
+  .info .cols,.feat{grid-template-columns:minmax(0,1fr)}
+  .info .cols{gap:14px}
 }
 @media (max-width:520px){
-  .idea{grid-template-columns:minmax(0,1fr);gap:4px}
-  .idea .meta{grid-template-columns:minmax(0,1fr)}
-  .wrap{gap:56px;padding-block:24px 72px}
+  .wrap{padding-block:28px 64px}
+  .info h3{font-size:22px}
+  .info .quote{font-size:19px}
+  .cats{gap:6px}
+  .cats button{padding:5px 11px;font-size:13px}
 }
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-
 <div class="wrap">
 
 <header class="hero">
-  <div class="eyebrow">AI 互动游戏 × 叙事影像 · 选题本 · 2026.11</div>
-  <h1>15 个选题<br><em>15 个能玩的 demo</em></h1>
-  <p class="lede">按你给的三个方向各出 5 个候选：<b>休闲解压（≥50 关）</b>、<b>互动叙事 + 叙事影像双赛道</b>、<b>自由发挥</b>（含 第二玩家 / 第二十五帧 / 世界的回信 / 点火时刻 子方向）。15 个选题全部做成了浏览器里直接能玩的 demo，每个一种风格。美术全部是代码绘制，后续可以用 AI 出图整体升级。每个选题都写了立意和未来展望，最后按加权分重新排了名。</p>
+  <div class="eyebrow">GAME LIST · 16</div>
+  <h1>游戏清单</h1>
+  <p class="lede">16 款小游戏，打开浏览器就能玩，手机和电脑都可以。点封面开始，建议开声音，进度会自动存在本地。</p>
 </header>
 
-<section aria-labelledby="s-combo">
-  <div class="sh">
-    <div class="eyebrow">先说结论</div>
-    <h2 id="s-combo">三套参赛组合</h2>
-    <p>一次报两条赛道时，最省力的做法是游戏和短片共用一套世界观、角色和镜头素材，游戏里产出的剧情直接变成短片的分镜。</p>
-  </div>
-  <div class="combos">
-    <article class="combo lead">
-      <div class="tag" style="color:var(--orange-ink)">主推 · 一套素材两份作品</div>
-      <h3>《第二十五帧》</h3>
-      <div class="tracks"><span class="chip">互动游戏</span><span class="chip">叙事影像 · 第二十五帧</span></div>
-      <p>库里肖夫效应做成解谜：排列镜头让观众读出指定情绪。游戏里剪出来的就是短片分镜，叙事影像赛道交同一个故事的 AI 短片。子赛道名字和玩法几乎一一对应，评委一眼能看懂。</p>
-    </article>
-    <article class="combo">
-      <div class="tag" style="color:var(--ink-2)">备选 · AI 味最浓</div>
-      <h3>《夜航电台》</h3>
-      <div class="tracks"><span class="chip">互动游戏 · 第二玩家</span><span class="chip">叙事影像</span></div>
-      <p>深夜电台接 5 通来电。参赛版让每个来电者由大模型扮演，每局来电都不一样，正好扣“第二玩家”。短片《凌晨三点的五通来电》用游戏结局生成的分镜单直接拍。</p>
-    </article>
-    <article class="combo">
-      <div class="tag" style="color:var(--ink-2)">保底 · 完成度最高</div>
-      <h3>《锔 · 碎瓷重圆》</h3>
-      <div class="tracks"><span class="chip">互动游戏</span><span class="chip ink">可延伸 商业创意 · 文旅</span></div>
-      <p>拼碎瓷、熔金补缝，60 关。程序化碎裂可以无限出关卡，没有失败、没有倒计时。可以和博物馆、文创做联名，延伸到商业创意赛道。</p>
-    </article>
-  </div>
+<nav class="cats" aria-label="游戏分类">
+  <button type="button" data-cat="all" aria-pressed="true">全部<small>16</small></button>
+  <button type="button" data-cat="puzzle" aria-pressed="false">休闲解谜<small>7</small></button>
+  <button type="button" data-cat="story" aria-pressed="false">互动故事<small>5</small></button>
+  <button type="button" data-cat="live" aria-pressed="false">互动体验<small>4</small></button>
+</nav>
+
+<!-- ============ 休闲解谜 ============ -->
+<section class="cat" data-cat="puzzle" aria-labelledby="c-puzzle">
+  <header><h2 id="c-puzzle">休闲解谜</h2><p>规则一句话就能讲清，玩的是手感，和理顺了的那一下。</p></header>
+
+  <article class="game" id="kintsugi">
+    <button class="cover cv-k" data-play="demos/kintsugi.html" data-name="锔 · 碎瓷重圆" aria-label="开始 锔 · 碎瓷重圆">
+      <canvas class="art" data-art="k" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>锔</b><span>KINTSUGI</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>锔 · 碎瓷重圆</h3><span class="style">大漆暗金 · 博物馆展柜</span></div>
+      <p class="quote">「裂痕不用藏起来，用金把它描出来。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>锔瓷和金缮都是修补碎瓷的老手艺：一个用锔钉把碎片锔起来，一个用大漆粘合、再在裂缝上敷金粉。修好的器物不掩饰破碎，金线反而成了它最好看的地方。游戏里有 60 件碎掉的器物，从明代青花、北宋汝窑天青、宋代建盏，到清代粉彩、唐三彩和五代秘色瓷，每件修好之后都会讲一段自己的身世。</p></div>
+        <div><h4>设计思路</h4><p>这里的放松来自把一件事做完，所以没有失败，也没有倒计时。碎片对上位置时会轻轻“叮”一声，熔金顺着你拼好的缝流开，你的每一次拼合都被直接画进了器物里。拼的是瓷器，最后读到的是用过它的人。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>6 个窑口，每个 10 件器物，碎片从 3 块慢慢多到 14 块</li>
+        <li>后面的窑口要先转对角度、翻对正反面才拼得上</li>
+        <li>修好后裂缝里的金线会流动、发光</li>
+        <li>收集历代名瓷，每件附一段器物小传</li>
+      </ul></div>
+      <div class="foot"><span class="meta">60 关 · 拖动 / 轻点</span><div class="actions"><button class="btn" data-play="demos/kintsugi.html" data-name="锔 · 碎瓷重圆">开始游戏</button><a class="btn ghost" href="demos/kintsugi.html" target="_blank" rel="noopener">新窗口</a></div></div>
+    </div>
+  </article>
+
+  <article class="game" id="red-thread">
+    <button class="cover cv-t" data-play="demos/red-thread.html" data-name="月下红线" aria-label="开始 月下红线">
+      <canvas class="art" data-art="t" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>月下红线</b><span>RED THREAD</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>月下红线</h3><span class="style">剪纸 · 靛蓝夜空</span></div>
+      <p class="quote">「缘分是一点点理出来的。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>传说月下老人手里有一根红线，系住两个人，隔得再远也会相遇。这一晚，月老的红线缠成了一团，你来替他理开。120 团线分在上元、七夕、中秋、重阳、冬至、除夕六个节日里，每理开一团，就读到一对人的小事，收进姻缘簿。</p></div>
+        <div><h4>设计思路</h4><p>把一团乱线理顺本身就让人舒服，所以整个游戏只盯着一个数字：还剩几处缠绕。交叉的地方会亮起小圆圈，每解开一处，数字跳一下，响一声拨弦，音调随进度慢慢升高。红线始终贴着线结之间拉直，眼睛看到的交叉就是真的交叉。故事刻意写得很日常：让座三年、共用一把伞，不写轰轰烈烈。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>拖动线结，直到所有红线不再交叉</li>
+        <li>还缠着的地方亮着小圆圈，剩几处一目了然</li>
+        <li>越解越高的拨弦声，全部理顺时桥上两盏灯笼相会</li>
+        <li>没有计时；金色线结被月老钉住，要绕着它走</li>
+      </ul></div>
+      <div class="foot"><span class="meta">120 关 · 拖动</span><div class="actions"><button class="btn" data-play="demos/red-thread.html" data-name="月下红线">开始游戏</button><a class="btn ghost" href="demos/red-thread.html" target="_blank" rel="noopener">新窗口</a></div></div>
+    </div>
+  </article>
+
+  <article class="game" id="color-shop">
+    <button class="cover cv-c" data-play="demos/color-shop.html" data-name="中国色 · 调色铺" aria-label="开始 中国色 · 调色铺">
+      <canvas class="art" data-art="c" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>中国色</b><span>COLOR SHOP</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>中国色 · 调色铺</h3><span class="style">宣纸水彩 · 明亮通透</span></div>
+      <p class="quote">「每种颜色都有名字，每个名字都有出处。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>月白、天水碧、胭脂、秋香……中国传统色的名字大多来自诗词、织物、矿物和草木，一个色名就像一首很短的诗。调色铺按春夏秋冬分四章，每章 16 种颜色，章首各配一句古诗：桃夭、荷风、银杏、雪梅。</p></div>
+        <div><h4>设计思路</h4><p>看色卡只能算知道一个颜色，亲手调出来才算得到它。往白瓷碟里滴颜料、画圈搅匀，看它慢慢变成想要的那个颜色，这个过程本身就让人放松。混色按接近真实颜料的方式计算，调着调着就有了色感。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>颜料在水里晕开，手指画圈能搅出漩涡</li>
+        <li>调色接近真实颜料，多一滴少一滴看得出来</li>
+        <li>每调出一种颜色得一张色卡，背面写着出处和释义</li>
+        <li>不计时，调坏了倒掉重来</li>
+      </ul></div>
+      <div class="foot"><span class="meta">64 色 · 滴 / 搅 / 倒</span><div class="actions"><button class="btn" data-play="demos/color-shop.html" data-name="中国色 · 调色铺">开始游戏</button><a class="btn ghost" href="demos/color-shop.html" target="_blank" rel="noopener">新窗口</a></div></div>
+    </div>
+  </article>
+
+  <article class="game" id="rain-tiles">
+    <button class="cover cv-rain" data-play="demos/rain-tiles.html" data-name="雨落青瓦" aria-label="开始 雨落青瓦">
+      <canvas class="art" data-art="rain" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>雨落青瓦</b><span>RAIN ON TILES</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>雨落青瓦</h3><span class="style">江南水墨 · 青灰雨雾</span></div>
+      <p class="quote">「把一场雨好好引到它该去的地方。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>二十四节气，每个节气分三候，一年七十二候，正好七十二关。江南人家的屋檐下，雨水顺着瓦槽流进院子，落进花圃和水缸，院里的花跟着节气开：惊蛰听见虫鸣，谷雨开出牡丹。</p></div>
+        <div><h4>设计思路</h4><p>它不追求难，想要的是下雨天坐在屋檐下发呆的那种安心。雨声从头响到尾，水路接通的时候，零散的雨声会汇成一股水流声。节奏平静，随时可以停下，很适合睡前玩几关。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>轻点瓦槽转向，把雨水引到花圃和水缸</li>
+        <li>雨声跟着水路变化，接通时汇成一股</li>
+        <li>七十二候对应真实物候，花草按节气生长</li>
+        <li>水墨画面，青灰雨雾</li>
+      </ul></div>
+      <div class="foot"><span class="meta">72 关 · 轻点</span><div class="actions"><button class="btn" data-play="demos/rain-tiles.html" data-name="雨落青瓦">开始游戏</button><a class="btn ghost" href="demos/rain-tiles.html" target="_blank" rel="noopener">新窗口</a></div></div>
+    </div>
+  </article>
+
+  <article class="game" id="lantern-light">
+    <button class="cover cv-lan" data-play="demos/lantern-light.html" data-name="灯会 · 光路" aria-label="开始 灯会 · 光路">
+      <canvas class="art" data-art="lan" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>灯会 · 光路</b><span>LANTERN LIGHT</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>灯会 · 光路</h3><span class="style">国潮夜市 · 酒红暖金</span></div>
+      <p class="quote">「一束光，点亮一整条街。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>元宵看花灯，七夕河边放灯，中秋提灯赏月。街口灯芯的光只会直着走，你要摆好铜镜、窗棂和琉璃，让这束光拐进每一条巷子，把整条街的花灯一盏接一盏点亮。兔子灯、杨桃灯、柚子灯……每种花灯都附一段来历。</p></div>
+        <div><h4>设计思路</h4><p>光路谜题最让人满足的是连锁：一盏亮了，下一盏跟着亮，这正好是过节的心情，一家接一家亮起来。元件只有三种，规则少、组合多；光会在最后一盏灯那里停下，整条街亮起来以后，人群和烟火才会出现。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>铜镜折光、窗棂分光、琉璃染光，彩灯只认同色的光</li>
+        <li>元宵、七夕、中秋三章，每章 18 关</li>
+        <li>手数越少星越多，走错了随时撤销</li>
+        <li>写一句话描述一盏灯，就能挂出一盏自己的灯</li>
+      </ul></div>
+      <div class="foot"><span class="meta">54 关 · 摆放 / 轻点旋转</span><div class="actions"><button class="btn" data-play="demos/lantern-light.html" data-name="灯会 · 光路">开始游戏</button><a class="btn ghost" href="demos/lantern-light.html" target="_blank" rel="noopener">新窗口</a></div></div>
+    </div>
+  </article>
+
+  <article class="game" id="star-slide">
+    <button class="cover cv-star" data-play="demos/star-slide.html" data-name="Star Slide" aria-label="开始 Star Slide">
+      <canvas class="art" data-art="star" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>Star <i>Slide</i></b><span>同步涂涂</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>Star Slide</h3><span class="style">奶油色 · 软萌星星</span></div>
+      <p class="quote">「一划，群星出发。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>夜空里的小星星要把星图点亮，可它们一出发就停不下来，非要一直滑到撞墙为止。滑过的格子会亮起来，把整张星图涂满就过关。一开始只有一颗星，后来两颗、三颗一起出发，路上还会遇到转向箭头、传送门和踩一次就碎的地砖。</p></div>
+        <div><h4>设计思路</h4><p>规则一句话就能说完：滑到底，涂满格。难的是想清楚顺序。所有星星共用同一次滑动，同伴会挡住你，也能替你停在想停的地方，变成一堵会动的墙，这是它和普通滑块谜题最不一样的地方。每关都算好了最少步数，卡住时提示会告诉你下一步往哪滑。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>5 章 50 关：初次滑行、双星同步、转向箭头、传送门、易碎地砖</li>
+        <li>按步数给三星，提示会说出方向和剩余步数</li>
+        <li>每 5 关一次 Bonus Time 接星星，攒星尘给星星换装</li>
+        <li>中英双语，滑动屏幕或方向键操作</li>
+      </ul></div>
+      <div class="foot"><span class="meta">50 关 · 滑动 / 方向键</span><div class="actions"><button class="btn" data-play="demos/star-slide.html" data-name="Star Slide">开始游戏</button><a class="btn ghost" href="demos/star-slide.html" target="_blank" rel="noopener">新窗口</a></div></div>
+    </div>
+  </article>
+
+  <article class="game" id="echo">
+    <button class="cover cv-e" data-play="demos/echo.html" data-name="昨日之我" aria-label="开始 昨日之我">
+      <canvas class="art" data-art="e" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>昨日之我</b><span>ECHO OF YESTERDAY</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>昨日之我</h3><span class="style">几何极简 · 石墨冷暖</span></div>
+      <p class="quote">「最懂你的搭档，是昨天的你。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>每一回合结束，这一回合的你会变成“昨天的你”；下一回合它会回来，把你做过的事原样再做一遍。一个人开不了门、跳不上墙，那就让昨天的自己去站压力板、当垫脚石、压住电梯。到了最后一关，四个昨天和一个今天一起出发：一个去开电梯，三个叠成人梯，最后的你踩着他们冲向出口。</p></div>
+        <div><h4>设计思路</h4><p>协作谜题通常要两个人，这里的搭档是你自己，今天能过的关，靠的是昨天的你铺好的路。回声只守一条规则：照着昨天的路线走，前面的门、平台或伙伴要是和昨天不一样，就原地停下，等一致了再接着走。停下时头顶会写着在等什么，还有一条虚线指向它等的东西，所以你总能看懂它为什么停。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>12 关，每关只加一样新东西：压力板、台阶、电梯、箱子、光栅、漂移机关</li>
+        <li>回声停下时会标出在等门、等平台还是等某个伙伴，出发时提示“▶ 出发”</li>
+        <li>终关五个自己同屏接力，按 H 能看完整示范</li>
+        <li>键盘操作，手机上有虚拟按键</li>
+      </ul></div>
+      <div class="foot"><span class="meta">12 关 · 键盘 / 虚拟按键</span><div class="actions"><button class="btn" data-play="demos/echo.html" data-name="昨日之我">开始游戏</button><a class="btn ghost" href="demos/echo.html" target="_blank" rel="noopener">新窗口</a></div></div>
+    </div>
+  </article>
 </section>
 
-<section aria-labelledby="s-demo">
-  <div class="sh">
-    <div class="eyebrow">可试玩</div>
-    <h2 id="s-demo">15 个 demo，15 种风格</h2>
-    <p>15 个选题全部做成了能玩的 demo，玩法和美术刻意拉开。点封面在本页试玩，建议开声音。全部适配手机竖屏，进度存在本地浏览器。需要模型、摄像头或麦克风的几个，demo 里用本地规则或触屏模式就能完整体验，并预留了接入真实模型的接口。</p>
-  </div>
+<!-- ============ 互动故事 ============ -->
+<section class="cat" data-cat="story" aria-labelledby="c-story">
+  <header><h2 id="c-story">互动故事</h2><p>一次玩完一个完整的故事，结局取决于你的选择。</p></header>
 
-  <div class="dgroup">
-    <div class="dhead"><span class="n">A</span><h3>休闲解压</h3><span class="chip ink">5 个 demo · 关卡都 ≥ 50</span></div>
-    <div class="demos">
-      <article class="demo">
-        <button class="cover cv-k" data-play="demos/kintsugi.html" data-name="锔 · 碎瓷重圆" aria-label="试玩 锔 · 碎瓷重圆">
-          <canvas class="art" data-art="k" aria-hidden="true"></canvas><span class="play">▶ 试玩</span>
-          <span class="ct"><b>锔</b><span>KINTSUGI · 60 LEVELS</span></span>
-        </button>
-        <div class="body">
-          <div class="style">大漆暗金 · 博物馆展柜</div>
-          <h3>锔 · 碎瓷重圆</h3>
-          <p>把碎片拖回原位，裂缝被熔金填满，弹出器物的身世。</p>
-          <dl class="kv"><dt>关卡</dt><dd>6 窑口 × 10 关，碎片 3 → 14 块</dd><dt>递进</dt><dd>拖动 → 90° → 45° 旋转 → 翻面</dd></dl>
-          <div class="actions"><button class="btn" data-play="demos/kintsugi.html" data-name="锔 · 碎瓷重圆">在本页试玩</button><a class="btn ghost" href="demos/kintsugi.html" target="_blank" rel="noopener">新窗口</a></div>
-        </div>
-      </article>
-      <article class="demo">
-        <button class="cover cv-t" data-play="demos/red-thread.html" data-name="月下红线" aria-label="试玩 月下红线">
-          <canvas class="art" data-art="t" aria-hidden="true"></canvas><span class="play">▶ 试玩</span>
-          <span class="ct"><b>月下红线</b><span>UNTANGLE · 120 LEVELS</span></span>
-        </button>
-        <div class="body">
-          <div class="style">剪纸 · 靛蓝夜空</div>
-          <h3>月下红线</h3>
-          <p>替月老理红线，拖动线结直到没有交叉。解开一对，桥上两盏灯笼相遇。</p>
-          <dl class="kv"><dt>关卡</dt><dd>6 个节日 × 20 关，线结 4 → 22 个</dd><dt>手感</dt><dd>柔软的绳子物理，每解一处一声拨弦</dd></dl>
-          <div class="actions"><button class="btn" data-play="demos/red-thread.html" data-name="月下红线">在本页试玩</button><a class="btn ghost" href="demos/red-thread.html" target="_blank" rel="noopener">新窗口</a></div>
-        </div>
-      </article>
-      <article class="demo">
-        <button class="cover cv-c" data-play="demos/color-shop.html" data-name="中国色 · 调色铺" aria-label="试玩 中国色 · 调色铺">
-          <canvas class="art" data-art="c" aria-hidden="true"></canvas><span class="play">▶ 试玩</span>
-          <span class="ct"><b>中国色</b><span>COLOR SHOP · 64 COLORS</span></span>
-        </button>
-        <div class="body">
-          <div class="style">宣纸水彩 · 明亮通透</div>
-          <h3>中国色 · 调色铺</h3>
-          <p>往白瓷碟里滴颜料、画圈搅匀，调出月白、天水碧、胭脂这些传统色。</p>
-          <dl class="kv"><dt>关卡</dt><dd>春夏秋冬 4 章 × 16 色</dd><dt>手感</dt><dd>颜料在水里晕开，搅动拉出漩涡</dd></dl>
-          <div class="actions"><button class="btn" data-play="demos/color-shop.html" data-name="中国色 · 调色铺">在本页试玩</button><a class="btn ghost" href="demos/color-shop.html" target="_blank" rel="noopener">新窗口</a></div>
-        </div>
-      </article>
-      <article class="demo">
-        <button class="cover cv-rain" data-play="demos/rain-tiles.html" data-name="雨落青瓦" aria-label="试玩 雨落青瓦">
-          <canvas class="art" data-art="rain" aria-hidden="true"></canvas><span class="play">▶ 试玩</span>
-          <span class="ct"><b>雨落青瓦</b><span>RAIN ON TILES · 72 LEVELS</span></span>
-        </button>
-        <div class="body">
-          <div class="style">江南水墨 · 青灰雨雾</div>
-          <h3>雨落青瓦</h3>
-          <p>旋转屋瓦，把雨水引进院子浇花，花跟着节气开。</p>
-          <dl class="kv"><dt>关卡</dt><dd>二十四节气 × 3 = 72 关</dd><dt>手感</dt><dd>全程雨声，水路接通时汇成一股</dd></dl>
-          <div class="actions"><button class="btn" data-play="demos/rain-tiles.html" data-name="雨落青瓦">在本页试玩</button><a class="btn ghost" href="demos/rain-tiles.html" target="_blank" rel="noopener">新窗口</a></div>
-        </div>
-      </article>
-      <article class="demo">
-        <button class="cover cv-lan" data-play="demos/lantern-light.html" data-name="灯会 · 光路" aria-label="试玩 灯会 · 光路">
-          <canvas class="art" data-art="lan" aria-hidden="true"></canvas><span class="play">▶ 试玩</span>
-          <span class="ct"><b>灯会 · 光路</b><span>LANTERN LIGHT · 54 LEVELS</span></span>
-        </button>
-        <div class="body">
-          <div class="style">国潮夜市 · 酒红暖金</div>
-          <h3>灯会 · 光路</h3>
-          <p>摆铜镜、窗棂、琉璃，让一束烛光折射点亮整条街的花灯。</p>
-          <dl class="kv"><dt>关卡</dt><dd>元宵、七夕、中秋 3 章 × 18 关</dd><dt>手感</dt><dd>一盏点亮下一盏的连锁</dd></dl>
-          <div class="actions"><button class="btn" data-play="demos/lantern-light.html" data-name="灯会 · 光路">在本页试玩</button><a class="btn ghost" href="demos/lantern-light.html" target="_blank" rel="noopener">新窗口</a></div>
-        </div>
-      </article>
+  <article class="game" id="25th-frame">
+    <button class="cover cv-f" data-play="demos/25th-frame.html" data-name="第二十五帧" aria-label="开始 第二十五帧">
+      <canvas class="art" data-art="f" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>第二十五帧</b><span>THE 25TH FRAME · SHANGHAI 1939</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>第二十五帧</h3><span class="style">黑白默片 · Art Deco</span></div>
+      <p class="quote">「意义不在镜头里，在镜头和镜头之间。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>1939 年的上海，导演沈先生失踪了，只留下一沓字条和几卷没剪完的胶片。你是他的剪辑师，要按字条把镜头排成序列，让放映厅里的观众读出他想要的情绪。同一张面无表情的脸，接上一碗汤，观众说他饿了；接上一口棺材，观众说他在难过。</p></div>
+        <div><h4>设计思路</h4><p>这就是电影史上的库里肖夫效应：观众会自己替画面补全故事。游戏把这条剪辑原理变成了规则，没学过剪辑的人也能在几分钟里明白蒙太奇是怎么回事。剪错了，观众会给出各种误读，错误本身也很好玩。到了最后，沈先生的结局由你来剪。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>拖动镜头卡排序，观众当场读出情绪</li>
+        <li>同一组素材剪出相反的意思，还有藏在第 25 帧里的秘密</li>
+        <li>两种结局，片尾生成一张这部片子的镜头表</li>
+        <li>黑白颗粒、放映机光束和默片字幕卡</li>
+      </ul></div>
+      <div class="foot"><span class="meta">8 关 · 拖动排序 · 两种结局</span><div class="actions"><button class="btn" data-play="demos/25th-frame.html" data-name="第二十五帧">开始游戏</button><a class="btn ghost" href="demos/25th-frame.html" target="_blank" rel="noopener">新窗口</a></div></div>
     </div>
-  </div>
-  <div class="dgroup">
-    <div class="dhead"><span class="n">B</span><h3>互动叙事 × 叙事影像</h3><span class="chip ink">5 个 demo · 结尾都生成短片分镜</span></div>
-    <div class="demos">
-      <article class="demo">
-        <button class="cover cv-f" data-play="demos/25th-frame.html" data-name="第二十五帧" aria-label="试玩 第二十五帧">
-          <canvas class="art" data-art="f" aria-hidden="true"></canvas><span class="play">▶ 试玩</span>
-          <span class="ct"><b>第二十五帧</b><span>THE 25TH FRAME · SHANGHAI 1939</span></span>
-        </button>
-        <div class="body">
-          <div class="style">黑白默片 · Art Deco</div>
-          <h3>第二十五帧</h3>
-          <p>1930 年代上海的剪辑师，按失踪导演的字条排列镜头，让观众读出他要的情绪。</p>
-          <dl class="kv"><dt>关卡</dt><dd>8 关，含“同素材相反含义”和“第 25 帧”</dd><dt>乐趣</dt><dd>剪错时观众的“误读”反馈</dd></dl>
-          <div class="actions"><button class="btn" data-play="demos/25th-frame.html" data-name="第二十五帧">在本页试玩</button><a class="btn ghost" href="demos/25th-frame.html" target="_blank" rel="noopener">新窗口</a></div>
-        </div>
-      </article>
-      <article class="demo">
-        <button class="cover cv-r" data-play="demos/night-radio.html" data-name="夜航电台" aria-label="试玩 夜航电台">
-          <canvas class="art" data-art="r" aria-hidden="true"></canvas><span class="play">▶ 试玩</span>
-          <span class="ct"><b>夜航电台</b><span>FM 88.7 · 1:00–5:00 AM</span></span>
-        </button>
-        <div class="body">
-          <div class="style">雨夜窗景 · 冷蓝暖橙</div>
-          <h3>夜航电台</h3>
-          <p>暴雨夜代班深夜电台。调频接线、回应、点歌，五个陌生人天亮时会不一样。</p>
-          <dl class="kv"><dt>手感</dt><dd>拧旋钮找信号，静电声随距离变化</dd><dt>结局</dt><dd>多结局 + 隐藏好结局，生成本局分镜单</dd></dl>
-          <div class="actions"><button class="btn" data-play="demos/night-radio.html" data-name="夜航电台">在本页试玩</button><a class="btn ghost" href="demos/night-radio.html" target="_blank" rel="noopener">新窗口</a></div>
-        </div>
-      </article>
-      <article class="demo">
-        <button class="cover cv-l" data-play="demos/lost-and-found.html" data-name="末班车失物招领" aria-label="试玩 末班车失物招领">
-          <canvas class="art" data-art="l" aria-hidden="true"></canvas><span class="play">▶ 试玩</span>
-          <span class="ct"><b>末班车失物招领</b><span>QINGSHIQIAO STATION · LINE 9</span></span>
-        </button>
-        <div class="body">
-          <div class="style">扁平插画 · 90 年代地铁</div>
-          <h3>末班车失物招领</h3>
-          <p>终点站夜班管理员。翻看失物找线索，推理主人，三夜的物件拼成一个故事。</p>
-          <dl class="kv"><dt>玩法</dt><dd>检查物品 → 登记簿推理 → 归还片段</dd><dt>AI 位</dt><dd>预留“玩家投递旧物，AI 生成主人”接口</dd></dl>
-          <div class="actions"><button class="btn" data-play="demos/lost-and-found.html" data-name="末班车失物招领">在本页试玩</button><a class="btn ghost" href="demos/lost-and-found.html" target="_blank" rel="noopener">新窗口</a></div>
-        </div>
-      </article>
-      <article class="demo">
-        <button class="cover cv-gm" data-play="demos/grandma-recipes.html" data-name="外婆的菜谱" aria-label="试玩 外婆的菜谱">
-          <canvas class="art" data-art="gm" aria-hidden="true"></canvas><span class="play">▶ 试玩</span>
-          <span class="ct"><b>外婆的菜谱</b><span>GRANDMA'S RECIPES · 5 DISHES</span></span>
-        </button>
-        <div class="body">
-          <div class="style">暖黄手绘 · 彩铅老厨房</div>
-          <h3>外婆的菜谱</h3>
-          <p>照着外婆模糊的口述做菜，每做对一道，她想起一段往事。</p>
-          <dl class="kv"><dt>玩法</dt><dd>切、搅、火候、调味、摆盘的手感小操作</dd><dt>结局</dt><dd>按完成质量决定今天她记住了什么</dd></dl>
-          <div class="actions"><button class="btn" data-play="demos/grandma-recipes.html" data-name="外婆的菜谱">在本页试玩</button><a class="btn ghost" href="demos/grandma-recipes.html" target="_blank" rel="noopener">新窗口</a></div>
-        </div>
-      </article>
-      <article class="demo">
-        <button class="cover cv-pawn" data-play="demos/dream-pawnshop.html" data-name="梦境当铺" aria-label="试玩 梦境当铺">
-          <canvas class="art" data-art="pawn" aria-hidden="true"></canvas><span class="play">▶ 试玩</span>
-          <span class="ct"><b>梦境当铺</b><span>DREAM PAWNSHOP · 5 GUESTS</span></span>
-        </button>
-        <div class="body">
-          <div class="style">超现实梦境 · 民国当铺</div>
-          <h3>梦境当铺</h3>
-          <p>只在梦里开门的当铺。看记忆瓶、问话、估价、讨价还价，决定收不收。</p>
-          <dl class="kv"><dt>玩法</dt><dd>看 → 问 → 估 → 谈，可自由提问</dd><dt>结局</dt><dd>多结局 + 隐藏结局，店随你的选择改变</dd></dl>
-          <div class="actions"><button class="btn" data-play="demos/dream-pawnshop.html" data-name="梦境当铺">在本页试玩</button><a class="btn ghost" href="demos/dream-pawnshop.html" target="_blank" rel="noopener">新窗口</a></div>
-        </div>
-      </article>
-    </div>
-  </div>
-  <div class="dgroup">
-    <div class="dhead"><span class="n">C</span><h3>自由发挥</h3><span class="chip ink">5 个 demo · 偏装置、现场和商业闭环</span></div>
-    <div class="demos">
-      <article class="demo">
-        <button class="cover cv-story" data-play="demos/storyteller.html" data-name="无限说书人" aria-label="试玩 无限说书人">
-          <canvas class="art" data-art="story" aria-hidden="true"></canvas><span class="play">▶ 试玩</span>
-          <span class="ct"><b>无限说书人</b><span>LIVE STORYTELLER · DGX SPARK</span></span>
-        </button>
-        <div class="body">
-          <div class="style">木刻版画 · 黑朱米黄</div>
-          <h3>无限说书人</h3>
-          <p>模拟一场茶馆现场：AI 说书人开讲，观众用手机喊“且慢”投票改剧情，醒木一拍定走向。</p>
-          <dl class="kv"><dt>子赛道</dt><dd>点火时刻 · 本地部署开源模型</dd><dt>结局</dt><dd>散场生成“本场回目”</dd></dl>
-          <div class="actions"><button class="btn" data-play="demos/storyteller.html" data-name="无限说书人">在本页试玩</button><a class="btn ghost" href="demos/storyteller.html" target="_blank" rel="noopener">新窗口</a></div>
-        </div>
-      </article>
-      <article class="demo">
-        <button class="cover cv-letters" data-play="demos/city-letters.html" data-name="城市回信" aria-label="试玩 城市回信">
-          <canvas class="art" data-art="letters" aria-hidden="true"></canvas><span class="play">▶ 试玩</span>
-          <span class="ct"><b>城市回信</b><span>LETTERS TO TONGXI</span></span>
-        </button>
-        <div class="body">
-          <div class="style">邮政凸版 · 牛皮纸邮戳</div>
-          <h3>城市回信</h3>
-          <p>给小城桐溪写一封信，城市 Agent 回你一条路线、一张明信片和沿途盖章任务。</p>
-          <dl class="kv"><dt>子赛道</dt><dd>世界的回信 · 营销 Agent</dd><dt>加分</dt><dd>附商户后台视角，说明商业闭环</dd></dl>
-          <div class="actions"><button class="btn" data-play="demos/city-letters.html" data-name="城市回信">在本页试玩</button><a class="btn ghost" href="demos/city-letters.html" target="_blank" rel="noopener">新窗口</a></div>
-        </div>
-      </article>
-      <article class="demo">
-        <button class="cover cv-dia" data-play="demos/dialect-night.html" data-name="方言守夜人" aria-label="试玩 方言守夜人">
-          <canvas class="art" data-art="dia" aria-hidden="true"></canvas><span class="play">▶ 试玩</span>
-          <span class="ct"><b>方言守夜人</b><span>CANTONESE · 8 WINDOWS</span></span>
-        </button>
-        <div class="body">
-          <div class="style">岭南骑楼 · 满洲窗夜色</div>
-          <h3>方言守夜人</h3>
-          <p>深夜的骑楼老街只听得懂粤语。模仿声调说对一句，点亮一户人家的窗。</p>
-          <dl class="kv"><dt>输入</dt><dd>麦克风模仿声调，或用手指描出声调曲线</dd><dt>故事</dt><dd>8 户人家的故事，最后亮的是你家</dd></dl>
-          <div class="actions"><button class="btn" data-play="demos/dialect-night.html" data-name="方言守夜人">在本页试玩</button><a class="btn ghost" href="demos/dialect-night.html" target="_blank" rel="noopener">新窗口</a></div>
-        </div>
-      </article>
-      <article class="demo">
-        <button class="cover cv-sh" data-play="demos/shadow-play.html" data-name="掌中皮影" aria-label="试玩 掌中皮影">
-          <canvas class="art" data-art="sh" aria-hidden="true"></canvas><span class="play">▶ 试玩</span>
-          <span class="ct"><b>掌中皮影</b><span>SHADOW PLAY · HAND GESTURES</span></span>
-        </button>
-        <div class="body">
-          <div class="style">背光幕布 · 彩色牛皮</div>
-          <h3>掌中皮影</h3>
-          <p>伸出手摆个手势，幕布上就出现皮影角色；两个角色靠近会即兴对戏。</p>
-          <dl class="kv"><dt>输入</dt><dd>摄像头手势识别，或用指尖操控</dd><dt>产出</dt><dd>60 秒开戏，生成一张戏单</dd></dl>
-          <div class="actions"><button class="btn" data-play="demos/shadow-play.html" data-name="掌中皮影">在本页试玩</button><a class="btn ghost" href="demos/shadow-play.html" target="_blank" rel="noopener">新窗口</a></div>
-        </div>
-      </article>
-      <article class="demo">
-        <button class="cover cv-e" data-play="demos/echo.html" data-name="昨日之我" aria-label="试玩 昨日之我">
-          <canvas class="art" data-art="e" aria-hidden="true"></canvas><span class="play">▶ 试玩</span>
-          <span class="ct"><b>昨日之我</b><span>ECHO OF YESTERDAY · 12 LEVELS</span></span>
-        </button>
-        <div class="body">
-          <div class="style">几何极简 · 石墨冷暖</div>
-          <h3>昨日之我</h3>
-          <p>每回合的你会变成回声，下一回合和你一起行动。第 6 关起回声会学你、等你、改道。</p>
-          <dl class="kv"><dt>子赛道</dt><dd>第二玩家：陪你玩的是“昨天的你”</dd><dt>操作</dt><dd>键盘，手机上有虚拟按键</dd></dl>
-          <div class="actions"><button class="btn" data-play="demos/echo.html" data-name="昨日之我">在本页试玩</button><a class="btn ghost" href="demos/echo.html" target="_blank" rel="noopener">新窗口</a></div>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-<section aria-labelledby="s-ideas">
-  <div class="sh">
-    <div class="eyebrow">全部候选</div>
-    <h2 id="s-ideas">15 个选题</h2>
-    <p>编号前缀对应你的三个方向。每个选题写了玩法、AI 用在哪、能报哪条赛道。每个选题开头一句是它的立意。</p>
-  </div>
+  </article>
 
-  <div class="dir">
-    <div class="side"><div class="n">A</div><h3>休闲解压</h3><p>关卡 ≥ 50，有趣、解压。关卡都靠程序化生成，50 关和 500 关的工作量差不多。</p></div>
-    <div class="ideas">
-      <div class="idea"><div class="code">A1</div><div class="main">
-        <div class="top"><h4>锔 · 碎瓷重圆</h4><span class="badge">DEMO</span></div>
-        <p class="intent">「裂痕不用藏起来，用金把它描出来。」</p>
-        <p class="pitch">一件瓷器碎成几块，拖回原位拼好，裂缝被熔金填满发光，弹出器物的一句身世。</p>
-        <div class="meta"><span><b>关卡</b>60 关 / 6 窑口，碎片 3 → 14 块</span><span><b>解压点</b>吸附“叮”声、熔金、无失败</span><span><b>AI</b>玩家拍自家旧碗，AI 生成纹样和身世，变成专属关卡</span><span><b>赛道</b>互动游戏，可联名博物馆报商业创意</span></div>
-      </div></div>
-      <div class="idea"><div class="code">A2</div><div class="main">
-        <div class="top"><h4>月下红线</h4><span class="badge">DEMO</span></div>
-        <p class="intent">「缘分是一点点理出来的。」</p>
-        <p class="pitch">替月老理红线：拖动线结，让缠成一团的红绳不再交叉。线有柔软的绳子物理，解开一对，桥上两盏灯笼相遇。</p>
-        <div class="meta"><span><b>关卡</b>120 关程序生成，交叉越多越难</span><span><b>解压点</b>绳子回弹、一下子全部松开的瞬间</span><span><b>AI</b>输入两个名字，AI 写一页“姻缘簿”</span><span><b>完成度</b>最高，核心玩法两天能出</span></div>
-      </div></div>
-      <div class="idea"><div class="code">A3</div><div class="main">
-        <div class="top"><h4>中国色 · 调色铺</h4><span class="badge">DEMO</span></div>
-        <p class="intent">「每种颜色都有名字，每个名字都有出处。」</p>
-        <p class="pitch">往瓷碟里滴颜料，调出指定的传统色：月白、天水碧、胭脂、秋香。颜料在水里晕开、旋转。</p>
-        <div class="meta"><span><b>关卡</b>以几百个传统色名做关卡</span><span><b>解压点</b>流体晕染、命中色号时的色卡翻面</span><span><b>AI</b>拍一张照片，AI 取出“今日中国色”并配一句诗</span><span><b>赛道</b>互动游戏，可做品牌色营销</span></div>
-      </div></div>
-      <div class="idea"><div class="code">A4</div><div class="main">
-        <div class="top"><h4>雨落青瓦</h4><span class="badge">DEMO</span></div>
-        <p class="intent">「把一场雨好好引到它该去的地方。」</p>
-        <p class="pitch">转动屋瓦，把雨水引到院子里浇花。雨声是全程的 ASMR，花随节气开。</p>
-        <div class="meta"><span><b>关卡</b>二十四节气 × 3 = 72 关</span><span><b>解压点</b>水流顺着瓦当滴落的声音</span><span><b>AI</b>按玩家所在城市当天天气生成每日关</span><span><b>赛道</b>互动游戏，可接文旅</span></div>
-      </div></div>
-      <div class="idea"><div class="code">A5</div><div class="main">
-        <div class="top"><h4>灯会 · 光路</h4><span class="badge">DEMO</span></div>
-        <p class="intent">「一束光，点亮一整条街。」</p>
-        <p class="pitch">摆放铜镜和窗棂，让一束烛光折射点亮整条街的花灯。</p>
-        <div class="meta"><span><b>关卡</b>50+ 关，元宵、七夕、中秋分章</span><span><b>解压点</b>一盏接一盏亮起的连锁</span><span><b>AI</b>用一句话描述一盏灯，AI 生成灯样放进关卡</span><span><b>赛道</b>互动游戏</span></div>
-      </div></div>
+  <article class="game" id="night-radio">
+    <button class="cover cv-r" data-play="demos/night-radio.html" data-name="夜航电台" aria-label="开始 夜航电台">
+      <canvas class="art" data-art="r" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>夜航电台</b><span>FM 88.7 · 1:00–5:00 AM</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>夜航电台</h3><span class="style">雨夜窗景 · 冷蓝暖橙</span></div>
+      <p class="quote">「城市最孤独的时刻，总有人在听。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>暴雨夜，你替人代班一档深夜电台，FM 88.7，凌晨一点到五点。打进来的有跑夜班的出租车司机老周、值夜班的护士小林、复读的阿哲、明早就要搬去养老院的陈伯，还有一通只有雨声、一句话也不说的电话。他们其实住得只隔一条街。</p></div>
+        <div><h4>设计思路</h4><p>深夜电台是一种正在消失的陪伴。游戏把你放在听的人的位置上：选项更鼓励倾听，而不是急着给建议，因为陪伴不等于解决问题。调频找信号把“寻找”变成了一个手上的动作，每接通一次都有一点仪式感。五个人之间的关系，往往要玩第二遍才看得出来。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>拧旋钮找信号，静电声随距离变化</li>
+        <li>你说的每句话都会改变来电者天亮时的样子</li>
+        <li>多结局，把五个人的线都接上才有最好的那个</li>
+        <li>天亮后生成一张本夜的节目单</li>
+      </ul></div>
+      <div class="foot"><span class="meta">一夜 · 五通来电 · 多结局</span><div class="actions"><button class="btn" data-play="demos/night-radio.html" data-name="夜航电台">开始游戏</button><a class="btn ghost" href="demos/night-radio.html" target="_blank" rel="noopener">新窗口</a></div></div>
     </div>
-  </div>
+  </article>
 
-  <div class="dir">
-    <div class="side"><div class="n">B</div><h3>互动叙事 × 叙事影像</h3><p>有创意、有可玩性、有故事。每个都能拆出一部 AI 短片，两个赛道同时报。</p></div>
-    <div class="ideas">
-      <div class="idea"><div class="code">B1</div><div class="main">
-        <div class="top"><h4>第二十五帧</h4><span class="badge">DEMO</span><span class="badge alt">主推</span></div>
-        <p class="intent">「意义不在镜头里，在镜头和镜头之间。」</p>
-        <p class="pitch">库里肖夫效应解谜。同一个面无表情的特写，接在汤后面观众觉得他饿，接在棺木后面觉得他悲伤。你按失踪导演的字条排列镜头，最后替他剪出那部被禁电影的结局。</p>
-        <div class="meta"><span><b>AI · 游戏</b>参赛版让多模态模型当“AI 观众”，看你的剪辑写出解读，没有标准答案</span><span><b>AI · 影像</b>沈先生的电影用 AI 生成镜头拍成短片</span><span><b>子赛道</b>第二十五帧 + 互动游戏</span><span><b>亮点</b>玩法本身就是电影语言，两条赛道互相背书</span></div>
-      </div></div>
-      <div class="idea"><div class="code">B2</div><div class="main">
-        <div class="top"><h4>夜航电台</h4><span class="badge">DEMO</span></div>
-        <p class="intent">「城市最孤独的时刻，总有人在听。」</p>
-        <p class="pitch">暴雨夜代班深夜电台，接 5 通来电。他们住在同一个街区却互不认识，你的回应和点歌决定他们天亮时会不会遇见。</p>
-        <div class="meta"><span><b>AI · 游戏</b>来电者由大模型扮演、TTS 发声，每局来电都不同</span><span><b>AI · 影像</b>短片《凌晨三点的五通来电》</span><span><b>子赛道</b>第二玩家</span><span><b>亮点</b>调频找信号的手感 + 群像故事</span></div>
-      </div></div>
-      <div class="idea"><div class="code">B3</div><div class="main">
-        <div class="top"><h4>外婆的菜谱</h4><span class="badge">DEMO</span></div>
-        <p class="intent">「味道是最后才会忘记的记忆。」</p>
-        <p class="pitch">外婆得了阿尔茨海默，只记得味道。你在她的厨房里切菜、颠勺、调味，每做对一道菜，她想起一段往事。</p>
-        <div class="meta"><span><b>AI · 游戏</b>上传自家老照片和家乡菜名，AI 生成专属章节</span><span><b>AI · 影像</b>AI MV《外婆的厨房》</span><span><b>赛道</b>双赛道，地方菜可接文旅</span><span><b>风险</b>烹饪手感要打磨</span></div>
-      </div></div>
-      <div class="idea"><div class="code">B4</div><div class="main">
-        <div class="top"><h4>末班车失物招领</h4><span class="badge">DEMO</span></div>
-        <p class="intent">「每件被落下的东西，都有一个在找它的人。」</p>
-        <p class="pitch">地铁终点站的失物招领员。从一把伞、一张票根里推理主人是谁，把东西送回去，也把他们的故事拼起来。</p>
-        <div class="meta"><span><b>AI · 游戏</b>玩家拍一件自己的旧物，AI 为它编主人和故事，成为别人游戏里的失物</span><span><b>AI · 影像</b>选集短片，一件物一集</span><span><b>赛道</b>双赛道</span><span><b>亮点</b>UGC 循环，内容越玩越多</span></div>
-      </div></div>
-      <div class="idea"><div class="code">B5</div><div class="main">
-        <div class="top"><h4>梦境当铺</h4><span class="badge">DEMO</span></div>
-        <p class="intent">「你愿意拿哪段记忆，去换一个愿望？」</p>
-        <p class="pitch">你是收记忆的当铺掌柜。客人典当一段记忆换一个愿望，你要压价、识破谎言，收下的记忆会改变店里的陈设。</p>
-        <div class="meta"><span><b>AI · 游戏</b>每个客人是有底线和秘密的大模型角色，靠对话套话</span><span><b>AI · 影像</b>每段被典当的记忆是一支短片</span><span><b>子赛道</b>第二玩家</span><span><b>风险</b>对话系统调优工作量大</span></div>
-      </div></div>
+  <article class="game" id="lost-and-found">
+    <button class="cover cv-l" data-play="demos/lost-and-found.html" data-name="末班车失物招领" aria-label="开始 末班车失物招领">
+      <canvas class="art" data-art="l" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>末班车失物招领</b><span>QINGSHIQIAO STATION · LINE 9</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>末班车失物招领</h3><span class="style">扁平插画 · 90 年代地铁</span></div>
+      <p class="quote">「每件被落下的东西，都有一个在找它的人。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>9 号线终点站青石桥。末班车开走以后，你是失物招领处的夜班管理员。每晚都会有人把车厢里捡到的东西送过来：一把伞、一张车票、一封没寄出去的信。翻看它们、对照登记簿，推理出主人是谁，再把东西还回去。</p></div>
+        <div><h4>设计思路</h4><p>物件不会说谎。这里的推理不是破案，而是试着去理解一个陌生人。三个晚上的物件慢慢拼出一家人，故事的中心，是每晚把失物送来、最容易被忽略的那个人。猜错了只会得到温和的提示，鼓励你再仔细看看。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>翻转、细看物件，从小地方找线索</li>
+        <li>在登记簿上把物件和主人对上</li>
+        <li>三夜一个完整故事，结尾的反转值得回头重看</li>
+        <li>归还时会生成一段小片段的分镜</li>
+      </ul></div>
+      <div class="foot"><span class="meta">三夜 · 观察推理</span><div class="actions"><button class="btn" data-play="demos/lost-and-found.html" data-name="末班车失物招领">开始游戏</button><a class="btn ghost" href="demos/lost-and-found.html" target="_blank" rel="noopener">新窗口</a></div></div>
     </div>
-  </div>
+  </article>
 
-  <div class="dir">
-    <div class="side"><div class="n">C</div><h3>自由发挥</h3><p>覆盖“点火时刻”“世界的回信”等子方向，偏装置、现场效果和商业闭环。</p></div>
-    <div class="ideas">
-      <div class="idea"><div class="code">C1</div><div class="main">
-        <div class="top"><h4>无限说书人</h4><span class="badge">DEMO</span></div>
-        <p class="intent">「故事是说书人和听众一起说完的。」</p>
-        <p class="pitch">在 DGX Spark 上本地部署开源大模型当评书艺人。现场观众扫码，用手机喊“且慢！”改写剧情，醒木一拍定生死。</p>
-        <div class="meta"><span><b>子赛道</b>点火时刻 · DGX 开源模型部署</span><span><b>为什么本地</b>低延迟、多人并发、展台离线可用</span><span><b>亮点</b>现场演示效果最强</span><span><b>风险</b>部署与语音合成要提前压测</span></div>
-      </div></div>
-      <div class="idea"><div class="code">C2</div><div class="main">
-        <div class="top"><h4>城市回信</h4><span class="badge">DEMO</span></div>
-        <p class="intent">「你给一座城写信，城会给你回信。」</p>
-        <p class="pitch">给一座城市写一封信，城市 Agent 用本地口吻回信：一条为你定制的路线、一张 AI 明信片、沿途小店的盖章任务。到店打卡，解锁下一封。</p>
-        <div class="meta"><span><b>子赛道</b>世界的回信 · 商业创意</span><span><b>商业闭环</b>文旅局与商户付费投放</span><span><b>AI</b>营销 Agent + 文生图明信片</span><span><b>风险</b>需要真实商户数据做演示</span></div>
-      </div></div>
-      <div class="idea"><div class="code">C3</div><div class="main">
-        <div class="top"><h4>方言守夜人</h4><span class="badge">DEMO</span></div>
-        <p class="intent">「一种方言消失，就有一扇窗暗下去。」</p>
-        <p class="pitch">夜里的小镇只听得懂方言。学会说一句方言，才能点亮一户人家的灯，听到这家人的故事。</p>
-        <div class="meta"><span><b>AI</b>方言语音识别打分 + 方言语音合成</span><span><b>赛道</b>互动游戏 / 文旅</span><span><b>亮点</b>方言保护，故事性强</span><span><b>风险</b>方言模型可用性要先验证</span></div>
-      </div></div>
-      <div class="idea"><div class="code">C4</div><div class="main">
-        <div class="top"><h4>掌中皮影</h4><span class="badge">DEMO</span></div>
-        <p class="intent">「你的手，就是戏台。」</p>
-        <p class="pitch">摄像头识别手影，你摆出的手势变成幕布上的皮影角色，AI 根据你摆出的角色即兴编一出戏。</p>
-        <div class="meta"><span><b>AI</b>手势识别 + 即兴编剧 + 配音</span><span><b>赛道</b>互动体验 / 非遗文旅</span><span><b>亮点</b>适合做展会装置</span><span><b>风险</b>识别稳定性</span></div>
-      </div></div>
-      <div class="idea"><div class="code">C5</div><div class="main">
-        <div class="top"><h4>昨日之我</h4><span class="badge">DEMO</span></div>
-        <p class="intent">「最懂你的第二玩家，是昨天的你。」</p>
-        <p class="pitch">第二玩家是“之前的你”：每关都要和自己前几次尝试的回放合作，一个踩机关、一个过门。AI 在回放基础上学你的习惯微调动作。</p>
-        <div class="meta"><span><b>子赛道</b>第二玩家</span><span><b>AI</b>行为克隆，越玩“昨天的你”越像你</span><span><b>亮点</b>机制新、好解释</span><span><b>风险</b>关卡设计门槛高</span></div>
-      </div></div>
+  <article class="game" id="grandma-recipes">
+    <button class="cover cv-gm" data-play="demos/grandma-recipes.html" data-name="外婆的菜谱" aria-label="开始 外婆的菜谱">
+      <canvas class="art" data-art="gm" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>外婆的菜谱</b><span>GRANDMA'S RECIPES</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>外婆的菜谱</h3><span class="style">暖黄手绘 · 彩铅老厨房</span></div>
+      <p class="quote">「味道是最后才会忘记的记忆。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>外婆记不清名字和面孔了，但还记得味道。周末你回到老厨房，照着一本残缺的菜谱本和她断断续续的口述，做五道家常菜。每做对一道，她就想起一段往事。</p></div>
+        <div><h4>设计思路</h4><p>阿尔茨海默症会先带走名字和面孔，味道往往留到最后。游戏用做菜来对抗遗忘，但结局不是治好她，而是陪她多记住一天。它想让你想起自己家的那道菜，和会做那道菜的人。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>切、搅、看火候、调味、摆盘，每一步都有手感</li>
+        <li>火候和咸淡会影响外婆的反应</li>
+        <li>五道菜对应五个年代的家庭记忆</li>
+        <li>做得怎么样，决定今天她记住了什么</li>
+      </ul></div>
+      <div class="foot"><span class="meta">5 道菜 · 手感小操作</span><div class="actions"><button class="btn" data-play="demos/grandma-recipes.html" data-name="外婆的菜谱">开始游戏</button><a class="btn ghost" href="demos/grandma-recipes.html" target="_blank" rel="noopener">新窗口</a></div></div>
     </div>
-  </div>
+  </article>
+
+  <article class="game" id="dream-pawnshop">
+    <button class="cover cv-pawn" data-play="demos/dream-pawnshop.html" data-name="梦境当铺" aria-label="开始 梦境当铺">
+      <canvas class="art" data-art="pawn" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>梦境当铺</b><span>DREAM PAWNSHOP</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>梦境当铺</h3><span class="style">超现实梦境 · 民国当铺</span></div>
+      <p class="quote">「你愿意拿哪段记忆，去换一个愿望？」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>有一间当铺只在梦里开门，收的不是金银，是记忆。你是掌柜，一夜来了五位客人，每人带着一瓶装起来的记忆，想拿它换一个愿望。</p></div>
+        <div><h4>设计思路</h4><p>一做交易，人就得给记忆标个价。你要判断客人说的是不是真话、这段记忆值多少，在讨价还价里看见别人怎样看待自己的过去。收还是不收，游戏不会告诉你哪个是对的。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>看记忆瓶、问话、估价、还价，四步做成一单</li>
+        <li>可以自由提问，每位客人都有底线和秘密</li>
+        <li>收下的记忆会变成店里的陈设</li>
+        <li>多结局，另有一个隐藏结局</li>
+      </ul></div>
+      <div class="foot"><span class="meta">5 位客人 · 多结局</span><div class="actions"><button class="btn" data-play="demos/dream-pawnshop.html" data-name="梦境当铺">开始游戏</button><a class="btn ghost" href="demos/dream-pawnshop.html" target="_blank" rel="noopener">新窗口</a></div></div>
+    </div>
+  </article>
 </section>
 
-<section aria-labelledby="s-vision">
-  <div class="sh">
-    <div class="eyebrow">逐个展开</div>
-    <h2 id="s-vision">设计立意与未来展望</h2>
-    <p>15 个选题每个都先回答“它想让玩家感受到什么”，再说明 AI 起什么作用，最后按近期、中期、长期列出能走多远。“近期”就是做到参赛版要补的东西；15 个都已经有能玩的 demo。</p>
-  </div>
-  <div class="common">
-    <div class="ccol"><h4>共同的立意</h4><p>这些选题大多从日常里很小的动作出发：拼、理、调、剪、听、看、等、说。我们想让 AI 把这些小动作变成“只属于你的那一份”：你家的碗、你们俩的名字、你调出的颜色、你剪出的结局。</p></div>
-    <div class="ccol"><h4>共同的展望</h4><ul><li><b>关卡无限、因人而异：</b>程序化生成负责数量，AI 负责个人化。</li><li><b>游戏和影像同源：</b>玩出来的分镜单就是短片的剪辑表，一套素材出两件作品。</li><li><b>AI 作为第二玩家：</b>来电者、观众、回声，AI 不只是生产工具，而是在场的角色。</li></ul></div>
-  </div>
-  <div class="visions">
-  <article class="vis" id="v-kintsugi">
-    <div class="vhead"><span class="vdir">A1 · 休闲解压 <span class="badge">DEMO</span></span><h3>锔 · 碎瓷重圆</h3><p class="vthesis">「裂痕不用藏起来，用金把它描出来。」</p></div>
-    <div class="vbody">
-      <div class="vcol"><h4>设计立意</h4><p>金缮的态度是承认破碎，再把修补的痕迹变成器物最好看的部分。游戏借这个态度做解压：每天把一件碎掉的东西拼回完整，是一种很小、很安静的自我修复。拼的是瓷器，读到的是器物背后的人，60 段身世让休闲游戏也有情感回报。</p><ul><li>不设失败和计时，解压来自“完成”，而不是“挑战”</li><li>金线沿着玩家拼合的裂缝流开，玩家的努力被直接画进器物里</li><li>窑口和器型按朝代分章，玩着玩着就认识了青花、汝窑、建盏</li></ul></div>
-      <div class="vcol"><h4>为什么要用 AI</h4><p>程序化碎裂让关卡数量没有上限。参赛版让玩家拍一只自家的碗，AI 抠图、碎裂、写出它的身世，情感对象从别人的故事换成自己的物件。</p>
-        <h4>未来展望</h4>
-        <dl class="stages"><dt>近期 · 参赛版</dt><dd>AI 生成各窑口纹样贴图；上传自家器物生成专属关卡；修好的器物导出成带金缝的分享卡</dd><dt>中期</dt><dd>和博物馆合作“馆藏修复”章节，把文物数字化和科普放进关卡；节日限定器物</dd><dt>长期</dt><dd>导流到线下金缮手作体验；做成“修复日记”，每天修一件，顺手记下一件让自己难过、后来被修好的事</dd></dl>
+<!-- ============ 互动体验 ============ -->
+<section class="cat" data-cat="live" aria-labelledby="c-live">
+  <header><h2 id="c-live">互动体验</h2><p>要开口、动手，或者拉上一屋子人一起玩。</p></header>
+
+  <article class="game" id="storyteller">
+    <button class="cover cv-story" data-play="demos/storyteller.html" data-name="无限说书人" aria-label="开始 无限说书人">
+      <canvas class="art" data-art="story" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>无限说书人</b><span>LIVE STORYTELLER</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>无限说书人</h3><span class="style">木刻版画 · 黑朱米黄</span></div>
+      <p class="quote">「故事是说书人和听众一起说完的。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>老茶馆里，说书人一拍醒木开讲。评书本来就是即兴的，老先生会看台下的反应随时改词。在这里，台下每个人都可以喊一声“且慢”，用手机投票决定故事接下来往哪儿走。</p></div>
+        <div><h4>设计思路</h4><p>把说书带回现场。醒木一拍就是一个节点，观众只能赶在醒木落下之前改剧情，所以每一声“且慢”都带着一点紧张和期待。同一个开头，每一场都可能说出不一样的书。</p></div>
       </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>完整的一场茶馆演出：开场、叫好、且慢、醒木</li>
+        <li>观众投票改剧情，多数票决定走向</li>
+        <li>散场时生成一张“本场回目”</li>
+        <li>适合投到大屏上，一屋子人一起玩</li>
+      </ul></div>
+      <div class="foot"><span class="meta">一场演出 · 多人投票</span><div class="actions"><button class="btn" data-play="demos/storyteller.html" data-name="无限说书人">开始游戏</button><a class="btn ghost" href="demos/storyteller.html" target="_blank" rel="noopener">新窗口</a></div></div>
     </div>
   </article>
-  <article class="vis" id="v-red-thread">
-    <div class="vhead"><span class="vdir">A2 · 休闲解压 <span class="badge">DEMO</span></span><h3>月下红线</h3><p class="vthesis">「缘分是一点点理出来的。」</p></div>
-    <div class="vbody">
-      <div class="vcol"><h4>设计立意</h4><p>把一团乱麻理清本身就解压，但抽象的解结谜题缺一个理由。月老给了它一个温暖的理由：每解开一团，世上就多一对能相遇的人。故事刻意写得很日常，让座三年、共用一把伞，不写轰轰烈烈。</p><ul><li>抽象玩法配具象故事，解开之后才读到这一对人的小事</li><li>绳子有下垂和回弹，手感是解压的主体</li><li>六个节日分章，节庆氛围自带传播节点</li></ul></div>
-      <div class="vcol"><h4>为什么要用 AI</h4><p>输入两个名字，AI 写一页姻缘簿，并按两人的关键词生成一团专属的线。</p>
-        <h4>未来展望</h4>
-        <dl class="stages"><dt>近期 · 参赛版</dt><dd>名字生成专属关卡和分享卡，赶七夕、520 的传播节点</dd><dt>中期</dt><dd>和婚庆品牌、月老祠和鹊桥类景区联名做限定章节</dd><dt>长期</dt><dd>社交玩法：把一团线发给对方去解，解开后显示你写给 TA 的一句话</dd></dl>
+
+  <article class="game" id="city-letters">
+    <button class="cover cv-letters" data-play="demos/city-letters.html" data-name="城市回信" aria-label="开始 城市回信">
+      <canvas class="art" data-art="letters" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>城市回信</b><span>LETTERS TO TONGXI</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>城市回信</h3><span class="style">邮政凸版 · 牛皮纸邮戳</span></div>
+      <p class="quote">「你给一座城写信，城会给你回信。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>桐溪是一座下雨才好看的江南小城。给它写一封信，说说你想过怎样的一天：想吃什么、想看什么、一个人还是带着谁。小城会用本地人的口吻回你，附上一条只给你排的路线、一张明信片，还有沿途小店的盖章任务。</p></div>
+        <div><h4>设计思路</h4><p>打卡式的旅行最后只剩照片。写信让你先说出自己想要什么，城市再来回答，旅行就从“去过”变成了“被回应过”。到店盖了章才能拆下一封信，信纸上的话和脚下的路就连在了一起。</p></div>
       </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>回信按你的信来写，口吻是小城自己的性格</li>
+        <li>明信片、邮戳、盖章集册</li>
+        <li>盖满章会收到第二封信，带你去一处地图上没标的地方</li>
+        <li>牛皮纸、凸版印刷和邮戳的质感</li>
+      </ul></div>
+      <div class="foot"><span class="meta">一封信 · 一条路线</span><div class="actions"><button class="btn" data-play="demos/city-letters.html" data-name="城市回信">开始游戏</button><a class="btn ghost" href="demos/city-letters.html" target="_blank" rel="noopener">新窗口</a></div></div>
     </div>
   </article>
-  <article class="vis" id="v-color-shop">
-    <div class="vhead"><span class="vdir">A3 · 休闲解压 <span class="badge">DEMO</span></span><h3>中国色 · 调色铺</h3><p class="vthesis">「每种颜色都有名字，每个名字都有出处。」</p></div>
-    <div class="vbody">
-      <div class="vcol"><h4>设计立意</h4><p>传统色名像一首首被遗忘的短诗。看色卡只是知道，亲手把颜料调出来才算“得到”这个颜色。调色铺把美育藏进一个解压动作里：滴、搅、看它慢慢变成想要的那个颜色。</p><ul><li>用接近真实颜料的减色混色，调色有真实的学习感</li><li>搅动时的流体晕染是解压核心，不计时、可无限清洗</li><li>每个颜色收成一张色卡，背面写出处或释义，攒成自己的色谱</li></ul></div>
-      <div class="vcol"><h4>为什么要用 AI</h4><p>拍一张照片，AI 从里面取出“今日中国色”并配一句诗，变成每日关卡。</p>
-        <h4>未来展望</h4>
-        <dl class="stages"><dt>近期 · 参赛版</dt><dd>每日一色、拍照识色、色卡分享</dd><dt>中期</dt><dd>和美妆、服饰、家居品牌做联名色号；做成中小学美术课的互动教具</dd><dt>长期</dt><dd>开放色谱共创：玩家给自己调出的颜色命名，AI 做考据式配文，攒成一本大家写的色名辞典</dd></dl>
+
+  <article class="game" id="dialect-night">
+    <button class="cover cv-dia" data-play="demos/dialect-night.html" data-name="方言守夜人" aria-label="开始 方言守夜人">
+      <canvas class="art" data-art="dia" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>方言守夜人</b><span>CANTONESE NIGHT</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>方言守夜人</h3><span class="style">岭南骑楼 · 满洲窗夜色</span></div>
+      <p class="quote">「一种方言消失，就有一扇窗暗下去。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>夜里的一条岭南骑楼老街，只听得懂粤语。街上住着八户人家，每户教你一句粤语，你学着说对了，他家的满洲窗就会亮起来，你也就听到了他们的故事。最后亮起的，是你自己家。</p></div>
+        <div><h4>设计思路</h4><p>方言是乡音，也是回家的钥匙。粤语有九个声调，学方言最难的就是那个调。游戏只抓声调这一件事：先听，再模仿，看着自己的音高曲线和标准曲线慢慢对上。学会一句方言，就是走近一户人家。</p></div>
       </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>对着麦克风模仿，或用手指描出声调曲线</li>
+        <li>先听按标准声调哼出的调子，再看自己的音高曲线对不对得上</li>
+        <li>八户人家，八段街坊故事</li>
+        <li>满洲窗的彩色玻璃一扇扇亮起</li>
+      </ul></div>
+      <div class="foot"><span class="meta">8 户人家 · 麦克风 / 手指</span><div class="actions"><button class="btn" data-play="demos/dialect-night.html" data-name="方言守夜人">开始游戏</button><a class="btn ghost" href="demos/dialect-night.html" target="_blank" rel="noopener">新窗口</a></div></div>
     </div>
   </article>
-  <article class="vis" id="v-rain">
-    <div class="vhead"><span class="vdir">A4 · 休闲解压 <span class="badge">DEMO</span></span><h3>雨落青瓦</h3><p class="vthesis">「把一场雨好好引到它该去的地方。」</p></div>
-    <div class="vbody">
-      <div class="vcol"><h4>设计立意</h4><p>二十四节气是中国人的时间感，雨声是最古老的白噪音。这个游戏不追求难，追求下雨天坐在屋檐下发呆的那种安心：每关把雨水顺着瓦当引进院子，院里的花跟着节气开。</p><ul><li>雨声随水路变化，接通时水声汇成一股</li><li>节气章节对应真实物候，惊蛰有虫、谷雨开牡丹</li><li>节奏平静、随时可停，适合睡前玩几关</li></ul></div>
-      <div class="vcol"><h4>为什么要用 AI</h4><p>按玩家所在城市当天的真实天气生成每日关卡，AI 再按节气写一句当天的物候小记。</p>
-        <h4>未来展望</h4>
-        <dl class="stages"><dt>近期 · 参赛版</dt><dd>72 关加每日天气关</dd><dt>中期</dt><dd>和天气、助眠类 App 合作做“雨声关卡”；用江南古镇的屋顶实景做文旅章节</dd><dt>长期</dt><dd>接入智能音箱和车机，做成能听也能玩的助眠小游戏</dd></dl>
+
+  <article class="game" id="shadow-play">
+    <button class="cover cv-sh" data-play="demos/shadow-play.html" data-name="掌中皮影" aria-label="开始 掌中皮影">
+      <canvas class="art" data-art="sh" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>掌中皮影</b><span>SHADOW PLAY</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>掌中皮影</h3><span class="style">背光幕布 · 彩色牛皮</span></div>
+      <p class="quote">「你的手，就是戏台。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>皮影戏和手影本来就是一家：一束光、一双手、一块幕布。在这里，伸出手比个手影，幕布上就走出一个皮影角色；两个角色一靠近，就会即兴对上一段戏。</p></div>
+        <div><h4>设计思路</h4><p>让皮影从“看的东西”变成“玩的东西”。不用学怎么操纵签子，手势就是角色，两个人同时把手伸进画面就能对戏。60 秒一场，站着就能玩，很适合亲子和展厅。</p></div>
       </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>摄像头认手势召唤角色，没有摄像头也能用指尖操控</li>
+        <li>角色会追、躲、对望、并肩，配上戏词和锣鼓</li>
+        <li>60 秒一场，散场生成一张戏单</li>
+        <li>背光幕布上彩色牛皮的透光质感</li>
+      </ul></div>
+      <div class="foot"><span class="meta">60 秒一场 · 摄像头 / 指尖</span><div class="actions"><button class="btn" data-play="demos/shadow-play.html" data-name="掌中皮影">开始游戏</button><a class="btn ghost" href="demos/shadow-play.html" target="_blank" rel="noopener">新窗口</a></div></div>
     </div>
   </article>
-  <article class="vis" id="v-lantern">
-    <div class="vhead"><span class="vdir">A5 · 休闲解压 <span class="badge">DEMO</span></span><h3>灯会 · 光路</h3><p class="vthesis">「一束光，点亮一整条街。」</p></div>
-    <div class="vbody">
-      <div class="vcol"><h4>设计立意</h4><p>光路谜题的满足感来自连锁：一盏亮了，下一盏跟着亮。这正是节日的情绪，团圆、热闹，一家接一家亮起来。</p><ul><li>铜镜、窗棂、琉璃三种折射元件，规则少、组合多</li><li>每章取一个真实灯会，比如自贡、秦淮、豫园</li><li>整条街点亮后，街上的人群和烟火才出现</li></ul></div>
-      <div class="vcol"><h4>为什么要用 AI</h4><p>用一句话描述一盏灯，AI 生成它的纹样和颜色，放进关卡成为你的灯。</p>
-        <h4>未来展望</h4>
-        <dl class="stages"><dt>近期 · 参赛版</dt><dd>50 关加 AI 自定义花灯</dd><dt>中期</dt><dd>和各地灯会、景区合作办线上灯会，线下扫码点亮</dd><dt>长期</dt><dd>元宵节全网一起点亮一条“云灯街”，每个人的灯挂在一起</dd></dl>
-      </div>
-    </div>
-  </article>
-  <article class="vis" id="v-25th-frame">
-    <div class="vhead"><span class="vdir">B1 · 互动叙事 × 叙事影像 <span class="badge">DEMO</span></span><h3>第二十五帧</h3><p class="vthesis">「意义不在镜头里，在镜头和镜头之间。」</p></div>
-    <div class="vbody">
-      <div class="vcol"><h4>设计立意</h4><p>库里肖夫效应说明，观众会主动替画面补全故事。“第二十五帧”说的正是这件事：AI 正在成为替人补上那一帧想象的存在。游戏先让玩家亲手当一次补帧的人，体会剪辑怎样制造意义，最后再决定一个人的结局该怎么剪。</p><ul><li>把电影语言变成可玩的规则，没学过剪辑也能在几分钟里理解蒙太奇</li><li>剪错时观众的“误读”是乐趣来源，错误也值得玩</li><li>沈先生的故事让技巧服务于情感，终章的结局由玩家决定</li></ul></div>
-      <div class="vcol"><h4>为什么要用 AI</h4><p>参赛版让多模态模型担任 AI 观众：看你剪出来的序列，写出它的理解，没有标准答案。镜头素材库也由 AI 生成，可以不断扩充。</p>
-        <h4>未来展望</h4>
-        <dl class="stages"><dt>近期 · 参赛版</dt><dd>接入 AI 观众；用 AI 生成的黑白剧照替换代码绘制的镜头；扩到 15 关</dd><dt>中期</dt><dd>做成影视院校和中学媒介素养课的教具，教人看出剪辑如何左右情绪，也能用来讨论断章取义的新闻剪辑</dd><dt>长期</dt><dd>同一组素材的全网剪辑挑战，每个人剪出不同的故事，最好的剪法由 AI 生成为短片</dd></dl>
-      </div>
-    </div>
-  </article>
-  <article class="vis" id="v-night-radio">
-    <div class="vhead"><span class="vdir">B2 · 互动叙事 × 叙事影像 <span class="badge">DEMO</span></span><h3>夜航电台</h3><p class="vthesis">「城市最孤独的时刻，总有人在听。」</p></div>
-    <div class="vbody">
-      <div class="vcol"><h4>设计立意</h4><p>深夜电台是一种正在消失的陪伴。游戏把玩家放在倾听者的位置，让人意识到回应本身就有力量。五个睡不着的陌生人住得只隔一条街，他们之间的线要靠你接上：孤独的人之间，往往只隔着一层楼。</p><ul><li>调频找信号把“寻找”变成身体动作，每次接通都有仪式感</li><li>选项鼓励倾听而不是给建议，陪伴不等于解决问题</li><li>隐藏关联让玩家在第二遍时才发现，原来他们早就认识</li></ul></div>
-      <div class="vcol"><h4>为什么要用 AI</h4><p>对应“第二玩家”：参赛版的来电者由大模型扮演，配 TTS 声线，每晚来电都不一样；玩家也可以自己拨进来，换成 AI 主持人接听。</p>
-        <h4>未来展望</h4>
-        <dl class="stages"><dt>近期 · 参赛版</dt><dd>接入大模型来电者和语音；加上玩家自己拨入的第六通电话</dd><dt>中期</dt><dd>异步陪伴：玩家匿名留下自己的故事，AI 改编成别人夜里接到的来电，陌生人之间互相陪一程</dd><dt>长期</dt><dd>和电台、播客品牌联名，每年出一部“城市夜话”短片集；心理陪伴方向要做好边界提示和专业转介</dd></dl>
-      </div>
-    </div>
-  </article>
-  <article class="vis" id="v-grandma">
-    <div class="vhead"><span class="vdir">B3 · 互动叙事 × 叙事影像 <span class="badge">DEMO</span></span><h3>外婆的菜谱</h3><p class="vthesis">「味道是最后才会忘记的记忆。」</p></div>
-    <div class="vbody">
-      <div class="vcol"><h4>设计立意</h4><p>阿尔茨海默会带走名字和面孔，味道往往留到最后。游戏用做菜对抗遗忘，每做对一道菜，外婆就想起一段往事。它让玩家想起自己家的那道菜，和会做这道菜的那个人。</p><ul><li>切、炒、调味都是有手感的小操作，火候和咸淡会影响外婆的反应</li><li>每道菜对应一个年代的家庭记忆</li><li>结局不是治好她，而是陪她多记住一天</li></ul></div>
-      <div class="vcol"><h4>为什么要用 AI</h4><p>玩家上传老照片和家乡菜名，AI 生成专属章节和外婆的口述，配音还原乡音。</p>
-        <h4>未来展望</h4>
-        <dl class="stages"><dt>近期 · 参赛版</dt><dd>一个完整章节（5 道菜）加 AI 专属章节</dd><dt>中期</dt><dd>和地方菜系、老字号联名；办线下“家的味道”征集</dd><dt>长期</dt><dd>做成家庭记忆存档，把长辈的菜谱和口述录下来，变成能传下去的互动家书</dd></dl>
-      </div>
-    </div>
-  </article>
-  <article class="vis" id="v-lost-and-found">
-    <div class="vhead"><span class="vdir">B4 · 互动叙事 × 叙事影像 <span class="badge">DEMO</span></span><h3>末班车失物招领</h3><p class="vthesis">「每件被落下的东西，都有一个在找它的人。」</p></div>
-    <div class="vbody">
-      <div class="vcol"><h4>设计立意</h4><p>物件是最诚实的叙事者。这里的推理不是破案，而是试着理解一个陌生人。三夜的物件拼出一家人，故事的中心是每晚送失物来、最容易被忽略的那位保洁阿姨。城市里擦肩而过的人，其实早有联系。</p><ul><li>检查物件就是在阅读一个人的生活，线索要靠观察找到</li><li>答错只给温和提示，鼓励慢慢看</li><li>反转落在被忽视的人身上，让玩家回头重看前两夜</li></ul></div>
-      <div class="vcol"><h4>为什么要用 AI</h4><p>参赛版开放失物投递：玩家拍一件自己的旧物，AI 为它生成主人和线索，放进别人的失物筐，内容会随玩家越玩越多。</p>
-        <h4>未来展望</h4>
-        <dl class="stages"><dt>近期 · 参赛版</dt><dd>落地玩家投递旧物、AI 生成主人；再加一条线路</dd><dt>中期</dt><dd>和地铁、城市文旅合作，用真实站名和城市历史做“城市记忆”章节；做线下失物招领处快闪展</dd><dt>长期</dt><dd>做成城市叙事平台，每条线路每季度一个故事，由市民投稿物件</dd></dl>
-      </div>
-    </div>
-  </article>
-  <article class="vis" id="v-pawnshop">
-    <div class="vhead"><span class="vdir">B5 · 互动叙事 × 叙事影像 <span class="badge">DEMO</span></span><h3>梦境当铺</h3><p class="vthesis">「你愿意拿哪段记忆，去换一个愿望？」</p></div>
-    <div class="vbody">
-      <div class="vcol"><h4>设计立意</h4><p>交易逼着人给记忆标价。掌柜要判断客人说的是不是真话、这段记忆值多少，玩家在讨价还价里看见别人怎样看待自己的过去。</p><ul><li>讨价还价是核心玩法，每个客人都有底线和秘密</li><li>收下的记忆会变成店里的陈设，当铺越来越像你的选择</li><li>道德选择不提示对错</li></ul></div>
-      <div class="vcol"><h4>为什么要用 AI</h4><p>客人由大模型扮演，带着隐藏动机和记忆。玩家用自由对话套话，没有选项菜单。</p>
-        <h4>未来展望</h4>
-        <dl class="stages"><dt>近期 · 参赛版</dt><dd>5 位客人的对话原型</dd><dt>中期</dt><dd>每段被典当的记忆生成一支 AI 短片，做成选集</dd><dt>长期</dt><dd>玩家可以典当自己的记忆（文字），AI 把它改写成下一位客人</dd></dl>
-      </div>
-    </div>
-  </article>
-  <article class="vis" id="v-storyteller">
-    <div class="vhead"><span class="vdir">C1 · 自由发挥 <span class="badge">DEMO</span></span><h3>无限说书人</h3><p class="vthesis">「故事是说书人和听众一起说完的。」</p></div>
-    <div class="vbody">
-      <div class="vcol"><h4>设计立意</h4><p>评书本来就是即兴的，说书人会看台下反应随时改词。大模型让这门手艺回到现场：台下每个人都能喊“且慢”，故事因此走向不同的地方。</p><ul><li>醒木一拍是节奏点，观众只能在拍醒木之前改剧情</li><li>手机扫码就能参与，不用下载</li><li>每场生成一张“本场回目”海报</li></ul></div>
-      <div class="vcol"><h4>为什么要用 AI</h4><p>在 DGX Spark 上本地部署开源大模型生成说书词，语音合成评书腔，多人投票合并成剧情走向。</p>
-        <h4>未来展望</h4>
-        <dl class="stages"><dt>近期 · 参赛版</dt><dd>一场 10 分钟的现场演示</dd><dt>中期</dt><dd>进商场、景区、茶馆做互动演出；和曲艺团体合作“AI 搭档”</dd><dt>长期</dt><dd>直播间版本，观众用弹幕改剧情</dd></dl>
-      </div>
-    </div>
-  </article>
-  <article class="vis" id="v-letters">
-    <div class="vhead"><span class="vdir">C2 · 自由发挥 <span class="badge">DEMO</span></span><h3>城市回信</h3><p class="vthesis">「你给一座城写信，城会给你回信。」</p></div>
-    <div class="vbody">
-      <div class="vcol"><h4>设计立意</h4><p>打卡式旅游只留下照片。写信让游客先说出自己想要什么，城市再用本地人的口吻回答，旅行从“去过”变成“被回应过”。</p><ul><li>回信里有路线、明信片和小店盖章任务</li><li>到店打卡才解锁下一封，线上线下形成闭环</li><li>回信口吻按城市性格定制</li></ul></div>
-      <div class="vcol"><h4>为什么要用 AI</h4><p>城市 Agent 读游客的信，结合商户和路线数据写回信，并生成 AI 明信片。</p>
-        <h4>未来展望</h4>
-        <dl class="stages"><dt>近期 · 参赛版</dt><dd>一个城区、10 家商户的演示</dd><dt>中期</dt><dd>文旅局和商圈投放，商户按到店人数付费</dd><dt>长期</dt><dd>城市之间互相写信，游客的旅途变成城市之间的通信</dd></dl>
-      </div>
-    </div>
-  </article>
-  <article class="vis" id="v-dialect">
-    <div class="vhead"><span class="vdir">C3 · 自由发挥 <span class="badge">DEMO</span></span><h3>方言守夜人</h3><p class="vthesis">「一种方言消失，就有一扇窗暗下去。」</p></div>
-    <div class="vbody">
-      <div class="vcol"><h4>设计立意</h4><p>方言是乡音，也是回家的钥匙。夜里的小镇只听得懂方言，学会一句才能点亮一户人家，听见他们的故事。学方言变成一种回家的方式。</p><ul><li>每户人家教一句方言，说对了窗才亮</li><li>故事由本地老人的口述改编</li><li>地图上亮起的窗，就是你学会的话</li></ul></div>
-      <div class="vcol"><h4>为什么要用 AI</h4><p>方言语音识别打分、方言语音合成，AI 根据口述整理成故事。</p>
-        <h4>未来展望</h4>
-        <dl class="stages"><dt>近期 · 参赛版</dt><dd>一种方言、一条街的原型</dd><dt>中期</dt><dd>和地方文旅、方言保护项目合作，每个城市一个小镇</dd><dt>长期</dt><dd>方言语料众包，玩家的录音反哺方言模型</dd></dl>
-      </div>
-    </div>
-  </article>
-  <article class="vis" id="v-shadow">
-    <div class="vhead"><span class="vdir">C4 · 自由发挥 <span class="badge">DEMO</span></span><h3>掌中皮影</h3><p class="vthesis">「你的手，就是戏台。」</p></div>
-    <div class="vbody">
-      <div class="vcol"><h4>设计立意</h4><p>皮影和手影本是一家：一束光、一双手、一块幕布。让观众伸出手就能演，非遗就从“看的东西”变成“玩的东西”。</p><ul><li>摆出手势就召唤对应的皮影角色</li><li>两个人同框就能对戏</li><li>AI 即兴配戏词和唱腔</li></ul></div>
-      <div class="vcol"><h4>为什么要用 AI</h4><p>手势识别、AI 即兴编剧和配音。</p>
-        <h4>未来展望</h4>
-        <dl class="stages"><dt>近期 · 参赛版</dt><dd>浏览器摄像头原型，5 种手势角色</dd><dt>中期</dt><dd>做博物馆和非遗展的互动装置</dd><dt>长期</dt><dd>亲子教育内容，录下孩子的手影戏生成短片</dd></dl>
-      </div>
-    </div>
-  </article>
-  <article class="vis" id="v-echo">
-    <div class="vhead"><span class="vdir">C5 · 自由发挥 <span class="badge">DEMO</span></span><h3>昨日之我</h3><p class="vthesis">「最懂你的第二玩家，是昨天的你。」</p></div>
-    <div class="vbody">
-      <div class="vcol"><h4>设计立意</h4><p>“第二玩家”的另一种解法：不是一个陌生的 AI，而是从你自己的操作里学出来的 AI。和自己协作，谈的是成长：今天能过的关，靠的是昨天的你铺好的路。</p><ul><li>回声机制天然产生协作谜题，规则一句话就能讲清</li><li>第 6 关起回声会等你、改道，玩家能直观感到“它在学我”</li><li>终关要 4 个自己配合，结尾一句话点题</li></ul></div>
-      <div class="vcol"><h4>为什么要用 AI</h4><p>当前的学习回声是启发式的。参赛版换成真正的模仿学习模型，回声会越来越像你。</p>
-        <h4>未来展望</h4>
-        <dl class="stages"><dt>近期 · 参赛版</dt><dd>用模仿学习替换启发式回声；加关卡编辑器</dd><dt>中期</dt><dd>异步多人：借用其他玩家的回声来帮你过关，变成“别人的昨天”</dd><dt>长期</dt><dd>做成行为克隆的科普展项，或当作游戏 AI 研究的轻量测试场</dd></dl>
-      </div>
-    </div>
-  </article>
-  </div>
 </section>
 
-<section aria-labelledby="s-matrix">
-  <div class="sh">
-    <div class="eyebrow">横向对比</div>
-    <h2 id="s-matrix">重新打分</h2>
-    <p>第三轮打分，15 个 demo 全部做完之后重新评。每项五分制，按权重折算成百分制：创意、完成度、AI 结合各占 20%，可玩和故事各占 15%，美术上限占 10%。“美术上限”按 demo 实际画面重评；“完成度”看离参赛版还差多少，依赖大模型、语音识别或摄像头且这部分还是桩的，记 4 分；“AI 结合”看 AI 是不是玩法本身，而不只是生产工具。按加权分从高到低排列，高亮的是前五名。</p>
-  </div>
-  <div class="tablewrap">
-    <table>
-      <thead><tr><th>排名</th><th>选题</th><th>创意 20%</th><th>可玩 15%</th><th>故事 15%</th><th>美术上限 10%</th><th>完成度 20%</th><th>AI 结合 20%</th><th>加权分</th></tr></thead>
-      <tbody id="matrix"></tbody>
-    </table>
-  </div>
-  <div class="recs">
-    <div class="rec"><span class="rk">1</span><div><h4>第二十五帧 · 97 分 · 主推</h4><p>报互动游戏和叙事影像两条赛道，同时扣“第二十五帧”子赛道。玩法就是电影语言，AI 观众让它没有标准答案，demo 已经能从头玩到两种结局。</p></div></div>
-    <div class="rec"><span class="rk">2</span><div><h4>梦境当铺 · 93 分 · “第二玩家”首选</h4><p>讨价还价和套话天然适合大模型扮演客人，demo 里的自由提问已经是雏形。故事有反转，美术完成度高，结局分镜可直接拍短片。</p></div></div>
-    <div class="rec"><span class="rk">3</span><div><h4>夜航电台 · 90 分 · 备选</h4><p>来电者由大模型扮演、TTS 发声，同样扣“第二玩家”。和梦境当铺二选一时，它更温暖、上手更快；梦境当铺玩法更深。</p></div></div>
-    <div class="rec"><span class="rk">4</span><div><h4>无限说书人 · 90 分 · 报“点火时刻”首选</h4><p>demo 已经模拟了整场演出和观众投票，接上 DGX Spark 上的本地开源模型就是参赛版，现场演示效果最强。</p></div></div>
-    <div class="rec"><span class="rk">5</span><div><h4>末班车失物招领 · 87 分 · 叙事影像故事首选</h4><p>反转最好，最适合直接拍成短片。休闲方向如果要单独交一件，选锔 · 碎瓷重圆（79 分），60 关完整、几乎没有完成风险。</p></div></div>
-  </div>
-</section>
-
-<section aria-labelledby="s-pipe">
-  <div class="sh">
-    <div class="eyebrow">双赛道怎么做</div>
-    <h2 id="s-pipe">一套素材，两份作品</h2>
-    <p>以《第二十五帧》和《夜航电台》为例。游戏结局页已经会生成分镜单，这张表就是短片的剪辑表。</p>
-  </div>
-  <div class="pipe">
-    <div class="step"><div class="k">1 · 剧本</div><h4>世界观和角色</h4><p>大模型辅助写人物小传、字条和台词，人工定稿。游戏和短片用同一份人设。</p></div>
-    <div class="step"><div class="k">2 · 设定图</div><h4>锁定画风</h4><p>文生图出角色和场景设定，用参考图或 LoRA 保持角色一致。</p></div>
-    <div class="step"><div class="k">3 · 镜头</div><h4>图生视频</h4><p>每个镜头 3–5 秒。游戏里的镜头卡片和短片镜头是同一批素材。</p></div>
-    <div class="step"><div class="k">4 · 声音</div><h4>配音与配乐</h4><p>TTS 配音，AI 作曲做电台歌曲和片尾曲，游戏和短片共用。</p></div>
-    <div class="step"><div class="k">5 · 成片</div><h4>按分镜单剪</h4><p>游戏玩出的分镜单直接剪成短片，3–5 分钟。</p></div>
-  </div>
-  <div class="shared">
-    <div class="col"><h4>交给互动游戏赛道</h4><ul><li>可玩网页版（现在的 demo 升级美术）</li><li>参赛版接入大模型：AI 观众 / AI 来电者</li><li>演示视频：同一关两种剪法、两种结局</li></ul></div>
-    <div class="col"><h4>交给叙事影像赛道</h4><ul><li>3–5 分钟 AI 短片，故事和游戏同源</li><li>片尾彩蛋：“这部片子是玩家剪出来的”</li><li>附游戏链接，形成两件作品互相导流</li></ul></div>
-  </div>
-</section>
-
-
-<footer>源码在 <a href="https://github.com/YuYuYuZero/Interactive-AI-Demo">GitHub 仓库</a>：<span class="mono">index.html</span> 和 <span class="mono">demos/</span> 里的 15 个 HTML，每个都是单文件，双击即可在浏览器打开。</footer>
+<footer>每款游戏都是一个独立的 HTML 文件，不用安装，双击就能在浏览器里打开。用到麦克风或摄像头的游戏，不授权也可以用触屏方式玩。源码在 <a href="https://github.com/YuYuYuZero/Interactive-AI-Demo">GitHub</a>。</footer>
 </div>
 
 <div class="player" id="player" hidden role="dialog" aria-modal="true" aria-labelledby="pname">
   <div class="bar"><b id="pname"></b><span style="display:flex;gap:8px"><a class="btn ghost" id="pnew" href="#" target="_blank" rel="noopener">新窗口</a><button class="btn" id="pclose">关闭</button></span></div>
-  <iframe id="pframe" title="demo" allow="autoplay; fullscreen"></iframe>
+  <iframe id="pframe" title="游戏" allow="autoplay; fullscreen; microphone; camera"></iframe>
 </div>
 
 <script>
 (function(){
-  // scores: [创意, 可玩, 故事, 美术上限, 完成度, AI结合]
-  const W=[.2,.15,.15,.1,.2,.2];
-  const rows=[["A1","锔 · 碎瓷重圆",[4,4,3,5,5,3],1],["A2","月下红线",[3,5,3,4,5,2],1],["A3","中国色 · 调色铺",[4,3,2,5,5,3],1],["A4","雨落青瓦",[3,4,2,5,5,2],1],["A5","灯会 · 光路",[3,4,2,5,5,3],1],["B1","第二十五帧",[5,4,5,5,5,5],1],["B2","夜航电台",[4,3,5,5,5,5],1],["B3","外婆的菜谱",[4,4,5,5,5,3],1],["B4","末班车失物招领",[4,4,5,4,5,4],1],["B5","梦境当铺",[5,4,5,5,4,5],1],["C1","无限说书人",[5,4,4,5,4,5],1],["C2","城市回信",[4,3,3,5,4,5],1],["C3","方言守夜人",[4,3,4,5,4,5],1],["C4","掌中皮影",[5,4,3,5,4,4],1],["C5","昨日之我",[4,4,2,3,5,4],1]];
-  const dots=n=>'<span class="dots" aria-label="'+n+' 分">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=n?'on':'')+'"></i>').join('')+'</span>';
-  const scored=rows.map(r=>({c:r[0],n:r[1],s:r[2],d:r[3],w:Math.round(r[2].reduce((a,v,i)=>a+v*W[i],0)*20)})).sort((a,b)=>b.w-a.w||a.c.localeCompare(b.c));
-  document.getElementById('matrix').innerHTML=scored.map((r,k)=>'<tr class="'+(k<5?'pick':'')+'"><td class="rank">'+(k+1)+'</td><td class="name"><small>'+r.c+'</small>'+r.n+'</td>'+r.s.map(v=>'<td>'+dots(v)+'</td>').join('')+'<td class="sum">'+r.w+'</td></tr>').join('');
-
-  // player
+  // 页内播放
   const P=document.getElementById('player'),F=document.getElementById('pframe'),N=document.getElementById('pname'),L=document.getElementById('pnew');
   let last=null;
   document.querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',()=>{
     last=b;N.textContent=b.dataset.name;F.src=b.dataset.play;L.href=b.dataset.play;P.hidden=false;
-    document.body.style.overflow='hidden';document.getElementById('pclose').focus();
+    document.body.style.overflow='hidden';running=false;document.getElementById('pclose').focus();
   }));
-  function close(){P.hidden=true;F.src='about:blank';document.body.style.overflow='';last&&last.focus()}
+  function close(){P.hidden=true;F.src='about:blank';document.body.style.overflow='';last&&last.focus();if(!running){running=true;requestAnimationFrame(frame)}}
   document.getElementById('pclose').addEventListener('click',close);
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden)close()});
 
-  // cover art
+  // 分类筛选
+  const tabs=[...document.querySelectorAll('.cats button')],cats=[...document.querySelectorAll('section.cat')];
+  tabs.forEach(t=>t.addEventListener('click',()=>{
+    const k=t.dataset.cat;
+    tabs.forEach(x=>x.setAttribute('aria-pressed',x===t?'true':'false'));
+    cats.forEach(s=>s.hidden=!(k==='all'||s.dataset.cat===k));
+    const top=document.querySelector('.cats').getBoundingClientRect().top+scrollY;
+    if(scrollY>top)scrollTo({top,behavior:'smooth'});
+  }));
+
+  // 封面动画：只画屏幕上看得见的封面
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const arts=[...document.querySelectorAll('canvas.art')];
-  function size(c){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=r.width*d;c.height=r.height*d;c.getContext('2d').setTransform(d,0,0,d,0,0);c._w=r.width;c._h=r.height}
-  arts.forEach(size);addEventListener('resize',()=>arts.forEach(size));
+  const vis=new Set();
+  let running=true;
+  function size(c){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d);c.getContext('2d').setTransform(d,0,0,d,0,0);c._w=r.width;c._h=r.height}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){vis.add(e.target);size(e.target);if(reduce)draw(e.target,0)}else vis.delete(e.target)}),{rootMargin:'120px 0px'});
+  arts.forEach(c=>io.observe(c));
+  addEventListener('resize',()=>vis.forEach(c=>{size(c);if(reduce)draw(c,0)}));
+  function starArt(g,w,h,t){
+    const cols=7,rows=4,cw=Math.min(w*.54/cols,h*.4/rows),gw=cw*cols,gh=cw*rows,bx=w-gw-w*.08,by=h*.25;
+    g.fillStyle='#33364D';g.beginPath();g.roundRect?g.roundRect(bx-cw*.3,by-cw*.3,gw+cw*.6,gh+cw*.6,10):g.rect(bx-cw*.3,by-cw*.3,gw+cw*.6,gh+cw*.6);g.fill();
+    const lanes=[[0,'#FAD0D9','#EBA3B5'],[2,'#CBE6F7','#8CC8EF']];
+    const ph=((t*.00028)%1),prog=Math.min(1,ph*1.6)*(cols-1);
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+      const x=bx+c*cw+2,y=by+r*cw+2,s=cw-4;let col='#E9E2D2';
+      const lane=lanes.find(l=>l[0]===r);
+      if(lane)col=c<=prog+.5?lane[1]:'#E9E2D2';
+      else if(c!==0&&c!==cols-1)col='#33364D';
+      if(col==='#33364D')continue;
+      g.fillStyle=col;g.beginPath();g.roundRect?g.roundRect(x,y,s,s,s*.2):g.rect(x,y,s,s);g.fill();
+    }
+    lanes.forEach(([r,fill,stroke])=>{
+      const x=bx+(prog+.5)*cw,y=by+(r+.5)*cw,R=cw*.48;
+      g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?R*.5:R;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath();
+      g.lineJoin='round';g.lineWidth=R*.22;g.strokeStyle=stroke;g.stroke();g.fillStyle=fill;g.fill();
+      g.fillStyle='#1E1F2B';[-1,1].forEach(k=>{g.beginPath();g.ellipse(x+k*R*.2,y+R*.05,R*.07,R*.09,0,0,7);g.fill()});
+    });
+  }
   const drops=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.5,v:.0006+Math.random()*.0018}));
   const bokeh=Array.from({length:26},()=>({x:Math.random(),y:Math.random()*.55,r:4+Math.random()*12,h:Math.random()<.6?35:200}));
   const dust=Array.from({length:50},()=>({x:Math.random(),y:Math.random(),v:(Math.random()-.5)*.0006}));
@@ -896,10 +623,10 @@ footer{font-size:13px;color:var(--ink-2);border-top:1px solid var(--rule);paddin
     seams.forEach(s=>{g.beginPath();s.forEach(([x,y],i)=>{const X=cx+x*w,Y=top+y*H;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke()});
     g.restore();
   }
-  function frame(t){
-    arts.forEach(c=>{
-      const g=c.getContext('2d'),w=c._w,h=c._h;g.clearRect(0,0,w,h);
+  function draw(c,t){
+      const g=c.getContext('2d'),w=c._w,h=c._h;if(!w||!h)return;g.clearRect(0,0,w,h);
       if(c.dataset.art==='k'){vase(g,w,h,t)}
+      else if(c.dataset.art==='star'){starArt(g,w,h,t)}
       else if(c.dataset.art==='r'){
         bokeh.forEach(b=>{const gr=g.createRadialGradient(b.x*w,b.y*h,0,b.x*w,b.y*h,b.r);gr.addColorStop(0,'hsla('+b.h+',90%,70%,.55)');gr.addColorStop(1,'hsla('+b.h+',90%,60%,0)');g.fillStyle=gr;g.beginPath();g.arc(b.x*w,b.y*h,b.r,0,7);g.fill()});
         g.fillStyle='rgba(8,14,26,.9)';for(let i=0;i<9;i++){const bw=w/9;g.fillRect(i*bw,h*(.38+((i*37)%17)/100),bw-3,h)}
@@ -997,10 +724,13 @@ footer{font-size:13px;color:var(--ink-2);border-top:1px solid var(--rule);paddin
         for(let i=0;i<(reduce?0:90);i++){g.fillStyle='rgba(255,255,255,'+(Math.random()*.08)+')';g.fillRect(Math.random()*w,Math.random()*h,1.5,1.5)}
         if(!reduce&&Math.random()<.08){g.fillStyle='rgba(255,255,255,.15)';g.fillRect(Math.random()*w,0,1,h)}
       }
-    });
+  }
+  function frame(t){
+    if(!running)return;
+    vis.forEach(c=>draw(c,t));
     if(!reduce)requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  if(!reduce)requestAnimationFrame(frame);
 })();
 </script>
 </body>

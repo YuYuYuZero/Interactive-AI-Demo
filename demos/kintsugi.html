@@ -124,7 +124,7 @@ button:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
 /* 故事卡 */
 .overlay{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(6,4,3,.5)}
 .overlay.on{display:flex;animation:fadeIn .8s ease both}
-.card{position:relative;width:min(92vw,420px);padding:34px 30px 26px;background:linear-gradient(180deg,rgba(30,22,17,.97),rgba(18,13,10,.97));border:1px solid var(--line);border-radius:3px;box-shadow:0 30px 80px rgba(0,0,0,.6);text-align:center;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+.card{position:relative;width:min(92vw,420px);max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:34px 30px 26px;background:linear-gradient(180deg,rgba(30,22,17,.97),rgba(18,13,10,.97));border:1px solid var(--line);border-radius:3px;box-shadow:0 30px 80px rgba(0,0,0,.6);text-align:center;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes rise{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
 .card .seal{position:absolute;top:18px;right:18px;width:30px;height:30px;display:grid;place-items:center;background:var(--red);color:#f3e3d3;font-family:var(--brush);font-size:20px;border-radius:3px;transform:rotate(-4deg);opacity:.9}
 .card canvas{display:none;width:150px;height:190px;margin:-8px auto 6px}
@@ -1573,7 +1573,11 @@ var AU = (function () {
     } else {
       add('名录', '', function () { closeCard(); show('select'); });
       add('博古架', '', function () { closeCard(); show('shelf'); });
-      var nb = add(idx + 1 < KG.TOTAL ? '下一件' : '六十器皆圆', 'gold', function () { if (idx + 1 < KG.TOTAL) startLevel(idx + 1); else { closeCard(); show('shelf'); } });
+      // 最后一件：全部修完才说“六十器皆圆”，否则引向第一件还没修的
+      var left = KG.TOTAL - doneCount(), todo = 0; while (todo < KG.TOTAL && Store.d.done[todo]) todo++;
+      var nb = idx + 1 < KG.TOTAL ? add('下一件', 'gold', function () { startLevel(idx + 1); })
+        : left > 0 ? add('还有 ' + left + ' 件待修', 'gold', function () { startLevel(todo); })
+        : add('六十器皆圆', 'gold', function () { closeCard(); show('shelf'); });
       setTimeout(function () { try { nb.focus({ preventScroll: true }); } catch (e) { } }, 50);
     }
     $('card').classList.add('on');

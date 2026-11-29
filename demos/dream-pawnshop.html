@@ -77,6 +77,7 @@ button{cursor:pointer;touch-action:manipulation}
 #talk .spk span{white-space:nowrap;flex:0 0 auto}
 #talk .spk small{font-family:var(--serif);font-size:12px;color:var(--faint);letter-spacing:.04em;min-width:0;line-height:1.5}
 #talk .you{font-size:13px;color:var(--dim);margin-top:4px}
+body:not(.mob) #talk .spk{padding-right:30px} /* 让出右上角的静音按钮 */
 #line{margin:6px 0 0;font-size:16px;line-height:1.85;letter-spacing:.03em;min-height:2em}
 #panel{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .tabs{display:flex;border-bottom:1px solid var(--line)}
@@ -736,7 +737,7 @@ function shopSummary(state, endingId) {
 
 // ---------------- 客人引擎 ----------------
 // CustomerEngine 只负责“客人说什么”；“数值怎么变、矛盾怎么判、结局怎么走”永远由 Rules 决定。
-// 这样换成大模型扮演客人时，模型再会说，也改不了底线、改不了结局，比赛评审可复现。
+// 这样换成大模型扮演客人时，模型再会说，也改不了底线、改不了结局，每一局都可复现。
 class CustomerEngine {
   /** 客人进门的开场白 */ greet(c, state) { throw new Error('abstract'); }
   /** 预设问题（origin/detail/wish/silence）的回答 */ answer(c, qid, state) { throw new Error('abstract'); }
@@ -757,7 +758,7 @@ class ScriptedEngine extends CustomerEngine {
   react(c, ev, data) { return String(c.react[ev] || '').replace('{want}', data && data.want != null ? data.want : ''); }
 }
 
-// 大模型扮演客人的桩（demo 里未启用，接口与 ScriptedEngine 一致，方法返回 Promise）。
+// 大模型扮演客人的桩（当前版本未启用，接口与 ScriptedEngine 一致，方法返回 Promise）。
 // 设计要点：
 //  1. 人设 / 愿望 / 底线 / 秘密 / 已暴露的矛盾 全部由剧本数据拼进 system prompt；
 //     底线数字只告诉模型“别说出口”，真正的成交判定仍走 Rules.offer。
@@ -2262,7 +2263,7 @@ function showEnding(n) {
   h += '</div><h3>当铺最终的样子</h3><p class="shopNow">' + esc(shopSummary(state, id)) + '</p>';
   h += '<h3>本夜分镜单</h3><div class="sb"><div class="hd">镜</div><div class="hd">景别</div><div class="hd">画面</div><div class="hd so">声音</div>';
   buildStoryboard(state, id).forEach((r, i) => { h += '<div class="no">' + String(i + 1).padStart(2, '0') + '</div><div class="sc">' + esc(r.scale) + '</div><div class="pic">' + esc(r.picture) + '</div><div class="so">' + esc(r.sound) + '</div>'; });
-  h += '</div><div class="note">每段被典当的记忆都可以成为一支 AI 短片，提交叙事影像赛道。</div><div class="films">';
+  h += '</div><div class="note">每段被典当的记忆，都能照着这张分镜单拍成一支短片。</div><div class="films">';
   const met = ORDER.filter(cid => state.book[cid]);
   met.forEach(cid => { const c = CUSTOMERS[cid], o = state.book[cid].out; const sold = /^keep/.test(o); h += '<div class="film" style="color:' + c.color + '"><i style="background:' + c.color + '"></i><span><b>《' + esc(c.title) + '》</b>' + (sold ? '（已典当）' : '（未典当）') + ' ' + esc(c.film) + '</span></div>'; });
   h += '</div><h3>已见结局 ' + seen.length + ' / ' + ENDING_ORDER.length + '</h3><div class="endGrid">';

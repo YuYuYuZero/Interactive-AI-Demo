@@ -148,7 +148,7 @@ button{font-family:var(--serif);color:inherit;cursor:pointer}
 #credits .name{font-family:var(--deco);color:#f0f0f0;font-size:22px;letter-spacing:.2em;margin:4px 0 18px}
 #credits .shot{font-family:var(--serif);color:#d0d0d0;font-size:15px;line-height:1.9;letter-spacing:.08em}
 #credits .shot em{font-style:normal;color:#8c8c8c;font-size:12px;letter-spacing:.2em;display:block;margin-top:14px}
-#credits .note{font-family:var(--hand);color:#e8e0cc;font-size:20px;line-height:1.8;max-width:520px;margin:30px auto}
+#credits .note{font-family:var(--hand);color:#e8e0cc;font-size:clamp(17px,4.6vw,20px);line-height:1.8;max-width:520px;margin:30px auto}
 #credits .deco{width:200px;height:20px;margin:30px auto;border-top:1px solid #777;border-bottom:1px solid #777;position:relative}
 #credits .deco::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;border:1px solid #aaa;transform:translate(-50%,-50%) rotate(45deg);background:#000}
 #credits .end{font-family:var(--deco);font-size:40px;letter-spacing:.5em;color:#fff;margin:80px 0 20px}
@@ -766,7 +766,7 @@ const LEVELS = [
 
   { id: 7, title: '第七夜', slots: 3, pool: ['hat', 'face', 'soup', 'flowers'], flash: ['chair', 'letter', 'coffin', 'sunrise'],
     goal: '让观众笑着看完，散场时却说不出为什么想哭。', sub: '表面是一出滑稽戏。在两格之间，藏一格只闪一下的胶片。',
-    hint: '先“礼帽”再“男子特写”，然后把“空椅子”拖到两格之间的红线上。',
+    hint: '先“礼帽”再“男子特写”，第三格随你接；然后把“空椅子”拖到两格之间的红线上。',
     solutions: [
       { test: ({ s, f }) => bef(s, 'hat', 'face') && f === 'chair', text: '观众笑着看完了。散场时，一位老太太在门口站了很久，说不出为什么想哭。', react: 'laughcry' },
       { test: ({ s, f }) => bef(s, 'hat', 'face') && f === 'letter', text: '观众笑着看完了。散场时，有人忽然想给一个很久没联系的人写信。', react: 'laughcry' }],
@@ -806,7 +806,7 @@ const ENDINGS = {
 };
 const GENERIC = {
   empty: { text: '银幕白了两秒。前排有人说：“先锋派。”后排有人去退票了。', react: 'confused' },
-  partial: n => ({ text: `胶片没接满，银幕上黑了一截。观众以为放映员睡着了。（这一夜要接满 ${n} 格）`, react: 'murmur' }),
+  partial: n => ({ text: `胶片没接满，银幕上黑了一截。观众以为放映员睡着了。（这一夜要接满 ${n} 格）`, react: 'murmur', short: n }),
   fallback: { text: '观众看完了，面面相觑。有人说看懂了，但说不出懂了什么。', react: 'confused' }
 };
 function judge(lv, seq, flash) {
@@ -1139,6 +1139,9 @@ function play() {
   for (let i = 0; i < L.slots; i++) { items.push({ id: tl[i] || null, dur }); if (flash && flash.gap === i) items.push({ id: flash.id, dur: .06, flash: true }); }
   const res = judge(L, tl, flash);
   setTip('放映中……嗒、嗒、嗒。');
+  /* 窄屏上放映按钮在银幕下方，银幕可能被滚出视野：放映时把银幕滚回来 */
+  const sw = document.querySelector('.screenWrap'), sr = sw.getBoundingClientRect();
+  if (sr.top < 0 || sr.bottom > innerHeight) sw.scrollIntoView({ block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' });
   thPlay(items, () => showResult(res));
 }
 function showResult(res) {
@@ -1155,7 +1158,7 @@ function showResult(res) {
     } else {
       Snd.fail(); fails++;
       if (!S.misreads.includes(res.text)) { S.misreads.push(res.text); save(); }
-      setTip(`误读。<span style="opacity:.7">（已收集误读 ${S.misreads.length} 种）</span>` + (fails >= 2 ? `<br>沈先生在字条背面写着：<b>${L.hint}</b>` : ' 换个顺序，再剪一次。'));
+      setTip(`误读。<span style="opacity:.7">（已收集误读 ${S.misreads.length} 种）</span>` + (fails >= 2 ? `<br>沈先生在字条背面写着：<b>${L.hint}</b>` : res.short ? ` 胶片还没接满，这一夜要接满 <b>${res.short}</b> 格。` : ' 换个顺序，再剪一次。'));
     }
     render();
   }, 1100);
@@ -1209,7 +1212,7 @@ function showCredits() {
   <div class="role">结 局</div><div class="name">${end}</div>
   <h3>SHOT LIST · 镜头表</h3>${rows}
   <div class="deco"></div>
-  <div class="note">这部片子的镜头表，可以作为一部 AI 短片的分镜，交给叙事影像赛道。<br>每秒二十四格是拍下来的现实；第二十五格，是 AI 替人想象出来的那一帧。</div>
+  <div class="note">这张镜头表，可以直接拿去拍一部短片。<br>每秒二十四格是拍下来的现实；第二十五格，是替人想象出来的那一帧。</div>
   <h3>WITH THANKS TO</h3><div class="shot">天光影片公司 道具间 · 北站 · 第三放映厅的所有观众<br>以及误读了这部电影 ${S.misreads.length} 次的人们</div>
   <h3>IN MEMORY</h3><div class="note" style="margin-top:6px">献给所有来不及过上的结局。</div>
   <div class="end">剧 终</div><div class="en">FIN</div><div style="height:${REDUCED ? 6 : 40}vh"></div>`;

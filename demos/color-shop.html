@@ -213,6 +213,7 @@ button:focus-visible{outline:2px solid rgba(194,59,46,.55);outline-offset:2px}
 .cb-q{margin:2px 0 0;font-size:13px;color:var(--ink);line-height:1.65}
 .cb-src{font-size:11px;color:var(--ink3)}
 .cb-rec{margin-top:auto;font-size:11px;color:var(--ink3);border-top:1px dashed var(--line);padding-top:6px;line-height:1.5}
+.cb-rec span{white-space:nowrap}
 #detail{background:rgba(243,237,224,.88);flex-direction:column;gap:16px}
 #detail .card{cursor:default}
 #chap{background:rgba(246,241,231,.97);flex-direction:column;gap:18px;text-align:center;cursor:pointer}
@@ -274,7 +275,7 @@ button:focus-visible{outline:2px solid rgba(194,59,46,.55);outline-offset:2px}
         <div class="mt-cmp" title="左：原色　右：调匀后"><span id="cmpA"></span><span id="cmpB"></span></div>
         <div class="mt-bar">
           <div class="mt-track" id="mtTrack"></div><div class="mt-fill" id="mtFill"></div>
-          <i class="mt-tick" style="left:85%"><b>能</b></i><i class="mt-tick" style="left:91%"><b>妙</b></i><i class="mt-tick" style="left:96%"><b>神</b></i>
+          <i class="mt-tick" style="left:85%"><b style="transform:translateX(-100%)">能</b></i><i class="mt-tick" style="left:91%"><b>妙</b></i><i class="mt-tick" style="left:96%"><b style="transform:translateX(0)">神</b></i>
         </div>
         <div class="mt-num"><span id="mtPct">—</span><small>相似</small></div>
         <div class="mt-seal" id="mtSeal"></div>
@@ -1025,14 +1026,14 @@ function buildDish(){
   const wrap=$('dishWrap').getBoundingClientRect();
   const S=Math.max(150,Math.floor(Math.min(wrap.width,wrap.height-14)));const dpr=DPR();
   D.S=S;D.dpr=dpr;D.cv.style.width=S+'px';D.cv.style.height=S+'px';D.cv.width=S*dpr;D.cv.height=S*dpr;
-  const cx=S/2,cy=S/2-2,Ro=S*0.475,Rb=Ro*0.81;D.cx=cx;D.cy=cy;D.Ro=Ro;D.Rb=Rb;
+  const cx=S/2,cy=S/2-2,Ro=S*0.45,Rb=Ro*0.81;D.cx=cx;D.cy=cy;D.Ro=Ro;D.Rb=Rb;
   // 光从窗来：求光方向
   let lx=-0.6,ly=-0.8;
   try{const w=$('winSlot').getBoundingClientRect(),d=D.cv.getBoundingClientRect();const vx=(w.left+w.width/2)-(d.left+d.width/2),vy=(w.top+w.height/2)-(d.top+d.height/2);const m=Math.hypot(vx,vy);if(m>10){lx=vx/m;ly=vy/m;}}catch(e){}
   D.lx=lx;D.ly=ly;
   const mk=function(){const c=document.createElement('canvas');c.width=S*dpr;c.height=S*dpr;const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return [c,g];};
   const bb=mk(),b=bb[0],g=bb[1];
-  g.save();g.shadowColor='rgba(80,58,36,.30)';g.shadowBlur=S*0.05*dpr;g.shadowOffsetX=-lx*S*0.035*dpr;g.shadowOffsetY=-ly*S*0.035*dpr;
+  g.save();g.shadowColor='rgba(80,58,36,.30)';g.shadowBlur=S*0.03*dpr;g.shadowOffsetX=-lx*S*0.02*dpr;g.shadowOffsetY=-ly*S*0.02*dpr;
   g.fillStyle='#F2F0EA';g.beginPath();g.arc(cx,cy,Ro,0,TAU);g.fill();g.restore();
   const rim=g.createRadialGradient(cx,cy,Rb,cx,cy,Ro);rim.addColorStop(0,'#D9D5CB');rim.addColorStop(0.14,'#ECEAE3');rim.addColorStop(0.5,'#FDFCF9');rim.addColorStop(0.86,'#F5F3EE');rim.addColorStop(1,'#E2DED4');
   g.fillStyle=rim;g.beginPath();g.arc(cx,cy,Ro,0,TAU);g.fill();
@@ -1077,7 +1078,7 @@ function drawDish(now){
     g.drawImage(D.off,left,top,N*cell,N*cell);g.restore();
   }
   g.drawImage(D.top,0,0,S,S);
-  for(let i=D.ripples.length-1;i>=0;i--){const r=D.ripples[i];const t=(now-r.t)/900;if(t>=1){D.ripples.splice(i,1);continue;}
+  for(let i=D.ripples.length-1;i>=0;i--){const r=D.ripples[i];const t=(now-r.t)/900;if(t>=1){D.ripples.splice(i,1);continue;}if(t<0)continue;
     g.strokeStyle='rgba(255,255,255,'+(0.55*(1-t))+')';g.lineWidth=1.4*(1-t)+0.4;g.beginPath();g.arc(r.x,r.y,r.r0+t*r.r1,0,TAU);g.stroke();}
   for(let i=D.falling.length-1;i>=0;i--){const f=D.falling[i];const t=(now-f.t)/120;if(t>=1){D.falling.splice(i,1);continue;}
     const y=f.y-22*(1-t*t);g.fillStyle=PIGMENTS[f.p].hex;g.beginPath();g.moveTo(f.x,y-7);g.quadraticCurveTo(f.x+4.2,y,f.x,y+3.4);g.quadraticCurveTo(f.x-4.2,y,f.x,y-7);g.fill();
@@ -1270,7 +1271,7 @@ function newPigToast(){
 function layoutGame(force){
   if(G.screen!=='game')return;
   const ch=Math.floor(G.lv/16);
-  buildWindow(ch);buildDish();buildJars();
+  buildWindow(ch);buildJars();buildDish();
   try{const w=$('winSlot').getBoundingClientRect();const root=document.documentElement;root.style.setProperty('--wx',(w.left+w.width/2)+'px');root.style.setProperty('--wy',(w.top+w.height/2)+'px');}catch(e){}
 }
 
@@ -1373,7 +1374,7 @@ function cardBackHTML(i,cur,best){
    '<dl class="cb-vals"><dt>HEX</dt><dd>'+L.hex+'</dd><dt>RGB</dt><dd>'+rgb.join(' · ')+'</dd><dt>CMYK</dt><dd>'+c.join(' · ')+'</dd></dl>'+
    '<div class="cb-grade"><b>'+GRADES[cur.s]+'</b><span class="dots">'+dots+'</span><small>ΔE '+(+cur.d).toFixed(1)+'</small>'+bestNote+'</div>'+
    '<p class="cb-q">'+(L.s?'「'+L.q+'」':L.q)+'</p><div class="cb-src">'+(L.s?'—— '+L.s:'（释义）')+'</div>'+
-   '<div class="cb-rec">所用配方：'+recipeText(cur.r)+'</div>'+
+   '<div class="cb-rec">所用配方：'+recipeText(cur.r).split(' · ').map(function(x){return '<span>'+x+'</span>';}).join(' · ')+'</div>'+
    '</div></div>';
 }
 function drawCardFront(cv,hex,seed){
@@ -1555,6 +1556,8 @@ function frame(now){
   if(G.frame%2===0)drawWindow(now);
   G.stirSpeed*=0.9;AudioFX.stir(G.stirSpeed);
 }
+// 碟子容器尺寸变化（字体加载、提示行出现等）时重算碟子，避免画布被裁切
+if(window.ResizeObserver){let roQ=false;new ResizeObserver(function(){if(roQ)return;roQ=true;requestAnimationFrame(function(){roQ=false;if(G.screen!=='game')return;const w=$('dishWrap').getBoundingClientRect();if(Math.abs(Math.max(150,Math.floor(Math.min(w.width,w.height-14)))-D.S)>=1)buildDish();});}).observe($('dishWrap'));}
 let rzT=0;
 window.addEventListener('resize',function(){clearTimeout(rzT);rzT=setTimeout(function(){titleLayout();if(G.screen==='game')layoutGame();},120);});
 titleInit();

@@ -138,6 +138,8 @@ body.sheet-open #streetbar{display:none}
 .seg button{min-height:44px;padding:0 14px;border:0;background:transparent;font-size:14px;color:var(--muted)}
 .seg button.on{background:rgba(143,227,255,.12);color:var(--cyan)}
 .small-note{font-size:11.5px;color:var(--dim);text-align:center;margin-top:8px;line-height:1.6}
+#lsVoiceNote{margin-top:2px}
+.btn small.ref{font-size:10.5px;color:var(--dim);font-weight:400;letter-spacing:0}
 
 /* ---------- story ---------- */
 #story{position:fixed;left:0;right:0;bottom:0;z-index:55;display:flex;justify-content:center;padding:0 12px calc(14px + env(safe-area-inset-bottom));pointer-events:none}
@@ -151,6 +153,7 @@ body.sheet-open #streetbar{display:none}
 @keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .st-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
 .st-foot span{font-family:var(--f-mono);font-size:11px;color:#8d7a62}
+.st-btns{display:flex;gap:8px;align-items:center}
 
 /* ---------- modal (book / ending) ---------- */
 .modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));background:rgba(2,4,10,.55)}
@@ -255,7 +258,7 @@ body.sheet-open #streetbar{display:none}
   <div class="ctrl">
     <div class="row">
       <button class="btn" id="hearBtn"><svg viewBox="0 0 24 24"><path d="M3 14c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/></svg>听调子</button>
-      <button class="btn" id="ttsBtn"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>朗读</button>
+      <button class="btn hidden" id="ttsBtn" title="系统合成语音，仅供参考；声调以「听调子」的哼唱为准"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>朗读<small class="ref">仅供参考</small></button>
       <div class="seg" role="group" aria-label="输入方式"><button id="mDraw" class="on">描线</button><button id="mMic">开口说</button></div>
     </div>
     <div class="row">
@@ -266,6 +269,7 @@ body.sheet-open #streetbar{display:none}
     </div>
   </div>
   <div class="small-note" id="lsNote">在每个字的五度格里，按音高从左往右划一笔。上面是高，下面是低。</div>
+  <div class="small-note" id="lsVoiceNote">「听调子」是按标准声调哼出来的调子，学声调以它为准。</div>
 </section>
 
 <section id="story" class="hidden">
@@ -273,7 +277,7 @@ body.sheet-open #streetbar{display:none}
     <div class="st-who"><b id="stWho"></b><span id="stRole"></span></div>
     <p class="yue" id="stYue"></p>
     <p class="ptl" id="stPt"></p>
-    <div class="st-foot"><span id="stIdx"></span><button class="btn" id="stNext">下一句</button></div>
+    <div class="st-foot"><span id="stIdx"></span><div class="st-btns"><button class="btn hidden" id="stRead" title="系统合成语音，仅供参考">朗读<small class="ref">仅供参考</small></button><button class="btn" id="stNext">下一句</button></div></div>
   </div>
 </section>
 
@@ -283,7 +287,8 @@ body.sheet-open #streetbar{display:none}
     <div class="sub">今晚学会的句子都收在这里。可以回听，也可以重练。</div>
     <div id="bookList"></div>
     <div class="book-foot">
-      <b>关于这个 demo 的“耳朵”：</b>这里用基频（音高）曲线和形状比对来粗略判断声调，只看“调”，不看声母韵母。参赛版会换成方言语音识别与评测模型、街坊授权音色的方言朗读，以及由 AI 协助整理的老人口述故事。<br>
+      <b>关于守夜人的“耳朵”：</b>这里用基频（音高）曲线和形状比对来粗略判断声调，只看“调”，不看声母韵母。之后会换成方言语音识别与评测模型、街坊授权音色的方言朗读，以及由 AI 协助整理的老人口述故事。<br>
+      <b>「听」和「朗读」：</b>「听」「听调子」是按标准声调哼出来的调子，学声调以它为准；「朗读」用的是设备自带的系统合成语音，是机器读的，声调可能不准，仅供参考。<br>
       <b>方言语料众包：</b>邀请街坊在知情同意下录下自己的乡音和故事，去标识化后汇入开放的方言语料库——每多一位老人开口，就多一扇窗亮着。
       <div style="margin-top:10px;text-align:right"><button class="btn" id="resetBtn">清空进度</button></div>
     </div>
@@ -297,7 +302,6 @@ body.sheet-open #streetbar{display:none}
     <p class="p">方言簿里收着你今晚学会的八句话。<br>明早出门，记得同阿嫲讲一声——</p>
     <div class="yy">早晨<span>zou2 san4</span></div>
     <div class="btns"><button class="btn primary" id="endBook">翻开方言簿</button><button class="btn" id="endStay">留在街上</button></div>
-    <p class="note">参赛版设想：用方言语音模型给发音打分，用街坊自己的声音朗读，<br>再把老人口述的往事，一句一句整理成故事。</p>
   </div>
 </section>
 
@@ -307,7 +311,7 @@ body.sheet-open #streetbar{display:none}
 <script>
 'use strict';
 /* ======================================================================
-   方言守夜人 · 单文件 demo
+   方言守夜人 · 单文件版
    结构：LOGIC（纯逻辑，可在 node 中测试）→ DialectASR 桩 → 存档 → 音频 → 美术 → 交互
    ====================================================================== */
 
@@ -607,12 +611,12 @@ function framesToCurves(frames, tones, N, profile) {
 //@@LOGIC_END
 
 /* ======================================================================
-   DialectASR —— 参赛版接口桩（本 demo 中全部返回 null / false，自动走本地逻辑）
+   DialectASR —— 联网版接口桩（当前版本全部返回 null / false，自动走本地逻辑）
    ----------------------------------------------------------------------
-   score(audio, house)   参赛版：接入粤语（及其他方言）语音识别 / 发音评测模型，
-                         返回逐音节的声母、韵母、声调得分；本 demo 只用基频形状比对声调。
-   speak(text)           参赛版：方言 TTS，用街坊授权的真人音色朗读，替代“哼唱”提示音。
-   storyFromOral(audio)  参赛版：老人口述录音 → 转写 → 由 AI 整理成 2–4 句小故事，
+   score(audio, house)   联网版：接入粤语（及其他方言）语音识别 / 发音评测模型，
+                         返回逐音节的声母、韵母、声调得分；当前版本只用基频形状比对声调。
+   speak(text)           联网版：方言 TTS，用街坊授权的真人音色朗读，替代“哼唱”提示音。
+   storyFromOral(audio)  联网版：老人口述录音 → 转写 → 由 AI 整理成 2–4 句小故事，
                          保留原话原词，标注粤语用字，再由家属 / 本人确认后入库。
    contribute(record)    方言语料众包：玩家与街坊在明确知情同意后贡献录音，
                          去标识化、注明方言点（如“广州西关”）、可随时撤回，
@@ -623,7 +627,7 @@ const DialectASR = {
   async score(audioBlob, house) { return null; },
   async speak(text, opts) { return false; },
   async storyFromOral(recording) { return null; },
-  async contribute(record) { return { queued: false, reason: 'demo' }; }
+  async contribute(record) { return { queued: false, reason: 'offline' }; }
 };
 
 /* ---------------------------- 工具 ---------------------------- */
@@ -817,16 +821,25 @@ const TTS = {
   init() {
     if (!('speechSynthesis' in window)) return;
     const pick = () => { try { const vs = speechSynthesis.getVoices() || [];
-      this.voice = vs.find(v => /zh[-_]HK/i.test(v.lang)) || vs.find(v => /yue/i.test(v.lang)) || vs.find(v => /Cantonese|粵|粤/i.test(v.name)) || null; } catch (e) { this.voice = null; } };
+      this.voice = vs.find(v => /zh[-_]HK/i.test(v.lang)) || vs.find(v => /yue/i.test(v.lang)) || vs.find(v => /Cantonese|粵|粤/i.test(v.name)) || null; } catch (e) { this.voice = null; } syncTTSUI(); };
     pick();
     try { speechSynthesis.addEventListener('voiceschanged', pick); } catch (e) { }
   },
   speak(text, rate) {
     if (!this.voice || SND.muted) return false;
     try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = this.voice; u.lang = this.voice.lang; u.rate = rate || 0.85; speechSynthesis.speak(u); return true; } catch (e) { return false; }
-  }
+  },
+  stop() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } }
 };
-TTS.init();
+/* 系统朗读只在玩家手动点「朗读」时出声；设备没有粤语语音就把按钮收起来，换一句温和的提示 */
+function syncTTSUI() {
+  const ok = !!TTS.voice;
+  $('#ttsBtn').classList.toggle('hidden', !ok); $('#stRead').classList.toggle('hidden', !ok);
+  $('#lsVoiceNote').textContent = ok
+    ? '「听调子」是按标准声调哼出来的调子，学声调以它为准；「朗读」是系统合成语音，声调可能不准，仅供参考。'
+    : '「听调子」是按标准声调哼出来的调子。这台设备没有粤语系统语音，跟着哼唱学就好。';
+}
+TTS.init(); syncTTSUI();
 
 /* ======================================================================
    美术：岭南骑楼夜景（全部程序化绘制）
@@ -1821,13 +1834,13 @@ const Lesson = {
     $('#guideBtn').classList.toggle('on', this.guide);
   },
   hear() {
-    SND.init(); const segs = SND.hum(this.sylls);
+    SND.init(); TTS.stop(); const segs = SND.hum(this.sylls);
     if (segs) this.playing = { segs, end: segs[segs.length - 1].e + 150 };
     else { const t0 = performance.now(); this.playing = { segs: this.sylls.map((s, k) => ({ s: t0 + k * 600, e: t0 + k * 600 + 450 })), end: t0 + this.sylls.length * 600 }; }
   },
   speak() {
     SND.init();
-    if (!TTS.speak(HOUSES[this.i].hz, 0.75)) toast(SND.muted ? '现在是静音状态。' : '这台设备没有粤语（zh-HK）语音，先听「调子」吧。参赛版会用街坊授权的真人方言朗读。');
+    if (!TTS.speak(HOUSES[this.i].hz, 0.75)) toast(SND.muted ? '现在是静音状态。' : '这台设备没有粤语系统语音，先跟着「听调子」学吧。');
   },
   submit() {
     if (this.result && this.result.pass) { this.finish(); return; }
@@ -1869,8 +1882,8 @@ const Lesson = {
     const r = this.rec; if (!r) return; clearInterval(r.timer); this.rec = null; SND.duck(false);
     $('#recBtn').querySelector('span').textContent = '开始说';
     if (cancel) return;
-    const remote = await DialectASR.score(null, HOUSES[this.i]);   // 参赛版：模型评测；demo 返回 null
-    if (remote) { /* 参赛版在此使用模型给出的逐音节分数 */ }
+    const remote = await DialectASR.score(null, HOUSES[this.i]);   // 联网版：模型评测；当前版本返回 null
+    if (remote) { /* 联网版在此使用模型给出的逐音节分数 */ }
     const out = framesToCurves(r.frames, this.sylls.map(s => s.tone), CURVE_N, Store.data.voice);
     if (!out) { $('#feedback').textContent = '没听清楚。离麦克风近一点，一个字一个字说，每个字之间稍微停一下。'; this.updateButtons(); return; }
     const v = Store.data.voice; Store.data.voice = v ? { spd: (v.spd * v.n + out.spd) / (v.n + 1), n: Math.min(10, v.n + 1) } : { spd: out.spd, n: 1 }; Store.save();
@@ -1964,7 +1977,7 @@ const Story = {
     y.style.animation = 'none'; p.style.animation = 'none'; void y.offsetWidth; y.style.animation = ''; p.style.animation = '';
     $('#stIdx').textContent = (this.k + 1) + ' / ' + h.story.length;
     $('#stNext').textContent = this.k < h.story.length - 1 ? '下一句' : (this.i === HOME && !this.replay ? '坐下吃饭' : '收进方言簿');
-    if (!TTS.speak(line[0], 0.9)) SND.murmur(Math.min(9, Math.ceil(Array.from(line[0]).length / 2.2)));
+    TTS.stop(); SND.murmur(Math.min(9, Math.ceil(Array.from(line[0]).length / 2.2)));
   },
   next() {
     SND.tick(); const h = HOUSES[this.i];
@@ -1977,7 +1990,8 @@ const Story = {
     if (litCount() >= 7 && !isLit(HOME)) S.cam.tx = focusX(HOME);
   }
 };
-$('#storyBox').addEventListener('click', e => { if (e.target.closest('#stNext')) return; Story.next(); });
+$('#storyBox').addEventListener('click', e => { if (e.target.closest('#stNext, #stRead')) return; Story.next(); });
+$('#stRead').addEventListener('click', () => { SND.init(); const line = HOUSES[Story.i].story[Story.k]; if (!TTS.speak(line[0], 0.9)) toast(SND.muted ? '现在是静音状态。' : '这台设备没有粤语系统语音。'); });
 $('#stNext').addEventListener('click', () => Story.next());
 function showEnding() { S.modal = true; $('#ending').classList.remove('hidden'); SND.chord(true); }
 $('#endStay').addEventListener('click', () => { $('#ending').classList.add('hidden'); S.modal = false; S.cam.tx = clampCam(L.streetW / 2 - VW / 2); });
@@ -1991,11 +2005,11 @@ const Book = {
       const e = document.createElement('div'); const lit = isLit(i); e.className = 'entry' + (lit ? '' : ' lock');
       if (lit) {
         const best = has(Store.data.best, String(i)) ? Store.data.best[String(i)] : null;
-        e.innerHTML = '<div><span class="e-hz"></span> <span class="e-jp"></span></div><div class="e-btns"><button class="btn" data-a="hum">听</button><button class="btn" data-a="re">重练</button></div><div><span class="e-pt"></span> <span class="e-who"></span></div><div class="e-scn"></div>';
+        e.innerHTML = '<div><span class="e-hz"></span> <span class="e-jp"></span></div><div class="e-btns"><button class="btn" data-a="hum" title="按标准声调哼出来的调子">听</button><button class="btn" data-a="re">重练</button></div><div><span class="e-pt"></span> <span class="e-who"></span></div><div class="e-scn"></div>';
         e.querySelector('.e-hz').textContent = h.hz; e.querySelector('.e-jp').textContent = h.jp; e.querySelector('.e-pt').textContent = h.pt;
         e.querySelector('.e-who').textContent = '· ' + h.who + '（' + h.short + '）' + (best != null ? ' · 最好 ' + best + ' 分' : '');
         e.querySelector('.e-scn').textContent = h.scene;
-        e.querySelector('[data-a="hum"]').addEventListener('click', () => { SND.init(); SND.hum(phraseSyllables(h)); setTimeout(() => TTS.speak(h.hz, 0.75), 50); });
+        e.querySelector('[data-a="hum"]').addEventListener('click', () => { SND.init(); TTS.stop(); SND.hum(phraseSyllables(h)); });
         e.querySelector('[data-a="re"]').addEventListener('click', () => { Book.close(); S.cam.tx = focusX(i); Lesson.open(i, true); });
       } else {
         e.innerHTML = '<div><span class="e-hz">？？？</span></div><div></div><div class="e-who"></div>';

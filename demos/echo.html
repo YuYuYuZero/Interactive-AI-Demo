@@ -148,13 +148,13 @@ body.touch.playing #pad{display:flex}
       <div class="tag">每一回合结束，这一回合的你会变成「昨天的你」。<br>下一回合，它回来，陪你一起解开今天。</div>
       <div class="btns"><button class="bt pri" id="bStart">开始</button><button class="bt" id="bSelect">选关</button></div>
       <div class="keys">← → 移动 · 空格 跳跃 · E 结束回合 · R 重来 · C 清空回声</div>
-      <div class="foot">第二玩家 · PLAYER TWO</div>
+      <div class="foot">一个人的合作 · A CO-OP OF ONE</div>
     </section>
 
     <section class="ov" id="select" hidden>
       <div class="card" style="max-width:720px">
         <h2>选择关卡</h2>
-        <div class="sub">第 6 关起，回声会「学习」：等待、对齐节拍、改道——不再死板地照搬昨天。</div>
+        <div class="sub" id="selSub">回声会照着昨天的你走；学到后面，它还会看路：前面的路和昨天不一样，它就停下来等。</div>
         <div class="grid" id="grid"></div>
         <div class="row"><button class="bt" id="bBackTitle">返回标题</button></div>
       </div>
@@ -172,7 +172,7 @@ body.touch.playing #pad{display:flex}
 
     <section class="ov" id="ending" hidden>
       <div class="big">原来一直在等我的，<br><span>是我自己。</span></div>
-      <div class="small">全部 12 关完成 · 谢谢你，和你所有的昨天</div>
+      <div class="small" id="endSmall">全部关卡完成 · 谢谢你，和你所有的昨天</div>
       <div class="btns"><button class="bt pri" id="bEndTitle">回到标题</button><button class="bt" id="bEndSelect">选关</button></div>
     </section>
   </main>
@@ -192,9 +192,11 @@ body.touch.playing #pad{display:flex}
 /* ============================================================
  *  昨日之我 · 确定性模拟核心（无 DOM，可在 node 中运行）
  *  - 固定 60Hz 步长；回声录的是「输入」而不是位置，重放完全确定。
- *  - 学习回声（第 6 关起）：不是死板逐帧回放，而是一个轻量的
- *    「意图对齐时间弯曲回放」行为模型（见 brainLearn）。
- *    参赛版可以把 brainLearn 替换成真正的模仿学习策略
+ *  - 每一回合从出生点旁边的一个新位置出发（出生位按回合依次排开），
+ *    所以回声和今天的你不会叠在同一个点上。
+ *  - 回声只能踩到「昨天就在」的自己（更早的回声）；后来的回声和今天的你，它会直接穿过。
+ *  - 学习回声（第 9 关起）：一盘会「暂停」的录像（见 brainLearn）。
+ *    后续版本可以把 brainLearn 替换成真正的模仿学习策略
  *    （例如用录制轨迹训练的小型 BC/GAIL 策略网络），或让大模型
  *    基于「意图点 + 关卡语义」做规划，只要保持同样的接口：
  *        输入：世界状态 w + 回声 c（含录制 rec）
@@ -205,7 +207,7 @@ var EchoSim = (function () {
   var T = 32, COLS = 24, ROWS = 14, WW = COLS * T, WH = ROWS * T;
   var PH = { w: 22, h: 26, run: 3.4, accG: 0.62, decG: 0.9, accA: 0.42, decA: 0.22,
     g: 0.7, gFall: 0.82, jumpV: 11.2, cut: -4, maxFall: 13, coyote: 6, buffer: 8, push: 1.8 };
-  var BOX = 30, PLAT_H = 10;
+  var BOX = 30, PLAT_H = 10, SLOT = 28;
   var IN_L = 1, IN_R = 2, IN_J = 4;
   var CHS = 'abcd';
 
@@ -225,9 +227,11 @@ var EchoSim = (function () {
    *  chan    频道特性：{a:{hold:N}} 松开后保持 N 帧；
    *          {c:{cycle:P,on:N,phase:0,drift:D}} 周期频道，每回合相位漂移 D 帧
    *  inv     反向门（频道激活时关闭），例如 'B'
-   *  plats   移动平台：{x,y,w,to:[x,y],ch:'a',speed} 受频道驱动的电梯；
+   *  plats   移动平台：{x,y,w,to:[x,y],ch:'a',speed} 受频道驱动的电梯（频道激活且上面有人才升起，
+   *          空了约半秒后自己落回去接人）；
    *          {x,y,w,to,move,hold,phase,drift} 往返平台（会漂移）
    *  learn   是否启用学习回声
+   *  slotDir 出生位排开的方向（-1 向左 / 1 向右），默认背向出口；第 r 回合从第 r 个出生位出发
    */
   var LEVELS = [
     { name: '醒来', echoes: 0, T: 900,
@@ -250,6 +254,7 @@ var EchoSim = (function () {
         '########################'] },
     { name: '回声', echoes: 1, T: 600,
       hint: '站上压力板，门就会打开——可你一走开它就关上。站在板上按「结束回合」（E）：下一回合，「昨天的你」会替你站在那里。',
+      hintTouch: '站上压力板，门就会打开——可你一走开它就关上。站在板上按「结束回合」：下一回合，「昨天的你」会替你站在那里。',
       map: [
         '########################',
         '#..................#...#',
@@ -267,6 +272,7 @@ var EchoSim = (function () {
         '########################'] },
     { name: '垫脚石', echoes: 1, T: 600,
       hint: '这面墙一个人跳不上去。走到墙脚，按「结束回合」（E）——下一回合，踩着昨天的自己上去。',
+      hintTouch: '这面墙一个人跳不上去。走到墙脚，按「结束回合」——下一回合，踩着昨天的自己上去。',
       map: [
         '########################',
         '#......................#',
@@ -283,7 +289,7 @@ var EchoSim = (function () {
         '########################',
         '########################'] },
     { name: '接力', echoes: 2, T: 600,
-      hint: '两扇门，两块压力板。第一个你，可以同时是开关和台阶。',
+      hint: '两扇门，两块压力板，两个昨天。第一个你，可以同时是开关和台阶。',
       map: [
         '########################',
         '#............#.....#...#',
@@ -299,9 +305,27 @@ var EchoSim = (function () {
         '####a...S....A.....B.X.#',
         '########################',
         '########################'] },
-    { name: '电梯与箱子', echoes: 2, T: 720,
-      hint: '有人按住压力板，电梯才会上升。箱子也能压住压力板——它是一个永远不会离开的你。',
+    { name: '电梯', echoes: 1, T: 600,
+      plats: [{ x: 9, y: 10, w: 3, to: [9, 7], ch: 'a', speed: 1.6 }],
+      hint: '有人按住压力板、又有人站上电梯，它才会升起；空了它会自己落回去接人。让昨天的你去按，你来坐。',
+      map: [
+        '########################',
+        '#......................#',
+        '#......................#',
+        '#......................#',
+        '#......................#',
+        '#......................#',
+        '#...................X..#',
+        '#...........############',
+        '#...........############',
+        '#...........############',
+        '#...........############',
+        '#a.....S....############',
+        '########################',
+        '########################'] },
+    { name: '箱子', echoes: 2, T: 720,
       plats: [{ x: 5, y: 10, w: 3, to: [5, 5], ch: 'a', speed: 1.6 }],
+      hint: '箱子推得动，也压得住压力板——它是一个永远不会离开的你。把它推下去。',
       map: [
         '########################',
         '#...................#..#',
@@ -317,9 +341,27 @@ var EchoSim = (function () {
         '#a........S......b..B.X#',
         '########################',
         '########################'] },
+    { name: '光栅', echoes: 2, T: 720,
+      hint: '红色光栅一碰就消散——昨天的你也一样。踩住同符号的压力板，它才会熄灭。一个一个来。',
+      map: [
+        '########################',
+        '#........1......2......#',
+        '#........1......2......#',
+        '#........1......2......#',
+        '#........1......2......#',
+        '#........1......2......#',
+        '#........1......2......#',
+        '#........1......2......#',
+        '#........1......2......#',
+        '#........1......2......#',
+        '#........1......2......#',
+        '#.a...S..1...b..2....X.#',
+        '########################',
+        '########################'] },
     { name: '漂移之门', echoes: 1, T: 780, learn: true,
-      chan: { c: { cycle: 150, on: 60, phase: 0, drift: 75 } },
-      hint: '带紫色相位环的机关会「漂移」：每一回合节奏都不同，死板的回放会撞上它。从这一关起，昨天的你学会了等待（L 键 / 顶栏按钮可切换对比）。',
+      chan: { c: { cycle: 150, on: 60, phase: 0, drift: 30 } },
+      hint: '紫色相位环的门每回合节奏都会变。从这关起回声会看路：门没开，它就停下来等——头顶 ‖、虚线指着门、旁边倒计时；时间一到就出发。（L 键对比死板回放）',
+      hintTouch: '紫色相位环的门每回合节奏都会变。从这关起回声会看路：门没开，它就停下来等——头顶 ‖、虚线指着门、旁边倒计时；时间一到就出发。',
       map: [
         '########################',
         '#......#...........#...#',
@@ -337,7 +379,7 @@ var EchoSim = (function () {
         '########################'] },
     { name: '晚开的门', echoes: 2, T: 900, learn: true,
       chan: { c: { cycle: 150, on: 60, phase: 0, drift: 100 } },
-      hint: '第一个你被漂移的光栅耽搁了，门就晚开了。第二个你会等——「等你一下」。',
+      hint: '回声不只等机关，也等「别人」：第一个你被漂移的光栅耽搁，A 门就晚开；第二个你会停在门前，虚线连着门和它的压力板——等门开了再走。',
       map: [
         '########################',
         '#.....#.......#.....#..#',
@@ -354,8 +396,8 @@ var EchoSim = (function () {
         '########################',
         '########################'] },
     { name: '相位平台', echoes: 1, T: 900, learn: true,
-      plats: [{ x: 4, y: 11, w: 2, to: [8, 11], move: 80, hold: 40, phase: 0, drift: 90 }],
-      hint: '平台每一回合的节奏都不同。昨天的你会在崖边等它回来。',
+      plats: [{ x: 4, y: 11, w: 2, to: [8, 11], move: 80, hold: 40, phase: 0, drift: 200 }],
+      hint: '平台的节奏每一回合都不同。回声会停在崖边算好时间：它跳上去的那一刻，平台刚好在昨天的位置。',
       map: [
         '########################',
         '#.................#....#',
@@ -373,7 +415,7 @@ var EchoSim = (function () {
         '########################'] },
     { name: '托举', echoes: 3, T: 780, learn: true,
       plats: [{ x: 7, y: 10, w: 3, to: [7, 6], ch: 'a', speed: 1.6 }],
-      hint: '电梯、台阶、开关、通过者——四个角色，都是你。',
+      hint: '电梯、台阶、开关、通过者——四个角色，都是你。站在电梯或别人头上时，脚下的东西没到位，回声也会站住等。',
       map: [
         '########################',
         '#................2.....#',
@@ -389,57 +431,24 @@ var EchoSim = (function () {
         '#a..........S..........#',
         '########################',
         '########################'] },
-    { name: '互斥', echoes: 2, T: 780, learn: true, inv: 'B',
-      hint: '踩下压力板：前门打开，后门关闭。时机就是一切——让昨天的你晚一点踩。',
+    { name: '我们', echoes: 4, T: 1800, learn: true, final: true, slotDir: 1,
+      chan: { c: { cycle: 240, on: 80, phase: 0, drift: -45 } },
+      plats: [{ x: 12, y: 12, w: 4, to: [12, 8], ch: 'a', speed: 1.6 }],
+      hint: '四个昨天，一个今天：一个去开电梯，三个叠成人梯，最后的你踩着他们冲向出口。',
       map: [
         '########################',
-        '#.........#.....#......#',
-        '#.........#.....#......#',
-        '#.........#.....#......#',
-        '#.........#.....#......#',
-        '#.........#.....#......#',
-        '#.........#.....#......#',
-        '#a........#.....#......#',
-        '###.......#.....#......#',
-        '###.......#.....#......#',
-        '###.......B.....A......#',
-        '###...o.S.B.....A....X.#',
-        '########################',
-        '########################'] },
-    { name: '光栅走廊', echoes: 3, T: 960, learn: true,
-      chan: { d: { cycle: 160, on: 70, phase: 0, drift: 70 } },
-      hint: '三道光栅，三块压力板。漂移的门后藏着一块——交给会等待的那个你。',
-      map: [
-        '########################',
-        '#.....#.......##########',
-        '#.....#.......##########',
-        '#.....#.......##########',
-        '#.....D.......##########',
-        '#c....D......b##########',
-        '#########---############',
-        '#..............#########',
-        '#.........--...1.2.3...#',
-        '#..............1.2.3...#',
-        '#.......--.....1.2.3...#',
-        '#a.........S...1.2.3.X.#',
-        '########################',
-        '########################'] },
-    { name: '我们', echoes: 4, T: 840, learn: true, final: true,
-      hint: '四个昨天，一个今天。',
-      map: [
-        '########################',
-        '#..........#...#...#...#',
-        '#..........#...#...#...#',
-        '#..........#...#...#...#',
-        '#..........#...#...#...#',
-        '#..........#...#...#...#',
-        '#..........#...#...#...#',
-        '#b.........#...#...#...#',
-        '####.......#...#...#...#',
-        '####.......#...#...#...#',
-        '####.......A...B...C...#',
-        '####a...S..A.c.B...C.X.#',
-        '########################',
+        '#...#..................#',
+        '#...#.X................#',
+        '#...#############.######',
+        '#...#.............######',
+        '#...#.............######',
+        '#...#.............######',
+        '#...#.............######',
+        '#...#...........########',
+        '#...#...........########',
+        '#...C...........########',
+        '#a..C..S........########',
+        '############....########',
         '########################'] }
   ];
 
@@ -451,20 +460,19 @@ var EchoSim = (function () {
    *   @300                        原地等到本回合第 300 帧
    *   E                           结束本回合
    */
-  var CLIMB11 = 'x240 RJ14 R~ x290 RJ14 R~ x340 J16 _~';
   var SOLUTIONS = [
     'x200 RJ14 R~ x340 RJ14 R~ x420 RJ14 R~ x530 RJ16 R~ x650',
     'x36 E|x680',
     'x420 E|x380 RJ14 R~ RJ16 R~ x650',
     'x130 E|x175 LJ14 L~ LJ16 L~ x68 E|x680',
+    'x36 E|x300 RJ14 R~ @110 x645',
     'x36 E|x280 LJ10 L~ x200 @190 x530 R~ x712',
-    'x258 @150 x140 LJ12 L~ x36 E|x690',
+    'x70 E|x250 @70 x420 E|x250 @70 x690',
+    'x140 LJ12 L~ x36 E|x690',
     'x215 @150 x36 E|x520 RJ12 R~ x612 E|x520 RJ12 R~ x712',
     'x400 LJ10 L~ x322 @122 x270 @242 x36 E|x680',
     'x36 E|x330 LJ8 L~ x262 @190 x97 E|x330 LJ8 L~ x250 @190 x140 @240 LJ14 L~ LJ16 L~ x36 E|x330 LJ8 L~ x262 @190 x520 @300 x650',
-    'x126 x150 LJ14 L~ E|@115 x150 LJ14 L~ J10 LJ8 _~ x75 @360 x36 E|x700',
-    CLIMB11 + ' x36 E|' + CLIMB11 + ' x421 E|x36 E|x465 @370 x690',
-    'x129 E|x175 @45 LJ14 L~ E|@80 x175 LJ14 L~ J10 LJ8 L~ x36 E|x421 E|x690'
+    'x36 E|x488 @160 x554 E|x460 @228 x515 RJ10 R~ E|x432 @302 x515 RJ14 R~ E|x405 @375 x515 RJ16 R~ RJ16 R~ x565 LJ12 L~ x196'
   ];
 
   /* ---------------- 关卡解析 ---------------- */
@@ -519,6 +527,19 @@ var EchoSim = (function () {
       L.phased.push({ period: 2 * (p.move + p.hold), drift: p.drift, rects: [{ x: x0, y: y0, w: Math.abs(p.bx - p.ax) + p.w, h: Math.abs(p.by - p.ay) + p.h }] });
     });
     if (!L.spawn || !L.exit) throw new Error('level ' + (i + 1) + ' missing S/X');
+    // 出生位：第 r 回合的你从第 r 个位置出发，依次排开，回声不会和今天的你叠在一起
+    var dir = def.slotDir || (L.exit.x >= L.spawn.x ? -1 : 1);
+    L.slots = [];
+    for (var s = 0; s <= L.maxEchoes; s++) {
+      var sx = L.spawn.x + dir * s * SLOT, sy = L.spawn.y;
+      var fy = Math.floor((sy + PH.h + 1) / T), ok = true;
+      for (var q = Math.floor(sx / T); q <= Math.floor((sx + PH.w - 1e-6) / T); q++) {
+        if (tileAt(L, q, fy) !== 1 || tileAt(L, q, fy - 1) !== 0) ok = false;
+      }
+      L.plates.concat(L.doors, L.lasers).forEach(function (p) { if (ov(sx, sy, PH.w, PH.h + 2, p.x, p.y, p.w, p.h)) ok = false; });
+      if (!ok) throw new Error('level ' + (i + 1) + ' slot ' + s + ' blocked');
+      L.slots.push({ x: sx, y: sy });
+    }
     cache[i] = L;
     return L;
   }
@@ -531,10 +552,11 @@ var EchoSim = (function () {
 
   /* ---------------- 世界 ---------------- */
   function makeChar(L, id, kind, rec, learn) {
-    return { id: id, kind: kind, rec: rec, learn: !!learn && kind === 'echo', x: L.spawn.x, y: L.spawn.y, w: PH.w, h: PH.h,
+    var at = rec ? rec.init : L.slots[id];
+    return { id: id, kind: kind, rec: rec, learn: !!learn && kind === 'echo', x: at.x, y: at.y, w: PH.w, h: PH.h,
       vx: 0, vy: 0, grounded: false, ground: null, coy: 0, buf: 0, prevJ: false, facing: 1, alive: true,
-      fdx: 0, fdy: 0, inp: 0, cursor: 0, mode: 'play', pauseT: 0, seekJ: -1, seekT: 0, sayT: -999, supportWait: 0,
-      landV: 0, hist: [] };
+      fdx: 0, fdy: 0, inp: 0, cursor: 0, adv: false, frozen: false, frozen0: false, wait: null, waitT: 0,
+      off: 0, rewinds: 0, lost: false, landV: 0, hist: [] };
   }
   function makeWorld(L, round, records, opts) {
     opts = opts || {};
@@ -542,13 +564,14 @@ var EchoSim = (function () {
       doors: L.doors.map(function (d) { return { x: d.x, y: d.y, w: d.w, h: d.h, ch: d.ch, inv: d.inv, n: d.n, open: false, anim: 0 }; }),
       lasers: L.lasers.map(function (l) { return { x: l.x, y: l.y, w: l.w, h: l.h, ch: l.ch, n: l.n, on: true }; }),
       plates: L.plates.map(function (p) { return { x: p.x, y: p.y, w: p.w, h: p.h, ch: p.ch, pressed: false, anim: 0 }; }),
-      plats: L.plats.map(function (p) { return { spec: p, x: p.ax, y: p.ay, w: p.w, h: p.h, s: 0, dx: 0, dy: 0, ch: p.ch }; }),
+      plats: L.plats.map(function (p) { return { spec: p, x: p.ax, y: p.ay, w: p.w, h: p.h, s: 0, dx: 0, dy: 0, ch: p.ch, occ: 99 }; }),
       boxes: L.boxes.map(function (b) { return { x: b.x, y: b.y, w: BOX, h: BOX, vy: 0, ground: null, fdx: 0 }; }),
       chan: { a: false, b: false, c: false, d: false }, holdT: { a: 0, b: 0, c: 0, d: 0 }, chars: [] };
     for (var i = 0; i < records.length; i++) w.chars.push(makeChar(L, i, 'echo', records[i], w.learnOn));
     w.live = makeChar(L, records.length, 'live', null);
     w.chars.push(w.live);
     w.rec = { r0: round, n: 0, inp: [], x: [], y: [], vx: [], vy: [], g: [], buf: [], coy: [], pj: [], gk: [], gi: [], sx: [], sy: [],
+      px: L.plats.map(function () { return []; }), py: L.plats.map(function () { return []; }),   // 每帧各平台的位置
       init: { x: w.live.x, y: w.live.y } };
     updateChannels(w);
     w.doors.forEach(function (d) { d.open = doorWant(w, d); d.anim = d.open ? 1 : 0; });
@@ -592,21 +615,33 @@ var EchoSim = (function () {
       if (on !== l.on) { l.on = on; emit(w, on ? 'laserOn' : 'laserOff', i); }
     });
   }
-  function platParam(w, p) {
-    var s = p.spec;
-    if (s.ch) return p.s;
-    var P = 2 * (s.move + s.hold), ph = mod(w.t + s.phase + s.drift * w.round, P);
+  // 周期频道 / 往返平台在任意时刻的状态都可以直接算出来（学习回声用它来预判）
+  function chanAt(L, ch, t, round) { var s = L.chan[ch]; return mod(t + (s.phase || 0) + (s.drift || 0) * round, s.cycle) < s.on; }
+  function platU(s, t, round) {
+    var P = 2 * (s.move + s.hold), ph = mod(t + s.phase + s.drift * round, P);
     if (ph < s.hold) return 0;
     if (ph < s.hold + s.move) return (ph - s.hold) / s.move;
     if (ph < 2 * s.hold + s.move) return 1;
     return 1 - (ph - 2 * s.hold - s.move) / s.move;
   }
+  function platParam(w, p) { return p.spec.ch ? p.s : platU(p.spec, w.t, w.round); }
+  // 电梯是「载人」的：压力板按住、并且上面有人（或箱子）时才升起；空了约半秒就落回去接下一位
+  var LIFT_LINGER = 30;
+  function liftOccupied(w, i) {
+    var j;
+    for (j = 0; j < w.chars.length; j++) { var c = w.chars[j]; if (c.alive && c.grounded && c.ground && c.ground.k === 'p' && c.ground.i === i) return true; }
+    for (j = 0; j < w.boxes.length; j++) { var b = w.boxes[j]; if (b.ground && b.ground.k === 'p' && b.ground.i === i) return true; }
+    return false;
+  }
   function placePlats(w, init) {
-    w.plats.forEach(function (p) {
+    w.plats.forEach(function (p, i) {
       var s = p.spec;
       if (s.ch) {
         var len = Math.max(Math.abs(s.bx - s.ax), Math.abs(s.by - s.ay)) || 1;
-        if (!init) p.s = approach(p.s, w.chan[s.ch] ? 1 : 0, s.speed / len);
+        if (!init) {
+          p.occ = liftOccupied(w, i) ? 0 : p.occ + 1;
+          p.s = approach(p.s, w.chan[s.ch] && p.occ < LIFT_LINGER ? 1 : 0, s.speed / len);
+        }
       }
       var u = platParam(w, p);
       var nx = s.ax + (s.bx - s.ax) * u, ny = s.ay + (s.by - s.ay) * u;
@@ -656,13 +691,17 @@ var EchoSim = (function () {
         var p = w.plats[i];
         if (e.x < p.x + p.w && e.x + e.w > p.x) {
           var pt = p.y;
-          if (prevB <= pt + 0.5 + Math.max(0, -p.dy) && ny + e.h >= pt && pt - e.h <= ny) { ny = pt - e.h; hit = { k: 'p', i: i }; }
+          if (prevB <= pt + 0.5 + Math.max(0, -p.dy) && ny + e.h >= pt && pt - e.h <= ny) {
+            if (hit && hit.k !== 'p' && Math.abs(pt - e.h - ny) < 0.01) continue;   // 和实地一样高：站在实地上，不被平台带走
+            ny = pt - e.h; hit = { k: 'p', i: i };
+          }
         }
       }
       if (isChar) {
         for (i = 0; i < w.chars.length; i++) {
           var o = w.chars[i];
           if (o === e || !o.alive || !o.done) continue;
+          if (e.kind === 'echo' && o.id > e.id) continue;   // 回声只能踩到「昨天就在」的自己（更早的回声），不会落在后来者头上
           if (e.x < o.x + o.w && e.x + e.w > o.x) {
             var ot = o.y;
             if (prevB <= ot + 0.5 + Math.max(0, -o.fdy) && ny + e.h >= ot && ot - e.h <= ny) { ny = ot - e.h; hit = { k: 'c', i: i }; }
@@ -738,107 +777,188 @@ var EchoSim = (function () {
     c.fdx = c.x - x0; c.fdy = c.y - y0;
   }
 
-  /* ---------------- 学习回声：意图对齐的时间弯曲回放 ----------------
-   * 录制时保存每帧完整状态。重放时回声维护一个「游标」指向自己的录像：
-   *  1) 前瞻：如果接下来的录制路径会撞上此刻关着的门/亮着的光栅，
-   *     或要跳上的「另一个自己/电梯」还没到位 —— 在安全的地面上「暂停自己的时间线」等待；
-   *  2) 节拍对齐：靠近会漂移的周期机关时，等到机关相位与录制时一致再继续；
-   *  3) 偏航修正：若被环境推离录像（比如门把它挡住了），就寻找录像中同一高度的
-   *     下一个落脚点，走过去、对齐，再从那里继续（重新到达意图点）。
-   * 这是一个极简的「行为模型」。参赛版可替换为：
-   *   - 模仿学习：以录制的 (状态, 动作) 训练小型策略网络，条件化于意图点；
-   *   - 大模型规划：把意图点 + 机关语义交给 LLM 生成子目标序列，再由底层控制器执行。
+  /* ---------------- 学习回声：一盘会「暂停」的录像 ----------------
+   * 一句话规则：回声照着昨天的路线走；前方这一段路上的东西如果到时和昨天不一样
+   *   —— 门没开、光栅没灭、平台 / 电梯 / 另一个自己 / 箱子不在昨天的位置 ——
+   *   它就在脚下站稳的地方把录像「暂停」（原地定格），等一致了，再从暂停处原样继续。
+   *  · 「前方这一段」：从当前帧起至少 LOOK_MIN 帧，并一直延伸到下一次稳稳落在固定地面上，
+   *    所以它不会在半空中、或踩在会动的东西上时停下，也不会跳到一半才发现落脚点不在。
+   *  · 带紫色相位环的漂移机关节奏可以精确预测：回声会算好时间，到达时门刚好开着、平台刚好到位，
+   *    并在画面上显示还要等多久。
+   *  · 正站在电梯或另一个自己头上时，如果脚下的东西没按昨天的节奏移动，它就站住不动，等脚下对上。
+   *  · 万一被意外挡开（例如门在面前关上），它会把录像对齐到身边同一位置再继续；
+   *    实在对不上，就停在原地冒一个「？」，不再乱走。
+   * 暂停是「定格」而不是减速：恢复时速度、朝向都和暂停那一刻完全一样，所以录像不会走样。
    */
-  var LOOK_D = 10, LOOK_P = 20, NEAR = 30;
-  var SAY = {
-    door: ['等你一下', '门还没开', '我等等'], laser: ['等光栅熄灭', '先不过去'],
-    phase: ['等节奏', '这次晚一点', '对一下拍子'], support: ['等你站好', '垫脚的我还没到'],
-    go: ['走了', '跟上', '好了'], up: ['我先上去', '上去了'], seek: ['换个走法', '我追上来'],
-    arrive: ['交给我', '我守着这里', '在这儿'], lost: ['……迷路了']
-  };
-  function say(w, c, key, force) {
-    if (w.t - c.sayT < (force ? 20 : 50)) return;
-    c.sayT = w.t;
-    var pool = SAY[key];
-    emit(w, 'say', c.id, pool[(c.id * 7 + w.t) % pool.length]);
+  var LOOK_MIN = 18, LOOK_MAX = 150, MARGIN = 3;
+  function say(w, c, text) { emit(w, 'say', c.id, text); }
+  function staticGround(c) { return c.ground && (c.ground.k === 't' || c.ground.k === 'o'); }
+  function restFrame(R, j) { return R.g[j] === 1 && R.gk[j] === 0; }
+  // 前方这一段：[k, e]
+  function segEnd(R, k) {
+    var j = Math.min(R.n - 1, k + LOOK_MIN);
+    while (j < R.n - 1 && j < k + LOOK_MAX && !restFrame(R, j)) j++;
+    return j;
   }
-  function staticGround(c) { return c.ground && (c.ground.k === 't' || c.ground.k === 'o' || c.ground.k === 'd'); }
-  function needWait(w, c, k) {
-    var R = c.rec, n = R.n, L = w.L, e = Math.min(n - 1, k + LOOK_D), j, i;
-    for (i = 0; i < w.doors.length; i++) {
-      var d = w.doors[i];
-      if (d.open || isCycle(L, d.ch)) continue;
-      for (j = k; j <= e; j++) if (ov(R.x[j], R.y[j], PH.w, PH.h, d.x, d.y, d.w, d.h)) return 'door';
+  function inBeam(w, c) {   // 正站在光栅线上时绝不停下
+    for (var i = 0; i < w.lasers.length; i++) { var l = w.lasers[i]; if (ov(c.x, c.y, c.w, c.h, l.x, l.y, l.w, l.h)) return true; }
+    return false;
+  }
+  function canStopLater(w, R, k, last) {
+    for (var j = k; j < last; j++) {
+      if (!restFrame(R, j)) continue;
+      var inb = false;
+      for (var i = 0; i < w.lasers.length; i++) { var l = w.lasers[i]; if (ov(R.x[j], R.y[j], PH.w, PH.h, l.x, l.y, l.w, l.h)) inb = true; }
+      if (!inb) return true;
     }
-    for (i = 0; i < w.lasers.length; i++) {
-      var l = w.lasers[i];
-      if (!l.on || isCycle(L, l.ch)) continue;
-      for (j = k; j <= e; j++) if (ov(R.x[j], R.y[j], PH.w, PH.h, l.x - 2, l.y, l.w + 4, l.h)) return 'laser';
-    }
-    var e2 = Math.min(n - 1, k + LOOK_P);
-    for (i = 0; i < L.phased.length; i++) {
-      var m = L.phased[i];
-      if (mod((w.t - k) + m.drift * (w.round - R.r0), m.period) === 0) continue;
-      for (j = k; j <= e2; j += 2) {
-        for (var q = 0; q < m.rects.length; q++) {
-          var r = m.rects[q];
-          if (ov(R.x[j] - NEAR, R.y[j] - NEAR, PH.w + 2 * NEAR, PH.h + 2 * NEAR, r.x, r.y, r.w, r.h)) return 'phase';
-        }
+    return false;
+  }
+  function idleEnd(w, c, k) {
+    var R = c.rec, x0 = k > 0 ? R.x[k - 1] : R.init.x, y0 = k > 0 ? R.y[k - 1] : R.init.y, m = k;
+    while (m < R.n && restFrame(R, m) && Math.abs(R.x[m] - x0) < 0.5 && Math.abs(R.y[m] - y0) < 0.5) m++;
+    if (m - k < 10 || m >= R.n || onPlate(w.L, c.x, c.y)) return k;   // 太短 / 一直站到最后 / 正踩着压力板：照常
+    for (var i = 0; i < w.chars.length; i++) { var o = w.chars[i]; if (o !== c && o.alive && o.ground && o.ground.k === 'c' && o.ground.i === c.id) return k; }
+    // 只有「明显是在等门 / 光栅 / 漂移平台 / 伙伴」的干等才省：接下来这段路要经过它们；
+    // 要经过电梯就不省（电梯什么时候动取决于别人，没法预判），纯发呆也不省（保持和大家一致的节奏）
+    var why = false, L = w.L;
+    for (var j = m, e = segEnd(R, m); j <= e; j++) {
+      var x = R.x[j], y = R.y[j];
+      for (i = 0; i < w.plats.length; i++) {
+        var s = w.plats[i].spec, sw = ov(x, y, PH.w, PH.h, Math.min(s.ax, s.bx), Math.min(s.ay, s.by) - 2, Math.abs(s.bx - s.ax) + s.w, Math.abs(s.by - s.ay) + s.h + 2);
+        if (sw && s.ch) return k;
+        if (sw) why = true;
       }
+      for (i = 0; i < L.doors.length && !why; i++) if (ov(x, y, PH.w, PH.h, L.doors[i].x, L.doors[i].y, L.doors[i].w, L.doors[i].h)) why = true;
+      for (i = 0; i < L.lasers.length && !why; i++) if (ov(x, y, PH.w, PH.h, L.lasers[i].x - 2, L.lasers[i].y, L.lasers[i].w + 4, L.lasers[i].h)) why = true;
+      if (boarding(R, j) && R.gk[j] > 1) why = true;
     }
-    // 即将起跳：要落上去的「另一个自己」或电梯在不在录制时的位置？
-    var jumpNow = (R.inp[k] & IN_J) && !(k > 0 ? (R.inp[k - 1] & IN_J) : 0);
-    if (jumpNow && c.supportWait < 240) {
-      for (j = k + 1; j <= Math.min(n - 1, k + 40); j++) {
-        if (R.g[j] !== 1) continue;
-        if (R.gk[j] === 2 || (R.gk[j] === 1 && L.plats[R.gi[j]].ch)) {
-          var o = R.gk[j] === 2 ? w.chars[R.gi[j]] : w.plats[R.gi[j]];
-          if (R.gk[j] === 2 && (!o || !o.alive)) break;
-          if (Math.abs(o.x - R.sx[j]) > 3 || Math.abs(o.y - R.sy[j]) > 3) { c.supportWait++; return 'support'; }
-        }
-        break;
+    return why ? m : k;
+  }
+  function boarding(R, j) { return R.g[j] === 1 && R.gk[j] > 0 && !(j > 0 && R.g[j - 1] === 1 && R.gk[j - 1] === R.gk[j] && R.gi[j - 1] === R.gi[j]); }
+  var seenDoor = [], seenLift = [];
+  // 假设从 d 帧之后出发，前方这一段会不会和昨天不一样？返回第一个「不一样」的东西，或 null
+  function judge(w, c, k, e, d) {
+    var R = c.rec, L = w.L, t0 = w.t + d - k, i, j, o;
+    for (i = 0; i < w.doors.length; i++) seenDoor[i] = false;
+    for (i = 0; i < w.plats.length; i++) seenLift[i] = false;
+    for (j = k; j <= e; j++) {
+      var x = R.x[j], y = R.y[j];
+      for (i = 0; i < w.doors.length; i++) {
+        var dr = w.doors[i];
+        if (seenDoor[i] || !ov(x, y, PH.w, PH.h, dr.x, dr.y, dr.w, dr.h)) continue;
+        seenDoor[i] = true;   // 门只要「进门那一刻」开着就行：有人在门里时门不会关
+        if (j === k && ov(c.x, c.y, c.w, c.h, dr.x, dr.y, dr.w, dr.h)) continue;   // 已经站在门里了
+        if (isCycle(L, dr.ch) ? (chanAt(L, dr.ch, t0 + j, w.round) === dr.inv) : !dr.open) return { k: 'door', i: i, cyc: isCycle(L, dr.ch), j: j };
       }
+      for (i = 0; i < w.lasers.length; i++) {
+        var l = w.lasers[i];
+        if (!ov(x, y, PH.w, PH.h, l.x - 2, l.y, l.w + 4, l.h)) continue;
+        if (isCycle(L, l.ch) ? !chanAt(L, l.ch, t0 + j, w.round) : l.on) return { k: 'laser', i: i, cyc: isCycle(L, l.ch), j: j };
+      }
+      // 电梯：只要这段路会经过它的运行范围，它此刻就应该在「昨天我走到这一步时」它所在的位置
+      for (i = 0; i < w.plats.length; i++) {
+        var lp = w.plats[i], ls = lp.spec;
+        if (!ls.ch || seenLift[i]) continue;
+        if (!ov(x, y, PH.w, PH.h, Math.min(ls.ax, ls.bx), Math.min(ls.ay, ls.by) - 2, Math.abs(ls.bx - ls.ax) + lp.w, Math.abs(ls.by - ls.ay) + lp.h + 2)) continue;
+        seenLift[i] = true;
+        if (Math.abs(lp.x - R.px[i][k]) > 1 || Math.abs(lp.y - R.py[i][k]) > 1) return { k: 'lift', i: i, cyc: false, j: j };
+      }
+      if (R.g[j] !== 1 || !R.gk[j]) continue;
+      var gk = R.gk[j], gi = R.gi[j];
+      if (gk === 1) {   // 往返平台：整段踩在上面的每一帧，平台都要在昨天的位置（电梯已在上面检查过）
+        var s = w.plats[gi].spec;
+        if (s.ch) continue;
+        var u = platU(s, t0 + j, w.round);
+        if (Math.abs(s.ax + (s.bx - s.ax) * u - R.sx[j]) > 1 || Math.abs(s.ay + (s.by - s.ay) * u - R.sy[j]) > 1) return { k: 'plat', i: gi, cyc: true, j: j };
+        continue;
+      }
+      // 要踩上去的另一个自己 / 箱子：此刻应该已经站在昨天那个位置
+      o = gk === 2 ? w.chars[gi] : w.boxes[gi];
+      if (!o || o.alive === false) continue;
+      if (j > k && boarding(R, j) && (Math.abs(o.x - R.sx[j]) > 2 || Math.abs(o.y - R.sy[j]) > 2)) return { k: gk === 2 ? 'char' : 'box', i: gi, cyc: false, j: j };
     }
     return null;
   }
-  function restoreAt(c, k) {
-    var R = c.rec;
-    if (k === 0) { c.x = R.init.x; c.y = R.init.y; c.vx = 0; c.vy = 0; c.grounded = false; c.ground = null; c.coy = 0; c.buf = 0; c.prevJ = false; return; }
-    var j = k - 1;
-    c.x = R.x[j]; c.y = R.y[j]; c.vx = R.vx[j]; c.vy = R.vy[j]; c.coy = R.coy[j]; c.buf = R.buf[j]; c.prevJ = !!R.pj[j];
+  // 只被漂移机关挡住时，算出还要等几帧（-1 表示要等别人，算不出来）
+  function etaOf(w, c, k, e) {
+    for (var d = 1; d <= 900; d++) {
+      var b = judge(w, c, k, e, d);
+      if (!b) return d;
+      if (!b.cyc) return -1;
+    }
+    return -1;
   }
-  function upcomingClimb(R, k) {
-    for (var j = k; j < Math.min(R.n, k + 40); j++) if (R.y[j] < R.y[k > 0 ? k - 1 : 0] - 24) return true;
-    return false;
+  // 正踩在电梯 / 另一个自己头上：脚下的东西有没有按昨天的节奏走？
+  function rideCheck(w, c, k) {
+    var R = c.rec, g = c.ground;
+    if (k === 0 || !c.grounded || !g || R.g[k - 1] !== 1) return null;
+    var o, tx, ty, tol, kind;
+    if (g.k === 'p' && R.gk[k - 1] === 1 && R.gi[k - 1] === g.i && w.plats[g.i].spec.ch) {
+      o = w.plats[g.i]; kind = 'lift';
+      var still = R.g[k] === 1 && R.gk[k] === 1 && R.gi[k] === g.i;
+      tx = still ? R.sx[k] : R.sx[k - 1]; ty = still ? R.sy[k] : R.sy[k - 1]; tol = still ? 0.9 : 2;
+    } else if (g.k === 'c' && R.gk[k - 1] === 2 && R.gi[k - 1] === g.i) {
+      o = w.chars[g.i]; kind = 'char'; tx = R.sx[k - 1]; ty = R.sy[k - 1]; tol = 1;
+    } else return null;
+    if (Math.abs(o.x - tx) > tol || Math.abs(o.y - ty) > tol) {
+      // 脚下的东西比昨天「早」：录像里稍后有它正好在这个位置、自己也站在同一处的一帧，就直接快进过去
+      var gk = kind === 'lift' ? 1 : 2;
+      for (var j = k + 1; j < Math.min(R.n, k + 600); j++) {
+        if (R.g[j] !== 1 || R.gk[j] !== gk || R.gi[j] !== g.i) break;
+        var sx = kind === 'lift' ? R.sx[j] : R.sx[j - 1], sy = kind === 'lift' ? R.sy[j] : R.sy[j - 1];
+        if (Math.abs(o.x - sx) <= tol && Math.abs(o.y - sy) <= tol && Math.abs(R.x[j - 1] - c.x) <= 1) {
+          c.cursor = j; c.vx = R.vx[j - 1]; c.buf = R.buf[j - 1]; c.coy = R.coy[j - 1]; c.prevJ = !!R.pj[j - 1]; c.x = R.x[j - 1];
+          return null;
+        }
+      }
+      return { k: kind, i: g.i, cyc: false, ride: true };
+    }
+    return null;
+  }
+  function setWait(w, c, b, k, e) {
+    if (!c.wait) { c.waitT = 0; emit(w, 'wait', c.id, b.k); }
+    if (!c.wait || c.wait.k !== b.k || c.wait.i !== b.i) {
+      b.etaT = (b.cyc && e >= 0) ? (function (d) { return d < 0 ? -1 : w.t + d; })(etaOf(w, c, k, e)) : -1;
+      c.wait = b;
+    }
+    c.waitT++;
+  }
+  function endWait(w, c, k) {
+    if (!c.wait) return;
+    var R = c.rec;
+    if (c.wait.ride && k > 0) {   // 站住等脚下时速度被清零了，这里还原成昨天这一刻的样子
+      c.vx = R.vx[k - 1]; c.buf = R.buf[k - 1]; c.coy = R.coy[k - 1]; c.prevJ = !!R.pj[k - 1];
+      if (Math.abs(c.x - R.x[k - 1]) < 6) c.x = R.x[k - 1];
+    }
+    emit(w, 'go', c.id, c.waitT);
+    c.wait = null; c.waitT = 0;
   }
   function brainLearn(w, c) {
-    var R = c.rec, n = R.n;
-    c.adv = false;
-    if (c.mode === 'seek') return seekStep(w, c);
-    if (c.mode === 'done') return 0;
-    var k = c.cursor;
-    if (k >= n) { c.mode = 'done'; if (R.dwellEnd) say(w, c, 'arrive'); return 0; }
-    var safe = k === 0 ? true : (c.grounded && staticGround(c) && R.g[k - 1] === 1);
-    var reason = safe ? needWait(w, c, k) : null;
-    if (reason) {
-      if (c.mode !== 'pause') { c.mode = 'pause'; c.vx = 0; c.pauseReason = reason; say(w, c, reason, true); emit(w, 'pause', c.id, reason); }
-      c.pauseT++;
-      return 0;
+    var R = c.rec, k = c.cursor;
+    c.adv = false; c.frozen = false;
+    if (c.lost || k >= R.n) { if (c.wait) endWait(w, c, k); return 0; }   // 跟丢了 / 录像放完：原地待命
+    var hold = rideCheck(w, c, k);
+    k = c.cursor;
+    if (hold) { setWait(w, c, hold, k, -1); c.vx = 0; return 0; }
+    if (k === 0 || (c.grounded && staticGround(c) && restFrame(R, k - 1) && !inBeam(w, c))) {
+      // 昨天在这里原地干等过：今天路已经通了就省掉这段，没通就明明白白地等（显示在等什么）
+      var m = idleEnd(w, c, k), e = segEnd(R, m), b = judge(w, c, m, e, 0);
+      // 能晚停就晚停：到受阻点之前如果还有能站稳的地方，就先接着走，走到最后一个能停的地方再停
+      if (b && m === k && !(c.wait && c.frozen0) && canStopLater(w, R, k, b.j - MARGIN)) b = null;
+      if (b) { setWait(w, c, b, m, e); c.frozen = c.frozen0 = true; return 0; }
+      if (m !== k) {
+        c.cursor = k = m;
+        c.vx = R.vx[m - 1]; c.buf = R.buf[m - 1]; c.coy = R.coy[m - 1]; c.prevJ = !!R.pj[m - 1];
+        if (!c.wait) emit(w, 'skip', c.id);
+      }
     }
-    if (c.mode === 'pause') {
-      var tx = k === 0 ? R.init.x : R.x[k - 1], ty = k === 0 ? R.init.y : R.y[k - 1];
-      if (Math.abs(c.x - tx) > 1 || Math.abs(c.y - ty) > 1) { enterSeek(w, c, k); return seekStep(w, c); }
-      restoreAt(c, k); c.mode = 'play';
-      if (c.pauseT > 20) { say(w, c, upcomingClimb(R, k) ? 'up' : 'go', true); emit(w, 'resume', c.id); }
-      c.pauseT = 0;
-    }
-    if (R.dwellAt && R.dwellAt[k] && !c.saidArrive) { c.saidArrive = true; say(w, c, 'arrive'); }
-    // 偶尔说一句「我先上去」：录像里即将起跳、并且要去更高的地方
-    if ((R.inp[k] & IN_J) && !(k > 0 && (R.inp[k - 1] & IN_J)) && w.t - (c.upT || -999) > 300 && upcomingClimb(R, k + 1)) { c.upT = w.t; say(w, c, 'up'); }
+    c.frozen0 = false;
+    endWait(w, c, k);
     c.adv = true;
     return R.inp[k];
   }
-  // 在录像里向前寻找与当前状态完全吻合的帧（例如：门比录制时开得早，回声直接「快进」）
+  // 被意外挡开后：先找录像里稍后完全吻合的一帧（看不出来的快进），
+  // 再找身边前后 1.5 秒内同一高度、同样着地状态、相差不到 4px 的一帧，把录像对齐过去
   function matchAhead(c, from, maxAhead) {
     var R = c.rec, end = Math.min(R.n - 1, from + maxAhead), g = c.grounded ? 1 : 0;
     for (var j = from; j <= end; j++) {
@@ -851,34 +971,22 @@ var EchoSim = (function () {
     c.x = R.x[j]; c.y = R.y[j]; c.vx = R.vx[j]; c.vy = R.vy[j]; c.coy = R.coy[j]; c.buf = R.buf[j]; c.prevJ = !!R.pj[j];
     c.cursor = j + 1;
   }
-  function enterSeek(w, c, from) {
-    c.mode = 'seek'; c.seekJ = -1; c.seekFrom = from; c.seekT = 0;
-    say(w, c, 'seek'); emit(w, 'seek', c.id);
-  }
-  function seekStep(w, c) {
-    var R = c.rec;
-    c.seekT++;
-    if (c.seekT > 360) { c.mode = 'done'; say(w, c, 'lost', true); return 0; }
-    if (!c.grounded) return c.vx > 0.5 ? IN_R : c.vx < -0.5 ? IN_L : 0;
-    if (c.seekJ < 0) {
-      // 在接下来的录像里找同一高度、离自己最近的落脚点（略偏好更早的帧）
-      var best = 1e9, end = Math.min(R.n, c.seekFrom + 300);
-      for (var j = c.seekFrom; j < end; j++) {
-        if (R.g[j] === 1 && R.gk[j] === 0 && Math.abs(R.y[j] - c.y) < 1.5) {
-          var cost = Math.abs(R.x[j] - c.x) + 0.25 * (j - c.seekFrom);
-          if (cost < best) { best = cost; c.seekJ = j; }
-        }
-      }
-      if (c.seekJ < 0) { c.mode = 'done'; say(w, c, 'lost', true); return 0; }
+  function resync(c, k) {
+    var R = c.rec, j = matchAhead(c, k + 1, 300);
+    if (j >= 0) { snapTo(c, j); return true; }
+    if (c.rewinds >= 4) return false;
+    var best = -1, bc = 1e9, g = c.grounded ? 1 : 0, lo = Math.max(0, k - 90), hi = Math.min(R.n - 1, k + 90);
+    for (j = lo; j <= hi; j++) {
+      if (R.g[j] !== g) continue;
+      var dx = Math.abs(R.x[j] - c.x), dy = Math.abs(R.y[j] - c.y);
+      if (dy > 1 || dx > 4) continue;
+      var cost = dx * 4 + Math.abs(j - k) * 0.05;
+      if (cost < bc) { bc = cost; best = j; }
     }
-    var dx = R.x[c.seekJ] - c.x;
-    if (Math.abs(dx) < 1.2 && Math.abs(c.vx) < 0.6) {
-      c.x = R.x[c.seekJ]; c.vx = 0; c.cursor = c.seekJ + 1; c.mode = 'pause'; c.pauseT = 0;
-      return 0;
-    }
-    var brake = c.vx * c.vx / (2 * PH.decG) + 0.5;
-    if (dx > 0) return (c.vx > 0 && dx < brake) ? 0 : IN_R;
-    return (c.vx < 0 && -dx < brake) ? 0 : IN_L;
+    if (best < 0) return false;
+    if (best < k) c.rewinds++;
+    snapTo(c, best);
+    return true;
   }
 
   /* ---------------- 一帧 ---------------- */
@@ -898,16 +1006,20 @@ var EchoSim = (function () {
     }
     var order = w.chars.filter(function (c) { return c.alive; });
     order.sort(function (a, b) { return (b.y + b.h) - (a.y + a.h) || a.id - b.id; });
-    for (i = 0; i < order.length; i++) { c = order[i]; charPhysics(w, c, c.inp); c.done = true; }
-    // 学习回声：推进游标 + 偏航检测
+    for (i = 0; i < order.length; i++) {
+      c = order[i];
+      if (c.frozen) { c.fdx = 0; c.fdy = 0; } else charPhysics(w, c, c.inp);   // 暂停中的回声原地定格
+      c.done = true;
+    }
+    // 学习回声：推进游标；被意外挡开时对齐录像，实在对不上就停下
     for (i = 0; i < w.chars.length; i++) {
       c = w.chars[i];
       if (!c.alive || !c.learn || !c.adv) continue;
       var k = c.cursor; c.cursor++;
       if (Math.abs(c.x - c.rec.x[k]) > 1 || Math.abs(c.y - c.rec.y[k]) > 1) {
-        var mj = matchAhead(c, k + 1, 420);
-        if (mj >= 0) snapTo(c, mj); else enterSeek(w, c, k + 1);
-      }
+        if (resync(c, k)) { c.off = 0; emit(w, 'resync', c.id); }
+        else if (++c.off > 40 && c.grounded) { c.lost = true; c.vx = 0; emit(w, 'lost', c.id); say(w, c, '跟丢了昨天'); }
+      } else c.off = 0;
     }
     // 危险
     for (i = 0; i < w.chars.length; i++) {
@@ -950,28 +1062,29 @@ var EchoSim = (function () {
         else if (gg.k === 'b') { gk = 3; gi = gg.i; sx = w.boxes[gi].x; sy = w.boxes[gi].y; }
       }
       R.gk.push(gk); R.gi.push(gi); R.sx.push(sx); R.sy.push(sy);
+      for (i = 0; i < w.plats.length; i++) { R.px[i].push(w.plats[i].x); R.py[i].push(w.plats[i].y); }
       R.n = R.inp.length;
     }
     for (i = 0; i < w.chars.length; i++) { c = w.chars[i]; if (c.alive) c.hist.push(c.x, c.y); }
     w.t++;
   }
 
-  // 录像收尾：提取「意图点」（长时间停留的位置）
+  // 录像收尾：提取「意图点」（长时间停留的位置，画在路径上）
   function onPlate(L, x, y) {
     for (var i = 0; i < L.plates.length; i++) { var p = L.plates[i]; if (x < p.x + p.w && x + PH.w > p.x && Math.abs(y + PH.h - (p.y + p.h)) < 2) return true; }
     return false;
   }
   function finalizeRecord(R, L) {
-    var pts = [], run = 0, dwellAt = {};
+    var pts = [], run = 0;
     for (var j = 0; j < R.n; j++) {
       if (R.g[j] && Math.abs(R.vx[j]) < 0.05 && !(R.inp[j] & 3)) {
         run++;
-        if (run === 30) { var pl = onPlate(L, R.x[j], R.y[j]); pts.push({ x: R.x[j], y: R.y[j], t: j - 29, plate: pl }); if (pl) dwellAt[j - 29] = 1; }
+        if (run === 30) pts.push({ x: R.x[j], y: R.y[j], t: j - 29, plate: onPlate(L, R.x[j], R.y[j]) });
       } else run = 0;
     }
     var last = R.n - 1;
     if (last >= 0 && (!pts.length || Math.abs(pts[pts.length - 1].x - R.x[last]) > 8)) pts.push({ x: R.x[last], y: R.y[last], t: last });
-    R.intents = pts; R.dwellAt = dwellAt; R.dwellEnd = run >= 30 && last >= 0 && onPlate(L, R.x[last], R.y[last]);
+    R.intents = pts;
     return R;
   }
 
@@ -1055,8 +1168,8 @@ var EchoSim = (function () {
     }
     return { ok: false, why: '脚本结束未通关', log: log };
   }
-  function selfTest(print) {
-    print = print || function () {};
+  function selfTest(print) {   // selfTest(true) 或 selfTest(console.log) 打印每关结果；返回是否全部通过
+    print = typeof print === 'function' ? print : print ? function (s) { console.log(s); } : function () {};
     var all = true;
     for (var i = 0; i < LEVELS.length; i++) {
       var src = SOLUTIONS[i];
@@ -1075,7 +1188,7 @@ var EchoSim = (function () {
 
   return { T: T, COLS: COLS, ROWS: ROWS, WW: WW, WH: WH, PH: PH, BOX: BOX, PLAT_H: PLAT_H, IN_L: IN_L, IN_R: IN_R, IN_J: IN_J,
     LEVELS: LEVELS, SOLUTIONS: SOLUTIONS, getLevel: getLevel, tileAt: tileAt, Session: Session, Driver: Driver,
-    runSolution: runSolution, selfTest: selfTest, isCycle: isCycle, mod: mod };
+    runSolution: runSolution, selfTest: selfTest, isCycle: isCycle, mod: mod, LIFT_LINGER: LIFT_LINGER };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
 // ==ECHO-SIM-END==
@@ -1098,12 +1211,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
   var MONO = '"Space Mono", ui-monospace, Menlo, Consolas, monospace';
   var SANS = '"Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif';
   var QUOTES = ['第一步，总是一个人走的。', '原来，昨天的我可以替今天的我站着。', '被自己踩着，一点也不疼。',
-    '一个我是开关，一个我是台阶。', '箱子不会离开——就像有些昨天。', '昨天的我，学会了等待。',
-    '门晚开了，可它还在门口等你。', '它在崖边，等平台，也等我。', '托起我的，是三个昨天。',
-    '早一步、晚一步，都不行。', '三道光，熄灭在三个昨天里。', ''];
+    '一个我是开关，一个我是台阶。', '一个我按住开关，一个我乘它而上。', '箱子不会离开——就像有些昨天。',
+    '光一道一道熄灭，因为昨天的我一个一个站好了。', '昨天的我，学会了等待。',
+    '门晚开了，可它还在门口等你。', '它在崖边，等平台，也等我。', '托起我的，是三个昨天。', ''];
 
   /* ---------------- 存档（localStorage，全部 try/catch） ---------------- */
-  var KEY = 'echo-of-yesterday-v1';
+  var KEY = 'echo-of-yesterday-v2';   // 关卡顺序改过，旧存档不再沿用
   var prog = { unlocked: 0, best: {}, muted: false };
   try {
     var raw = window.localStorage.getItem(KEY);
@@ -1176,6 +1289,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
       win: function () { [523.25, 659.25, 783.99, 987.77, 1318.5].forEach(function (f, i) { tone({ type: 'triangle', f0: f, dur: 1.4, vol: 0.06, delay: i * 0.07, a: 0.01 }); tone({ type: 'sine', f0: f / 2, dur: 1.6, vol: 0.04, delay: i * 0.07, a: 0.02 }); }); },
       die: function (echo) { tone({ type: 'square', f0: echo ? 600 : 420, f1: 70, dur: 0.32, vol: echo ? 0.035 : 0.07, lp: 1600 }); noise({ dur: 0.25, vol: echo ? 0.035 : 0.07, f0: 1800, f1: 200 }); },
       say: function () { if (thr('say', 90)) return; tone({ type: 'sine', f0: 1180, f1: 1420, dur: 0.07, vol: 0.03 }); tone({ type: 'sine', f0: 1580, dur: 0.06, vol: 0.022, delay: 0.06 }); },
+      hold: function () { if (thr('hold', 120)) return; tone({ type: 'triangle', f0: 660, f1: 440, dur: 0.12, vol: 0.03, lp: 2400 }); },
+      go: function () { if (thr('go', 70)) return; tone({ type: 'triangle', f0: 520, f1: 880, dur: 0.1, vol: 0.04, lp: 3000 }); tone({ type: 'sine', f0: 1040, f1: 1320, dur: 0.08, vol: 0.022, delay: 0.05 }); },
       push: function () { if (thr('push', 150)) return; noise({ dur: 0.12, vol: 0.045, f0: 260, f1: 140 }); },
       thud: function () { noise({ dur: 0.14, vol: 0.12, f0: 380, f1: 90 }); tone({ type: 'sine', f0: 90, f1: 45, dur: 0.15, vol: 0.1 }); },
       ui: function () { tone({ type: 'sine', f0: 880, f1: 1100, dur: 0.05, vol: 0.035 }); }
@@ -1418,7 +1533,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
   /* ---------------- 游戏状态 ---------------- */
   var screen = 'title', sess = null, li = 0, mode = 'play', modeT = 0, rw = null, demo = null;
   var gt = 0, titleT = 0, introT = 0, bannerT = 0, spawnT = 0, flashT = 0, shake = 0;
-  var vis = {}, parts = [], bubbles = [], stats = { pause: 0, seek: 0 };
+  var vis = {}, parts = [], bubbles = [], goFx = [], stats = { pause: 0, lost: 0 };
   var keys = { L: 0, R: 0, J: 0 }, tkeys = { L: 0, R: 0, J: 0 };
 
   function echoCol(c) { return c.learn ? COL.learn : COL.cold; }
@@ -1460,8 +1575,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
           for (var b = bubbles.length - 1; b >= 0; b--) if (bubbles[b].id === e.a) bubbles.splice(b, 1);
           bubbles.push({ id: e.a, text: e.b, t: 0, life: 120 }); AU.say(); break;
         }
-        case 'pause': stats.pause++; break;
-        case 'seek': stats.seek++; break;
+        case 'wait': stats.pause++; AU.hold(); break;
+        case 'go': case 'skip': {
+          c = w.chars[e.a];
+          if (e.type === 'skip' || e.b >= 8) {
+            goFx.push({ id: e.a, t: 0 }); AU.go();
+            puff(c.x + PH.w / 2, c.y + PH.h, 10, COL.learn, 2.2, 26, 0.02);
+          }
+          break;
+        }
+        case 'lost': stats.lost++; break;
         case 'push': AU.push(); break;
         case 'boxLand': AU.thud(); var bx = w.boxes[e.a]; puff(bx.x + bx.w / 2, bx.y + bx.h, 10, '#9aa6b5', 1.8, 24, 0.04); break;
         case 'win': { var ex = w.L.exit; puff(ex.x + 16, ex.y + 16, 40, COL.warm2, 4, 60, 0.03); AU.win(); flashT = 20; break; }
@@ -1482,6 +1605,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
       if (p.life <= 0) parts.splice(i, 1);
     }
     for (i = bubbles.length - 1; i >= 0; i--) { if (++bubbles[i].t > bubbles[i].life) bubbles.splice(i, 1); }
+    for (i = goFx.length - 1; i >= 0; i--) { if (++goFx[i].t > 36) goFx.splice(i, 1); }
     if (shake > 0) shake *= 0.85; if (shake < 0.3) shake = 0;
     if (flashT > 0) flashT--;
   }
@@ -1512,6 +1636,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
     g.fillStyle = '#ffe2c6'; g.beginPath(); g.arc(cx, cy, 2.2, 0, Math.PI * 2); g.fill();
     g.fillStyle = 'rgba(255,160,90,0.5)'; g.fillRect(e.x + 4, e.y + 31, 24, 1.5);
   }
+  // 出生位：每回合从下一个位置出发，地面上的短线标出整排位置（当前回合是暖色）
+  function drawSlots(g, w) {
+    var L = w.L, ri = w.round;
+    if (L.maxEchoes === 0) return;
+    L.slots.forEach(function (s, i) {
+      var cx = s.x + PH.w / 2, y = s.y + PH.h + 2;
+      g.globalAlpha = i === ri ? 0.85 : i < ri ? 0.45 : 0.22;
+      g.fillStyle = i === ri ? COL.warm : i < ri ? echoCol({ learn: sess.learn && !!L.def.learn }) : '#8a94a1';
+      g.fillRect(cx - 8, y, 16, 2);
+    });
+    g.globalAlpha = 1;
+  }
   function drawPlats(g, w) {
     w.plats.forEach(function (p) {
       var s = p.spec, drift = !s.ch;
@@ -1528,7 +1664,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
       g.fillStyle = drift ? '#8c7bd8' : '#97a3b2'; rr(g, p.x, p.y, p.w, p.h, 3); g.fill();
       g.fillStyle = drift ? '#e1d9ff' : '#e2e8ef'; g.fillRect(p.x + 2, p.y, p.w - 4, 1.6);
       g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(p.x + 2, p.y + p.h - 3, p.w - 4, 2);
-      if (s.ch) { g.fillStyle = '#2a3038'; glyph(g, s.ch, p.x + p.w / 2, p.y + 5, 2.6); g.fill(); }
+      if (s.ch) {
+        g.fillStyle = '#2a3038'; glyph(g, s.ch, p.x + p.w / 2, p.y + 5, 2.6); g.fill();
+        // 压力板已按住、但上面没人：电梯在等乘客，上方闪烁向上的箭头（站上来就走）
+        if (w.chan[s.ch] && p.occ >= S.LIFT_LINGER && p.s < 0.02) {
+          var ca = RM ? 0.8 : 0.45 + 0.4 * Math.sin(gt * 0.12), cx2 = p.x + p.w / 2;
+          g.strokeStyle = COL.warm2; g.lineWidth = 1.6;
+          for (var q = 0; q < 2; q++) {
+            var cy2 = p.y - 9 - q * 7 - (RM ? 0 : (gt * 0.25) % 7);
+            g.globalAlpha = ca * (1 - q * 0.4);
+            g.beginPath(); g.moveTo(cx2 - 6, cy2 + 4); g.lineTo(cx2, cy2 - 2); g.lineTo(cx2 + 6, cy2 + 4); g.stroke();
+          }
+          g.globalAlpha = 1;
+        }
+      }
       else {
         var P = 2 * (s.move + s.hold), ph = S.mod(w.t + s.phase + s.drift * w.round, P);
         phaseRing(g, Math.min(s.ax, s.bx) + p.w / 2 - 22, Math.min(s.ay, s.by) - 16, ph, P, 0);
@@ -1656,7 +1805,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
         return;
       }
       o.kind = 'echo'; o.col = echoCol(c); o.alpha = 0.88;
-      if (spawnT > 0 && p === null) { o.alpha *= 1 - spawnT / 24; if (!RM) cx += (hsh(gt * 7 + c.id) - 0.5) * spawnT * 0.6; }
+      // 出场：按编号依次淡入（不再抖动）
+      if (spawnT > 0 && p === null) o.alpha *= clamp((24 - spawnT - c.id * 3) / 12, 0, 1);
+      // 暂停中的回声像一帧定格的录像：扫描线不再滚动
+      if (p === null && c.frozen) { o.t = c.id * 37; o.alpha *= 0.85; }
       if (p === null && !RM) {
         var hst = c.hist, n = hst.length >> 1;
         for (var k2 = 1; k2 <= 5; k2++) {
@@ -1669,36 +1821,104 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
         g.globalAlpha = 1;
       }
       drawCube(g, cx, by, PH.w * sx, PH.h * sy, o);
-      if (p === null && c.learn && c.mode === 'pause') {
-        var pa = RM ? 0.9 : 0.55 + 0.45 * Math.sin(gt * 0.15);
-        g.globalAlpha = pa; g.fillStyle = COL.learn;
-        g.fillRect(cx - 4, y - 11, 2.5, 7); g.fillRect(cx + 1.5, y - 11, 2.5, 7);
-        g.globalAlpha = 1;
-      }
-      if (LS >= 0.75 && p === null) {
-        g.globalAlpha = 0.5; g.fillStyle = o.col; g.font = '700 8px ' + MONO; g.textAlign = 'center';
-        g.fillText(String(c.id + 1), cx, y + PH.h + 10 > WH - 32 ? y - 14 : y - 14);
+      var covered = w.chars.some(function (o) { return o.alive && o.ground && o.ground.k === 'c' && o.ground.i === c.id; });
+      if (p === null && !covered) {
+        g.globalAlpha = c.lost ? 0.9 : 0.55; g.fillStyle = o.col; g.font = '700 ' + Math.max(8, 9 / LS) + 'px ' + MONO; g.textAlign = 'center';
+        g.fillText(c.lost ? String(c.id + 1) + '?' : String(c.id + 1), cx, y - 6);
         g.globalAlpha = 1;
       }
     });
   }
-  function drawBubbles(g, w) {
-    var fs = Math.max(10, 12.5 / LS);
-    g.font = '500 ' + fs + 'px ' + SANS; g.textAlign = 'center'; g.textBaseline = 'middle';
-    bubbles.forEach(function (b) {
-      var c = w.chars[b.id]; if (!c || !c.alive) return;
-      var a = Math.min(1, b.t / 8, (b.life - b.t) / 18); if (a <= 0) return;
-      var tw = g.measureText(b.text).width, bw = tw + fs * 1.1, bh = fs * 1.75;
-      var cx = c.x + PH.w / 2, bx = clamp(cx - bw / 2, VX0 + 4, VX1 - 4 - bw), by = c.y - 16 - bh - (c.mode === 'pause' ? 4 : 0);
-      if (by < 4) by = c.y + PH.h + 10;
-      var pop = RM ? 1 : 1 + 0.15 * Math.max(0, 1 - b.t / 8);
-      g.save(); g.globalAlpha = a; g.translate(cx, by + bh); g.scale(pop, pop); g.translate(-cx, -(by + bh));
-      var col = echoCol(c);
-      g.fillStyle = 'rgba(16,17,24,0.92)'; rr(g, bx, by, bw, bh, bh / 2.4); g.fill();
+  /* ---------------- 学习回声在等什么：虚线连到被等的东西，压力板驱动的再连到压力板 ---------------- */
+  function waitTarget(w, c) {
+    var b = c.wait; if (!b) return null;
+    var r, ch = null, lab, cy = c.y + PH.h / 2;
+    if (b.k === 'door') { r = w.doors[b.i]; ch = b.cyc ? null : r.ch; lab = b.cyc ? '等门' : '等门开'; }
+    else if (b.k === 'laser') { r = w.lasers[b.i]; ch = b.cyc ? null : r.ch; lab = b.cyc ? '等光栅' : '等光栅灭'; }
+    else if (b.k === 'plat') { r = w.plats[b.i]; lab = '等平台'; }
+    else if (b.k === 'lift') { r = w.plats[b.i]; ch = r.spec.ch; lab = '等电梯'; }
+    else if (b.k === 'char') { r = w.chars[b.i]; lab = '等 ' + (b.i + 1) + ' 号'; }
+    else { r = w.boxes[b.i]; lab = '等箱子'; }
+    if (!r) return null;
+    var tx = clamp(c.x + PH.w / 2, r.x, r.x + r.w), ty = clamp(cy, r.y + 4, r.y + r.h - 4);
+    if (b.k === 'plat' || b.k === 'lift' || b.k === 'char' || b.k === 'box') { tx = r.x + r.w / 2; ty = r.y + 1; }
+    if (b.cyc && b.etaT >= 0) lab += ' ' + (Math.max(0, b.etaT - w.t) / 60).toFixed(1) + 's';
+    return { r: r, x: tx, y: ty, ch: ch, lab: lab };
+  }
+  function corners(g, x, y, w, h, l) {
+    g.beginPath();
+    g.moveTo(x, y + l); g.lineTo(x, y); g.lineTo(x + l, y);
+    g.moveTo(x + w - l, y); g.lineTo(x + w, y); g.lineTo(x + w, y + l);
+    g.moveTo(x + w, y + h - l); g.lineTo(x + w, y + h); g.lineTo(x + w - l, y + h);
+    g.moveTo(x + l, y + h); g.lineTo(x, y + h); g.lineTo(x, y + h - l);
+    g.stroke();
+  }
+  function drawWaits(g, w) {
+    w.chars.forEach(function (c) {
+      if (!c.alive || !c.wait || c.waitT < 3) return;
+      var T = waitTarget(w, c); if (!T) return;
+      var a = Math.min(1, (c.waitT - 2) / 8), hx = c.x + PH.w / 2, hy = c.y + 4, r = T.r;
+      g.save();
+      g.strokeStyle = COL.learn; g.fillStyle = COL.learn; g.lineWidth = 1.3;
+      g.globalAlpha = 0.85 * a; g.setLineDash([4, 4]); g.lineDashOffset = RM ? 0 : -gt * 0.6;
+      g.beginPath(); g.moveTo(hx, hy); g.lineTo(T.x, T.y); g.stroke();
+      if (T.ch) {   // 它在等的东西由哪块压力板控制
+        g.globalAlpha = 0.5 * a; g.setLineDash([2, 5]); g.lineWidth = 1;
+        w.plates.forEach(function (p) {
+          if (p.ch !== T.ch) return;
+          g.beginPath(); g.moveTo(T.x, T.y); g.lineTo(p.x + p.w / 2, p.y - 10); g.stroke();
+          g.beginPath(); g.arc(p.x + p.w / 2, p.y - 17, 8.5, 0, 7); g.stroke();
+        });
+      }
+      g.setLineDash([]);
+      var pulse = RM ? 1 : 0.65 + 0.35 * Math.sin(gt * 0.18);
+      g.globalAlpha = a * pulse; g.lineWidth = 1.6;
+      corners(g, r.x - 3, r.y - 3, r.w + 6, r.h + 6, Math.min(7, r.h / 2 + 3));
+      g.globalAlpha = a; g.beginPath(); g.arc(T.x, T.y, 2.4, 0, 7); g.fill();
+      g.restore();
+    });
+  }
+  // 回声头顶的标签：等待（‖ + 在等什么 + 倒计时）、出发（▶）、说话气泡；互相避让，不叠在一起
+  function drawLabels(g, w) {
+    var fs = Math.max(9.5, 11.5 / LS), bh = fs * 1.75, items = [], lift = Math.max(14, 15 / LS);
+    g.font = '600 ' + fs + 'px ' + SANS; g.textAlign = 'center'; g.textBaseline = 'middle';
+    w.chars.forEach(function (c) {
+      if (!c.alive || !c.wait || c.waitT < 3) return;
+      var T = waitTarget(w, c);
+      if (T) items.push({ c: c, kind: 'wait', text: T.lab, a: Math.min(1, (c.waitT - 2) / 6), t: 99 });
+    });
+    goFx.forEach(function (f) { var c = w.chars[f.id]; if (c && c.alive && !c.wait) items.push({ c: c, kind: 'go', text: '出发', a: Math.min(1, (36 - f.t) / 14), t: f.t, rise: f.t * 0.3 }); });
+    bubbles.forEach(function (b) { var c = w.chars[b.id]; if (c && c.alive) items.push({ c: c, kind: 'say', text: b.text, a: Math.min(1, b.t / 8, (b.life - b.t) / 18), t: b.t }); });
+    var placed = [];
+    items.forEach(function (it) {
+      if (it.a <= 0) return;
+      var c = it.c, cx = c.x + PH.w / 2, icon = it.kind === 'say' ? 0 : fs * 1.05;
+      var bw = g.measureText(it.text).width + fs * 1.2 + icon;
+      var bx = clamp(cx - bw / 2, VX0 + 4, VX1 - 4 - bw), by = c.y - lift - bh - (it.rise || 0), moved = false;
+      for (var tries = 0; tries < 8; tries++) {
+        var hit = false;
+        for (var q = 0; q < placed.length; q++) {
+          var P = placed[q];
+          if (bx < P.x + P.w + 3 && bx + bw + 3 > P.x && by < P.y + P.h + 2 && by + bh + 2 > P.y) { by = P.y - bh - 3; hit = moved = true; }
+        }
+        if (!hit) break;
+      }
+      if (by < 2) by = 2;
+      placed.push({ x: bx, y: by, w: bw, h: bh });
+      var col = echoCol(c), pop = RM ? 1 : 1 + 0.18 * Math.max(0, 1 - it.t / 7);
+      g.save(); g.globalAlpha = it.a; g.translate(cx, by + bh); g.scale(pop, pop); g.translate(-cx, -(by + bh));
+      if (moved) { g.strokeStyle = col; g.lineWidth = 1; g.globalAlpha = it.a * 0.5; g.beginPath(); g.moveTo(cx, by + bh); g.lineTo(cx, c.y - 2); g.stroke(); g.globalAlpha = it.a; }
+      g.fillStyle = 'rgba(16,17,24,0.94)'; rr(g, bx, by, bw, bh, bh / 2.2); g.fill();
       g.strokeStyle = col; g.lineWidth = 1.2; g.stroke();
-      g.beginPath(); g.moveTo(cx - 4, by + bh - 0.5); g.lineTo(cx, by + bh + 5); g.lineTo(cx + 4, by + bh - 0.5); g.closePath(); g.fillStyle = 'rgba(16,17,24,0.92)'; g.fill(); g.stroke();
-      g.fillStyle = 'rgba(16,17,24,1)'; g.fillRect(cx - 3, by + bh - 1.8, 6, 2);
-      g.fillStyle = c.learn ? '#efe9ff' : '#e6fbff'; g.fillText(b.text, bx + bw / 2, by + bh / 2 + 0.5);
+      var ix = bx + fs * 0.65, iy = by + bh / 2;
+      g.fillStyle = col;
+      if (it.kind === 'wait') {
+        var pa = RM ? 1 : 0.6 + 0.4 * Math.sin(gt * 0.16);
+        g.globalAlpha = it.a * pa; g.fillRect(ix, iy - fs * 0.36, fs * 0.2, fs * 0.72); g.fillRect(ix + fs * 0.38, iy - fs * 0.36, fs * 0.2, fs * 0.72); g.globalAlpha = it.a;
+      } else if (it.kind === 'go') {
+        g.beginPath(); g.moveTo(ix, iy - fs * 0.38); g.lineTo(ix + fs * 0.62, iy); g.lineTo(ix, iy + fs * 0.38); g.closePath(); g.fill();
+      }
+      g.fillStyle = c.learn ? '#efe9ff' : '#e6fbff'; g.fillText(it.text, bx + (bw + icon) / 2, iy + 0.5);
       g.restore();
     });
     g.textBaseline = 'alphabetic';
@@ -1769,9 +1989,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
       g.fillText('昨天的你 ×' + sess.records.length + ' 回来了', VC, 62 + fs * 1.75);
       g.globalAlpha = 1;
     }
-    if (demo && mode === 'play') {
+    if (demo && mode === 'play' && gt - demo.t0 < 180) {   // 只在示范开始的 3 秒里提示，方便录屏
       var fs2 = Math.max(11, 12 / LS);
-      g.globalAlpha = RM ? 0.9 : 0.6 + 0.35 * Math.sin(gt * 0.08); g.textAlign = 'center';
+      g.globalAlpha = (RM ? 0.9 : 0.6 + 0.35 * Math.sin(gt * 0.08)) * Math.min(1, (180 - (gt - demo.t0)) / 30); g.textAlign = 'center';
       g.font = '700 ' + fs2 + 'px ' + SANS; g.fillStyle = COL.warm2;
       g.fillText('示范中 · 按任意方向键接管', VC, 52);
       g.globalAlpha = 1;
@@ -1790,10 +2010,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
     g.setTransform(DPR * LS, 0, 0, DPR * LS, (LX + sx) * DPR, (LY + sy) * DPR);
     drawExit(g, w.L.exit);
     drawPlats(g, w); drawPlates(g, w); drawDoors(g, w); drawLasers(g, w); drawBoxes(g, w);
+    drawSlots(g, w);
     drawPaths(g, w, p);
+    if (p === null) drawWaits(g, w);
     drawChars(g, w, p);
     drawParticles(g);
-    if (p === null) drawBubbles(g, w);
+    if (p === null) drawLabels(g, w);
     drawStrips(g, w, p === null ? w.t : Math.round(rw.t0 * (1 - p)));
     drawOverlays(g, w);
     if (p !== null) {
@@ -1916,15 +2138,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
     li = clamp(i, 0, S.LEVELS.length - 1);
     sess = new S.Session(li);
     demo = null; mode = 'play'; modeT = 0; rw = null;
-    vis = {}; parts = []; bubbles = []; stats = { pause: 0, seek: 0 };
+    vis = {}; parts = []; bubbles = []; goFx = []; stats = { pause: 0, lost: 0 };
     introUntil = now() + INTRO_MS; bannerT = 0; spawnT = 0; camX = sess.L.exit.x + 16 - SW / LS / 2;
     genShapes(li * 7919 + 13);
     setScreen('play');
     resize(); updateHud(); showHint();
   }
   function onNewRound(banner) {
-    vis = {}; parts = []; bubbles = []; stats = { pause: 0, seek: 0 };
+    vis = {}; parts = []; bubbles = []; goFx = []; stats = { pause: 0, lost: 0 };
     spawnT = sess.records.length ? 24 : 0; if (banner) bannerT = 110;
+    sess.world.chars.forEach(function (c) { if (c.kind === 'echo') puff(c.x + PH.w / 2, c.y + PH.h - 4, 6, echoCol(c), 1.4, 26, -0.02); });
     if (sess.records.length) AU.spawn();
     updateHud();
   }
@@ -1964,7 +2187,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
     else cells.push(['c', '同行的昨天', String(sess.records.length)]);
     $('clStats').innerHTML = cells.map(function (c) { return '<div class="stat ' + c[0] + '"><div class="k">' + c[1] + '</div><div class="v">' + c[2] + '</div></div>'; }).join('');
     var q = QUOTES[li] || '';
-    if (sess.L.def.learn && sess.learn && (stats.pause || stats.seek)) q += ' 这一回合，昨天的你为你暂停了 ' + stats.pause + ' 次' + (stats.seek ? '、改道 ' + stats.seek + ' 次' : '') + '。';
+    if (sess.L.def.learn && sess.learn && stats.pause) q += ' 这一回合，昨天的你为你停下来等了 ' + stats.pause + ' 次。';
     var qe = $('clQuote'); qe.textContent = q; if (q) qe.removeAttribute('hidden'); else qe.setAttribute('hidden', '');
     $('bNext').textContent = li + 1 < S.LEVELS.length ? '下一关' : '回到标题';
     setScreen('clear');
@@ -1986,7 +2209,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
     var src = S.SOLUTIONS[li]; if (!src) return;
     sess.learn = !!sess.L.def.learn;
     sess.clearEchoes();
-    demo = { rounds: src.split('|'), r: 0, keep: false };
+    demo = { rounds: src.split('|'), r: 0, keep: false, t0: gt };
     demo.drv = new S.Driver(demo.rounds[0]);
     onNewRound(false);
     toast('示范：昨天的你会怎么帮今天的你。按任意方向键接管');
@@ -2006,7 +2229,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
     else if (a === 'learn') {
       if (!sess.L.def.learn) return;
       sess.setLearn(!sess.learn); onNewRound(false);
-      toast(sess.learn ? '学习回声：会等待、对齐节拍、被挡住时改道' : '死板回放：逐帧照搬昨天的按键——试试看会发生什么');
+      toast(sess.learn ? '学习回声：前面的路和昨天不一样，就停下等；一样了再走' : '死板回放：逐帧照搬昨天的按键——试试看会发生什么');
     } else if (a === 'demo') startDemo();
     updateHud();
   }
@@ -2142,6 +2365,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { resize(); });
   document.addEventListener('visibilitychange', function () { lastTs = 0; acc = 0; keys.L = keys.R = keys.J = 0; });
 
+  (function () {
+    var first = -1;
+    S.LEVELS.forEach(function (L, i) { if (L.learn && first < 0) first = i; });
+    if (first >= 0) $('selSub').textContent = '第 ' + (first + 1) + ' 关起，回声会「学习」：前面的路和昨天不一样（门没开、平台没到、伙伴没站好），它就停下来等；一样了再走。';
+    $('endSmall').textContent = '全部 ' + S.LEVELS.length + ' 关完成 · 谢谢你，和你所有的昨天';
+  })();
   $('bStart').textContent = prog.unlocked > 0 ? '继续 · 第 ' + (Math.min(prog.unlocked, S.LEVELS.length - 1) + 1) + ' 关' : '开始';
   muteIcon();
   setScreen('title');

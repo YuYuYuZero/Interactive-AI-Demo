@@ -107,6 +107,8 @@ h1.logo .t2{font-family:var(--f-hand);font-size:clamp(54px,10vw,100px);color:#ff
   backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .icon-btn svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .icon-btn:active{transform:scale(.94)}
+.icon-btn:disabled{opacity:.35;cursor:default}
+@media (max-width:400px){ #hud{gap:5px} .icon-btn{width:40px;height:40px} }
 .hud-title{flex:1;min-width:0;text-align:center;line-height:1.25}
 .hud-title b{display:block;font-family:var(--f-title);font-weight:400;font-size:21px;letter-spacing:.14em;color:var(--gold-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hud-title span{display:block;font-size:12.5px;color:var(--muted);letter-spacing:.12em;white-space:nowrap}
@@ -196,6 +198,7 @@ h1.logo .t2{font-family:var(--f-hand);font-size:clamp(54px,10vw,100px);color:#ff
     <div id="hud">
       <button class="icon-btn" id="gBack" aria-label="回到街口"><svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
       <div class="hud-title"><b id="gTitle"></b><span id="gSub"></span></div>
+      <button class="icon-btn" id="gUndo" aria-label="撤销" title="撤销（Z）"><svg viewBox="0 0 24 24"><path d="M9 14L4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
       <button class="icon-btn" id="gHint" aria-label="提示" title="提示"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg></button>
       <button class="icon-btn" id="gReset" aria-label="重来" title="重来"><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg></button>
     </div>
@@ -468,6 +471,29 @@ function buildSolution(rng, P) {
   // 彩色关卡：彩灯的颜色种数达标
   const lanCols = new Set(pieces.filter(p => p.t === 'lan' && p.c !== 'g').map(p => p.c));
   if (lanCols.size < P.minCols) return null;
+  // 收尾：链条末端的花灯（它送出的光再也点不亮别的花灯）不再往外送光——光在最后一盏灯处停下。
+  // 只被这些“尾光”照到的元件成了摆设，一并撤掉；撤完数量不够就换一局。
+  {
+    const leads = new Uint8Array(T.rays.length);
+    for (const e of T.lit) for (let k = e.ray; k >= 0 && !leads[k]; k = T.rays[k].parent) leads[k] = 1;
+    let pruned = false;
+    for (const p of pieces) {
+      if (p.t !== 'lan' || !p.dirs.length) continue;
+      const out = T.rays.filter(r2 => r2.kind === 'lan' && r2.x0 === p.x && r2.y0 === p.y);
+      if (!out.some(r2 => leads[r2.i])) { p.dirs = []; pruned = true; }
+    }
+    if (pruned) {
+      T = trace(W, H, pieces);
+      const hit2 = new Set(); for (const r2 of T.rays) if (r2.hit) hit2.add(r2.hit);
+      for (let k = pieces.length - 1; k >= 0; k--) {
+        const p = pieces[k];
+        if (p.t !== 'src' && !hit2.has(p)) { pieces.splice(k, 1); occ.delete(p.y * W + p.x); cnt[p.t]--; }
+      }
+      if (cnt.lan < need.lan || cnt.mir < need.mir || cnt.spl < need.spl || cnt.gls < need.gls) return null;
+      T = trace(W, H, pieces);
+      if (!T.allLit) return null;
+    }
+  }
   if (P.need3 && !pieces.some(p => p.t === 'lan' && p.dirs.length >= 3)) return null;
   // 屏风：放在没有光经过的格子上，挨着光路，挡住走错的光
   const nScr = P.scr[1] ? ri(rng, P.scr[0], P.scr[1]) : 0;
@@ -1144,12 +1170,12 @@ const LAMP_DRAW = {
 };
 
 /* ================= LanternDesigner 桩 =================
- * 参赛版设想：玩家用一句话描述一盏灯（“一只抱着月亮的蓝色兔子”），
+ * 联网版设想：玩家用一句话描述一盏灯（“一只抱着月亮的蓝色兔子”），
  *   LanternDesigner.design(text) 调用 AI，返回一份 LanternSpec：
  *     { type: 形制（可扩展为 AI 生成的轮廓路径）, pal: {dark, edge, mid, core, glow},
  *       pattern: 纹样（可扩展为 AI 生成的 SVG path 列表）, name: 灯名, note: 一句介绍 }
  *   这盏灯会被挂进关卡，成为“你的灯”：街口最近的那盏，以及过关灯谱里的一行字。
- * demo 版：不联网，按关键词组合出一盏程序化花灯；接口形状与参赛版一致（返回 Promise）。
+ * 本地版：不联网，按关键词组合出一盏程序化花灯；接口形状与联网版一致（返回 Promise）。
  */
 const LanternDesigner = {
   SHAPES: [['兔', 'rabbit'], ['荷', 'lotus'], ['莲', 'lotus'], ['鲤', 'carp'], ['鱼', 'carp'], ['蝶', 'butterfly'], ['杨桃', 'star'], ['星', 'star'], ['柚', 'pomelo'],
@@ -1756,7 +1782,8 @@ function startLevel(id) {
   G.useMine = !!Save.custom;
   G.pieces = clonePieces(L.init);
   G.tray = L.tray.map(t => Object.assign({}, t));
-  G.rayVis = new Map(); G.burst = 0;
+  G.rayVis = new Map(); G.burst = 0; G.hist = []; G.histLock = false;
+  updateUndo();
   FX.walkers = []; FX.rockets = []; FX.skyLamps = [];
   if (SCENE.ch !== L.ch || !SCENE.cvs) renderScene(L.ch);
   for (const l of SCENE.lamps) { l.on = false; l.tc = -1e9; }
@@ -1774,7 +1801,9 @@ function updateHud() {
   if (!G.L || !G.T) return;
   const T = G.T;
   $('#gSub').innerHTML = G.L.name + ' · 花灯 <em>' + T.lit.length + '</em> / ' + T.total;
-  $('#ops').textContent = '已动 ' + G.ops + ' 手';
+  // 手数目标：让玩家知道离三星还差多少
+  const p3 = G.L.par + 2, p2 = G.L.par * 2 + 5;
+  $('#ops').textContent = '已动 ' + G.ops + ' 手 · ' + (G.ops <= p3 ? '三星 ≤ ' + p3 + ' 手' : G.ops <= p2 ? '二星 ≤ ' + p2 + ' 手' : '一星');
   // 背景街灯随进度亮起
   const t = now(), N = SCENE.lamps.length;
   if (!G.won) {
@@ -1808,9 +1837,28 @@ function buildTools() {
     box.appendChild(b);
   });
 }
+// 撤销：每一手之前存一份快照（元件对象本身保留，只记位置与朝向），撤销不退手数
+function pushHist() {
+  if (G.histLock || !G.L) return;
+  G.hist.push({ pieces: G.pieces.map(p => [p, p.x, p.y, p.o]), tray: G.tray.map(t => Object.assign({}, t)) });
+  if (G.hist.length > 200) G.hist.shift();
+  updateUndo();
+}
+function undo() {
+  if (G.won || !G.L || !G.hist.length) return;
+  auInit();
+  const s = G.hist.pop(), t = now();
+  G.pieces = s.pieces.map(([p, x, y, o]) => { if (p.o !== o) p._rotAt = t; p.x = x; p.y = y; p.o = o; return p; });
+  G.tray = s.tray; G.drag = null;
+  if (G.sel >= 0 && !G.tray.find(q => q.t + (q.c || '') === G.selKey)) G.sel = -1;
+  tick('back'); buildTools(); retrace(); updateUndo();
+}
+function updateUndo() { const b = $('#gUndo'); if (b) b.disabled = !G.hist || !G.hist.length || G.won; }
 function takeFromTray(k) { const i = G.tray.findIndex(t => t.t + (t.c || '') === k); if (i < 0) return null; return G.tray.splice(i, 1)[0]; }
 function placeFromTray(k, x, y) {
-  const it = takeFromTray(k); if (!it) return false;
+  if (!G.tray.find(t => t.t + (t.c || '') === k)) return false;
+  pushHist();
+  const it = takeFromTray(k);
   const p = { t: it.t, x, y }; if (it.t === 'gls') p.c = it.c; else p.o = 0;
   G.pieces.push(p); G.ops++; tick('place');
   addSparks(...cellC(x, y), 'g', 8, G.cs * 0.8);
@@ -1819,6 +1867,7 @@ function placeFromTray(k, x, y) {
   return true;
 }
 function returnToTray(p) {
+  pushHist();
   G.pieces = G.pieces.filter(q => q !== p);
   G.tray.push(p.t === 'gls' ? { t: 'gls', c: p.c } : { t: p.t });
   G.ops++; tick('back'); buildTools(); retrace();
@@ -1867,11 +1916,11 @@ function onUp(e) {
   if (d.moved) {
     if (!cell) { returnToTray(p); return; }
     const q = pieceAt(cell[0], cell[1]);
-    if (!q && (cell[0] !== p.x || cell[1] !== p.y)) { p.x = cell[0]; p.y = cell[1]; G.ops++; tick('place'); retrace(); }
+    if (!q && (cell[0] !== p.x || cell[1] !== p.y)) { pushHist(); p.x = cell[0]; p.y = cell[1]; G.ops++; tick('place'); retrace(); }
     return;
   }
   // 轻点
-  if (p.t === 'mir' || p.t === 'spl') { p.o ^= 1; p._rotAt = now(); G.ops++; tick('rot'); retrace(); }
+  if (p.t === 'mir' || p.t === 'spl') { pushHist(); p.o ^= 1; p._rotAt = now(); G.ops++; tick('rot'); retrace(); }
   else if (p.t === 'gls') { p._wig = now(); if (!p.fixed) toast('琉璃不用转，拖动可挪位，拖出街外即收回。'); }
   else if (p.t === 'lan' && p._lit) { pluck(pentaFreq(3 + (p.x + p.y) % 6), 0.16); addSparks(...cellC(p.x, p.y), p.main ? 'g' : p.c, 10, G.cs); }
   else if (p.t === 'src') { pluck(pentaFreq(0), 0.14); addSparks(...cellC(p.x, p.y), 'g', 8, G.cs * 0.6); }
@@ -1885,11 +1934,16 @@ function toast(msg) {
 function doHint() {
   if (G.won || !G.L) return;
   auInit();
+  const h0 = G.hints;
+  pushHist(); G.histLock = true;
+  try { hintStep(); } finally { G.histLock = false; }
+  if (G.hints === h0) { G.hist.pop(); updateUndo(); toast('没有可提示的了，光路已经摆对。'); }
+}
+function hintStep() {
   const L = G.L, key = p => p.x + ',' + p.y;
   const sol = new Map(L.sol.map(p => [key(p), p]));
   const same = (a, b) => a.t === b.t && (a.t !== 'gls' || a.c === b.c);
-  const fl = (p) => { G.flash = { x: p.x, y: p.y, t: now() }; G.ops++; G.hints++; };
-  // 1. 固定元件转错了
+  const fl = (p) => { G.flash = { x: p.x, y: p.y, t: now() }; G.ops++; G.hints++; };  // 1. 固定元件转错了
   for (const p of G.pieces) if (p.fixed && (p.t === 'mir' || p.t === 'spl')) { const s = sol.get(key(p)); if (s && s.o !== p.o) { p.o = s.o; p._rotAt = now(); fl(p); tick('rot'); retrace(); return; } }
   // 2. 该摆的元件
   const initKeys = new Set(L.init.map(key));
@@ -1917,7 +1971,7 @@ function resetLevel() { if (G.L) { tick('back'); startLevel(G.L.id); } }
 
 function celebrate() {
   const t = now(), L = G.L;
-  G.won = true; G.celT = t; G.sel = -1;
+  G.won = true; G.celT = t; G.sel = -1; updateUndo();
   const st = starsFor(G.ops, L.par);
   G.stars = st;
   const prevStars = starsOf(L.id);
@@ -2107,7 +2161,20 @@ window.addEventListener('pointermove', onMove, { passive: true });
 window.addEventListener('pointerup', onUp);
 window.addEventListener('pointercancel', () => { G.drag = null; });
 document.addEventListener('pointerdown', () => auInit(), { once: false, capture: true });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { for (const id of ['#mAlbum', '#mDesign']) $(id).classList.add('hidden'); } });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    for (const id of ['#mAlbum', '#mDesign']) $(id).classList.add('hidden');
+    if (!$('#mCard').classList.contains('hidden')) { if (CARD.mode === 'win') $('#cLook').click(); else $('#cNext').click(); }
+    return;
+  }
+  // 快捷键：Z / Ctrl+Z 撤销，R 重来，H 提示（输入框里不响应）
+  if (curScreen !== 'game' || !G.L || e.target.tagName === 'INPUT' || e.altKey) return;
+  if (!$('#mCard').classList.contains('hidden')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'z') { e.preventDefault(); undo(); }
+  else if (k === 'r' && !e.ctrlKey && !e.metaKey) resetLevel();
+  else if (k === 'h' && !e.ctrlKey && !e.metaKey) doHint();
+});
 document.addEventListener('visibilitychange', () => { if (!AU.ctx) return; if (document.hidden) AU.ctx.suspend(); else AU.ctx.resume(); });
 $('#mute').addEventListener('click', () => { auInit(); setMute(!AU.muted); });
 $('#btnStart').addEventListener('click', () => {
@@ -2117,6 +2184,7 @@ $('#btnStart').addEventListener('click', () => {
 $('#selBack').addEventListener('click', () => { tick('back'); showScreen('title'); });
 $('#gBack').addEventListener('click', () => { tick('back'); const ch = G.L ? G.L.ch : 0; selCh = ch; showScreen('select'); });
 $('#gHint').addEventListener('click', doHint);
+$('#gUndo').addEventListener('click', undo);
 $('#gReset').addEventListener('click', resetLevel);
 $('#aCard').addEventListener('click', () => { tick('sel'); showCard('win'); });
 const goNext = () => { const id = G.L ? G.L.id + 1 : 0; $('#mCard').classList.add('hidden'); if (id < LEVELS.length) startLevel(id); else { selCh = 2; showScreen('select'); } };

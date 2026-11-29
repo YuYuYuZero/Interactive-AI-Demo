@@ -1231,22 +1231,22 @@ function loadBills() { const a = Store.get('zzpy.bills', []); return Array.isArr
 
 /* ============================================================
  * ImprovPlaywright —— “AI 即兴编剧”桩
- * 参赛版：把 {角色A, 角色B, 关系(追/躲/对望/并肩), 最近动作序列, 本场已演折目}
+ * 联网版：把 {角色A, 角色B, 关系(追/躲/对望/并肩), 最近动作序列, 本场已演折目}
  *   发给大模型，要求按皮影唱本格式即兴写出：七字或十字句唱词 2 句 + 念白 1 句，
  *   并保证与前几折剧情连贯；再交给 TTS，以华县皮影 / 碗碗腔的腔调配唱（sing）。
- * demo 版：离线本地模板拼接（compose），毫秒级返回，保证无网也能演。
+ * 当前版本：离线本地模板拼接（compose），毫秒级返回，保证无网也能演。
  * ============================================================ */
 const ImprovPlaywright = {
   history: [],
   improvise: function (ctx) {
-    // TODO(参赛版): return fetch('/api/improv', {method:'POST', body: JSON.stringify({...ctx, history: this.history})}).then(r => r.json());
+    // TODO(联网版): return fetch('/api/improv', {method:'POST', body: JSON.stringify({...ctx, history: this.history})}).then(r => r.json());
     const ep = compose(ctx);
     this.history.push({ A: ctx.A, B: ctx.B, rel: ctx.rel });
     if (this.history.length > 12) this.history.shift();
     return Promise.resolve(ep);
   },
   sing: function (line) {
-    // TODO(参赛版): TTS 唱腔合成，返回 AudioBuffer 后接入 AU.out；demo 版用锣鼓与板胡过门代替
+    // TODO(联网版): TTS 唱腔合成，返回 AudioBuffer 后接入 AU.out；当前版本用锣鼓与板胡过门代替
     return null;
   },
 };
@@ -1827,7 +1827,13 @@ function showLessonStep() {
   $('lsSkip').textContent = lesson.seq && lesson.i < lesson.queue.length - 1 ? '下一式' : '好了';
   if (lesson.seq) alive().forEach(retire);
   const existing = !lesson.seq && !lesson.at ? alive().filter(function (p) { return p.type === type && !p.ctrl; })[0] : null;
-  const pup = lesson.at ? null : existing || summon(type, lesson.seq ? view.W * 0.26 : null, lesson.seq ? homeY(type) : null);
+  let sx = view.W * 0.26, sy = homeY(type);
+  if (lesson.seq) { // 拜师面板压在幕布上方：让角色站到面板右边（宽屏）或下面（飞禽、龙），别被挡住
+    const lr = lessonEl.getBoundingClientRect(), cr = cv.getBoundingClientRect(), ext = RIG[type].hit * RIG[type].sc * view.k * 1.8;
+    if (view.W >= 560) sx = clamp(lr.right - cr.left + ext, sx, view.W * 0.42);
+    if ((type === 'ying' || type === 'long') && sx - ext < lr.right - cr.left) sy = clamp(lr.bottom - cr.top + ext, sy, view.H * 0.72);
+  }
+  const pup = lesson.at ? null : existing || summon(type, lesson.seq ? sx : null, lesson.seq ? sy : null);
   lesson.pup = pup;
   const px = pup ? pup.tx : lesson.at.x;
   const right = px < view.W / 2;

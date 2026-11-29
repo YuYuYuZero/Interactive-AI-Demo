@@ -254,7 +254,7 @@ button{cursor:pointer}
 .drawer.show .panel{transform:none}
 .panel .bar{position:sticky;padding-right:66px}
 .panel .inner{padding:16px 18px calc(30px + env(safe-area-inset-bottom))}
-.demo-badge{display:inline-block;font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;color:#fff;background:var(--red);padding:1px 8px;border-radius:2px;vertical-align:middle;margin-left:6px}
+.sample-badge{display:inline-block;font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;color:#fff;background:var(--red);padding:1px 8px;border-radius:2px;vertical-align:middle;margin-left:6px}
 .panel h4{font-family:var(--f-title);font-weight:400;font-size:19px;color:var(--green);margin:20px 0 8px;letter-spacing:.14em}
 .panel table{width:100%;border-collapse:collapse;font-size:13.5px;background:rgba(255,255,255,.4)}
 .panel th,.panel td{border-bottom:1px solid rgba(90,70,40,.25);padding:7px 6px;text-align:left}
@@ -468,7 +468,7 @@ button{cursor:pointer}
 
 <!-- 回信 -->
 <section id="scReply" class="screen" aria-label="回信">
-  <header class="bar"><button class="icon-btn" data-go="scStart" aria-label="回到邮筒"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>桐溪的<span class="hui">回</span>信</h2><button class="btn sm" data-merchant>商户视角</button></header>
+  <header class="bar"><button class="icon-btn" data-go="scStart" aria-label="回到邮筒"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>桐溪的<span class="hui">回</span>信</h2></header>
   <div class="bar-stripe"></div>
   <div class="reply-wrap">
     <div class="env-head"><canvas id="cvReplyStamp"></canvas><div class="pm-wrap" id="replyPm"></div><div class="meta">寄自 桐溪<br>收信人 <b id="replyTo"></b></div></div>
@@ -489,7 +489,7 @@ button{cursor:pointer}
 
 <!-- 地图 -->
 <section id="scMap" class="screen" aria-label="出发与盖章">
-  <header class="bar"><button class="icon-btn" data-go="scReply" aria-label="回到回信"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>今天的路线</h2><button class="btn sm" data-merchant>商户视角</button></header>
+  <header class="bar"><button class="icon-btn" data-go="scReply" aria-label="回到回信"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>今天的路线</h2></header>
   <div class="bar-stripe"></div>
   <div class="map-grid">
     <div class="map-box" id="mapBox"><canvas id="cvMap"></canvas>
@@ -517,7 +517,7 @@ button{cursor:pointer}
     </div>
     <div id="moodBox" hidden><p class="moods-h">这一站，你：</p><div class="moods" id="moods"></div></div>
     <div class="row"><button class="btn red" id="btnStamp">请店主盖章</button></div>
-    <p class="note" style="margin-top:10px">演示里点按钮即视为到店；正式版可用店内二维码或定位核销。</p>
+    <p class="note" style="margin-top:10px">现在点按钮即视为到店；之后会支持店内扫码或定位核销。</p>
   </div>
 </div>
 
@@ -531,14 +531,6 @@ button{cursor:pointer}
   </div>
 </div>
 <div class="incoming" id="incoming" aria-hidden="true"><div class="envelope"><div class="zip"><i></i><i></i><i></i></div><div class="to">致 你</div></div></div>
-
-<!-- 商户后台 -->
-<div class="overlay drawer" id="ovMerchant" role="dialog" aria-modal="true" aria-label="商户后台">
-  <div class="panel">
-    <header class="bar"><h2>商户后台 <span class="demo-badge">示例数据</span></h2><button class="icon-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-    <div class="inner" id="merchantInner"></div>
-  </div>
-</div>
 
 <!-- 信匣 -->
 <div class="overlay" id="ovBox" role="dialog" aria-modal="true" aria-label="信匣">
@@ -1466,7 +1458,7 @@ class RuleAgent extends CityAgent {
 }
 
 /* ---------------------------------------------------------------------
- * LLMAgent（桩，未接入；演示中不会被调用）
+ * LLMAgent（桩，未接入；当前版本不会调用）
  *
  * 设计：同样实现 read / reply / followUp，输出与 RuleAgent 完全相同的 JSON 结构，
  * 界面层不需要改动。大致流程：
@@ -1486,7 +1478,7 @@ class LLMAgent extends CityAgent {
   /* eslint-disable no-unused-vars */
   async callModel(messages, tools) {
     /* 这里接入大模型接口：POST this.cfg.endpoint，带上 messages 与 tools，循环处理 tool_calls。 */
-    throw new Error('LLMAgent 未配置：演示默认使用 RuleAgent');
+    throw new Error('LLMAgent 未配置：当前默认使用 RuleAgent');
   }
   async read(text) { try { return await this.callModel([{ role: 'user', content: text }], []); } catch (e) { return this.fallback.read(text); } }
   async reply(text, opts) { try { return await this.callModel([{ role: 'user', content: text }], ['search_places', 'plan_route', 'get_weather', 'get_merchant_tasks']); } catch (e) { return this.fallback.reply(text, opts); } }
@@ -2614,7 +2606,6 @@ function go(id) {
   requestAnimationFrame(sizeAll);
 }
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { Snd.paper(); go(b.dataset.go); }));
-document.querySelectorAll('[data-merchant]').forEach(b => b.addEventListener('click', openMerchant));
 document.querySelectorAll('.overlay').forEach(ov => {
   ov.addEventListener('click', e => { if (e.target === ov) closeOv(ov); });
   ov.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeOv(ov)));
@@ -2737,7 +2728,7 @@ async function runReading(rec) {
   $('#readTitle').textContent = '邮差正在读你的信';
   $('#btnOpen').hidden = true;
   const body = $('#slipBody'); body.innerHTML = '';
-  $('#slipNo').textContent = 'CITY AGENT · RuleAgent · No.' + String(1286 + DB.list.length).padStart(4, '0');
+  $('#slipNo').textContent = '桐溪邮局 · 收信 No.' + String(1286 + DB.list.length).padStart(4, '0');
   const m = maps.read;
   m.st = { route: r.route, lit: {}, scan: {}, glow: {}, routeProgress: 0, showNames: false };
   sizeMap(m); m.fit = wholeFit(m); m.view = m.fit();
@@ -2818,8 +2809,7 @@ function renderReply() {
   const pc = r.postcard;
   Art.drawPostcard($('#cvCard'), pc);
   $('#pcNo').textContent = 'No.' + String(pc.comp.seed % 100000).padStart(5, '0') + ' · ' + L.date;
-  $('#pcBack').innerHTML = '这张是照着你的信画的：' + esc(TIME_PC[pc.time]) + '，' + esc(WEA_PC[pc.weather]) + '，画了' + pc.motifs.map(x => esc(MOTIF_L[x])).join('、') + '。' + esc(FIG_PC[pc.figures] || '') + '。' +
-    '<span class="prompt">明信片提示词（接入图像模型时使用）：<br>' + esc(pc.prompt) + '</span>';
+  $('#pcBack').innerHTML = '这张是照着你的信画的：' + esc(TIME_PC[pc.time]) + '，' + esc(WEA_PC[pc.weather]) + '，画了' + pc.motifs.map(x => esc(MOTIF_L[x])).join('、') + '。' + esc(FIG_PC[pc.figures] || '') + '。';
   Art.drawStamp($('#cvCardStamp'), stampVariant(pc), '80分');
   $('#pcTo').textContent = '致 ' + L.to;
   renderTasks();
@@ -3003,22 +2993,6 @@ $('#btnSeeHidden').addEventListener('click', () => {
   animView(m, { s: Math.max(m.view.s, Art.fitView(m.w, m.h, [hp.x - 200, hp.y - 180, hp.x + 200, hp.y + 180], 10).s), cx: hp.x, cy: hp.y }, 900);
 });
 
-/* ---------- 商户后台（示例数据） ---------- */
-function openMerchant() {
-  if (!REC) return; Snd.paper();
-  const mv = C.merchantView({ route: REC.r.route, stamps: REC.stamps, moods: REC.moods });
-  let h = '<p class="note" style="margin-top:0">这封信的路线经过 <b>' + mv.rows.length + '</b> 家店。游客每在一家盖章，就算一次真实到店；商户只为到店付费，不为曝光付费。</p>';
-  h += '<h4>这封信带来的到访</h4><table><thead><tr><th>店铺</th><th>状态</th><th>心动</th><th style="text-align:right">客单(示例)</th><th style="text-align:right">核销费</th></tr></thead><tbody>' +
-    mv.rows.map(r => '<tr><td>' + esc(r.name) + '</td><td><span class="state' + (r.visited ? ' ok' : '') + '">' + (r.visited ? '已到店' : '待到店') + '</span></td><td>' + (r.mood ? esc(MOOD[r.mood]) : '—') + '</td><td class="num">¥' + r.spend + '</td><td class="num">¥' + r.cpa + '</td></tr>').join('') +
-    '</tbody></table><p class="note">预计带动消费 ¥' + mv.expectSpend + ' · 商户应付核销费 ¥' + mv.fee + '（已到店）/ ¥' + mv.feeAll + '（全部到店）</p>';
-  h += '<h4>可投放的任务卡</h4><div class="cards">' + mv.rows.map(r => '<div class="tcard"><b>' + esc(r.name) + ' · ' + esc(r.card) + '</b><button class="switch" role="switch" aria-checked="true" aria-label="投放开关"></button><p>本月经回信到店 ' + r.month + ' 人次 · 按核销 ¥' + r.cpa + '/次 · 补贴池 ¥' + r.used + ' / ¥' + r.budget + '</p><div class="meter"><i style="width:' + Math.round(r.used / r.budget * 100) + '%"></i></div></div>').join('') + '</div>';
-  h += '<h4>闭环怎么转</h4><div class="loop"><span>游客写信</span><em>→</em><span>城市 Agent 读信、排路线、写回信</span><em>→</em><span>到店盖章（核销）</span><em>→</em><span class="money">商户按到店付费 ¥2–6/次</span><em>→</em><span class="money">文旅局 / 商圈投放任务卡补贴</span><em>→</em><span>更好的回信，更多人出发</span></div>';
-  h += '<h4>本周桐溪 · 心愿热度</h4><div class="kpis"><div class="kpi"><b>1,284</b><span>收到来信</span></div><div class="kpi"><b>2,906</b><span>回信带来的到店</span></div><div class="kpi"><b>2.3</b><span>每封信平均到店家数</span></div><div class="kpi"><b>+42%</b><span>“下雨天”心愿（环比）</span></div><div class="kpi"><b>31%</b><span>信里提到“带爸妈”</span></div><div class="kpi"><b>18%</b><span>三个月内复访</span></div></div>';
-  h += '<p class="note">以上全部为<b>示例数据</b>，只用于说明商业模式；桐溪及其中的店铺、人物均为虚构。正式版中，任务卡由文旅局或商圈出资，城市 Agent 在“合适的人、合适的信”里才会推荐，不按出价排序。</p>';
-  $('#merchantInner').innerHTML = h;
-  $('#merchantInner').querySelectorAll('.switch').forEach(s => s.addEventListener('click', () => { s.setAttribute('aria-checked', s.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); Snd.tick(); }));
-  openOv('ovMerchant');
-}
 
 /* ---------- 信匣 ---------- */
 function openBox() {

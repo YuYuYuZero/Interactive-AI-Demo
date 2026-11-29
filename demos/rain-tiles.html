@@ -68,7 +68,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 #select header{display:flex;align-items:center;gap:10px;padding-right:52px;min-height:48px}
 #select h2{margin:0;font-family:var(--brush);font-weight:400;font-size:34px;letter-spacing:.12em;color:#eef1ea}
 #select .prog{margin-left:auto;font-size:13px;color:var(--dim);letter-spacing:.12em;white-space:nowrap}
-.iconbtn{min-width:44px;min-height:44px;border-radius:22px;border:1px solid var(--line);background:rgba(18,25,24,.55);display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 12px;font-size:14px;letter-spacing:.1em;color:var(--paper2)}
+.iconbtn{min-width:44px;min-height:44px;border-radius:22px;border:1px solid var(--line);background:rgba(18,25,24,.55);display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 12px;font-size:14px;letter-spacing:.1em;color:var(--paper2);white-space:nowrap}
 .iconbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #daily{margin:14px 0 6px;display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border-radius:12px;min-height:72px;
   border:1px solid rgba(235,240,234,.2);background:linear-gradient(110deg,rgba(60,76,72,.86),rgba(26,34,33,.86));color:var(--paper)}
@@ -112,10 +112,13 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 #hud .ttl b{display:block;font-family:var(--brush);font-weight:400;font-size:24px;line-height:1.15;letter-spacing:.1em;color:#f0f1ea;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 #hud .ttl span{display:block;font-size:12px;color:#c3ccc7;letter-spacing:.14em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 #hud .bot{position:absolute;left:0;right:0;bottom:0;padding:0 10px calc(var(--sb) + 10px);display:flex;align-items:center;gap:10px;justify-content:center}
-#hud .bot .iconbtn{pointer-events:auto}
-#hud .mv{font-size:13px;letter-spacing:.14em;color:#d3dad5;min-width:9em;text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.7);
+#hud .bot .iconbtn{pointer-events:auto;flex:none}
+#hud .mv{font-size:13px;letter-spacing:.14em;color:#d3dad5;min-width:9em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px rgba(0,0,0,.7);
   padding:8px 12px;border-radius:999px;background:rgba(18,25,24,.45)}
 #hud .mv em{font-style:normal;font-size:17px;color:#f4f4ee;margin:0 .15em}
+/* 窄屏：过关后底栏会同时出现「重铺 / 步数 / 下一关」，收紧间距，避免按钮文字折行 */
+@media (max-width:440px){#hud .bot{gap:6px;padding-left:6px;padding-right:6px}#hud .bot .iconbtn{padding:0 10px;letter-spacing:.04em}#hud .mv{min-width:0;padding:8px 10px;letter-spacing:.04em}}
+@media (max-width:360px){#hud .bot .iconbtn{padding:0 8px}#hud .mv{font-size:12px;padding:8px;letter-spacing:0}#hud .mv em{font-size:15px}}
 #nextBtn{border-color:rgba(240,244,238,.4)!important;color:#f3f3ec!important;background:rgba(70,88,84,.7)!important}
 #side{position:absolute;z-index:7;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;pointer-events:none;
   font-family:var(--brush);color:rgba(236,240,233,.82);text-shadow:0 2px 14px rgba(0,0,0,.45);letter-spacing:.2em;line-height:1.5}
@@ -567,7 +570,7 @@ const { N, E, S, W, DIRS, DX, DY } = L;
 
 /* ---------- WeatherProvider（桩） ----------
  * 每日关的“天气来源”。当前是离线实现：按本地日期推算节气，日期做随机种子，所以同一天所有人拿到同一关。
- * 参赛版可以替换 getToday() 的实现，返回结构不变，游戏其余部分不用改：
+ * 联网版可以替换 getToday() 的实现，返回结构不变，游戏其余部分不用改：
  *   1. 用 navigator.geolocation 或玩家选择的城市，请求一个天气接口，拿到 { rain: 0~1 雨量, snow: bool, windDeg, tempC }；
  *   2. rain 映射到雨声层强弱与网格大小、承雨口数量；windDeg 映射到画面雨丝的斜度；snow 时改用冬季的雨雪声；
  *   3. 把“城市 + 节气 + 当天天气”交给 AI，写一段四十字以内的物候小记（克制、具体、不编造古籍），填进 note。
