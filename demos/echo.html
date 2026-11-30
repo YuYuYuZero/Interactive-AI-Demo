@@ -41,6 +41,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hb.learn.off{border-color:rgba(63,224,255,.45);color:#bff4ff;background:rgba(63,224,255,.08)}
 .hb[hidden]{display:none}
 .hb .s{display:none}
+.hb.lang{gap:5px;padding:0 10px;font-family:var(--mono);font-size:12px;letter-spacing:.04em}
+.hb.lang b{color:var(--warm)}.hb.lang i{font-style:normal;color:var(--dim)}
+#bLang2{position:absolute;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));z-index:8}
+#bLang2[hidden]{display:none}
 /* ---------- 舞台 ---------- */
 #stage{flex:1 1 auto;position:relative;min-height:0;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -143,11 +147,13 @@ body.touch.playing #pad{display:flex}
     <button class="hb" id="bClear" title="清空所有回声（C）"><span class="l">清空回声</span><span class="s">清空</span><kbd>C</kbd></button>
     <button class="hb pri" id="bEnd" title="结束本回合，留下回声（E）"><span class="l">结束回合</span><span class="s">结束</span><kbd>E</kbd></button>
     <button class="hb ic" id="bMute" aria-label="静音" title="静音（M）"></button>
+    <button class="hb lang" id="bLang" title="切换语言 / Language"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4M8 1.8c2 2.2 2 10.2 0 12.4M8 1.8c-2 2.2-2 10.2 0 12.4"/></svg><span class="lt"></span></button>
   </header>
   <main id="stage">
     <canvas id="cv" aria-label="游戏画面"></canvas>
     <div id="hint" class="hide"></div>
     <div id="toast" role="status" aria-live="polite"></div>
+    <button class="hb lang" id="bLang2" title="切换语言 / Language"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4M8 1.8c2 2.2 2 10.2 0 12.4M8 1.8c-2 2.2-2 10.2 0 12.4"/></svg><span class="lt"></span></button>
 
     <section class="ov" id="title">
       <h1>昨日之我</h1>
@@ -162,7 +168,7 @@ body.touch.playing #pad{display:flex}
       <div class="card" style="max-width:900px">
         <h2>选择关卡</h2>
         <div class="sub" id="selSub">回声会照着昨天的你走；学到后面，它还会看路：前面的路和昨天不一样，它就停下来等。</div>
-        <div class="trial"><button class="bt" id="bTrial" aria-pressed="false">试玩模式：关</button><span>开启后全部关卡解锁，可任意跳关试玩（不影响正常进度）。</span></div>
+        <div class="trial"><button class="bt" id="bTrial" aria-pressed="false">试玩模式：关</button><span id="trialTip">开启后全部关卡解锁，可任意跳关试玩（不影响正常进度）。</span></div>
         <div class="grid" id="grid"></div>
         <div class="row"><button class="bt" id="bBackTitle">返回标题</button></div>
       </div>
@@ -1985,9 +1991,52 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
   var MONO = '"Space Mono", ui-monospace, Menlo, Consolas, monospace';
   var SANS = '"Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif';
 
+  /* ---------------- 语言（中 / English） ---------------- */
+  var LANG = 'zh';
+  function tr(zh, en) { return LANG === 'en' ? en : zh; }
+  // 关卡英文文本，按中文关名索引：n 名称 / h 提示 / ht 触屏提示 / q 通关短句 / c 章节
+  var LEVEL_EN = {"醒来":{"n":"Waking","c":"Part I · Yesterday's Me　Chapter 1 · First Meeting","h":"Move: ← → or A D. Jump: Space or ↑ — hold for a higher jump. Walk into the glowing exit.","ht":"Hold the arrow buttons to move and tap Jump — hold it longer to jump higher. Walk into the glowing exit.","q":"The first step is always taken alone."},"回声":{"n":"Echo","h":"Stand on the plate and the door opens — step off and it shuts. Stand on it and press End Round (E): next round, yesterday's you will stand there for you.","ht":"Stand on the plate and the door opens — step off and it shuts. Stand on it and press End Round: next round, yesterday's you will stand there for you.","q":"So yesterday's me can stand in for today's me."},"垫脚石":{"n":"Stepping Stone","h":"This wall is too high to jump alone. Walk to its foot and press End Round (E) — next round, climb up on yesterday's you.","ht":"This wall is too high to jump alone. Walk to its foot and press End Round — next round, climb up on yesterday's you.","q":"Being stood on by myself doesn't hurt at all."},"接力":{"n":"Relay","h":"Two doors, two plates, two yesterdays. Your first self can be a switch and a step at the same time.","q":"One of me is a switch, one of me is a step."},"薄板":{"n":"Thin Ledge","h":"Dashed ledges can be jumped through from below and stood on from above. The plate sits on a ledge — send yesterday's you up to stand on it.","q":"Even a thin ledge can hold up yesterday."},"楼阁":{"n":"Upper Floor","h":"The ledge is too high to reach alone. Be the step first, then go upstairs and hold the switch.","q":"I climb on yesterday to open a door for tomorrow."},"电梯":{"n":"Lift","h":"The lift rises only when someone holds its plate and someone rides it; empty, it drops back for the next rider. Let yesterday's you press — you ride.","q":"One of me holds the switch, one of me rides it up."},"抬轿":{"n":"Piggyback","h":"Even at the top, the lift falls short. What if one of you were already standing on it?","q":"The lift carries yesterday's me, and yesterday's me carries me."},"箱子":{"n":"Crate","h":"Crates can be pushed, and they hold plates down too — a you that never leaves. Push it off.","q":"A crate never leaves — like some yesterdays."},"货梯":{"n":"Freight Lift","h":"Lifts carry crates as well as people. Push the crate onto the lift, ride up together, then push it onto the plate upstairs.","q":"One of me holds the lift; a crate keeps me company on the way up."},"反桥":{"n":"Reverse Bridge","c":"Part I · Yesterday's Me　Chapter 2 · Machinery","h":"Striped doors are reverse doors: open by default, closed only while their plate is pressed. A closed door can be a bridge.","q":"Yesterday's me closed a door and laid a bridge for today's me."},"门阶":{"n":"Door Step","h":"A closed reverse door is solid — a pillar, and also a step.","q":"The door yesterday's me closed became the step under my feet."},"过河":{"n":"Crossing","h":"One of you lays the bridge, one crosses to open the door, and the last of you walks across.","q":"The bridge was laid yesterday; the door was opened the day before."},"渡箱":{"n":"Ferry Crate","h":"The bridge needs someone holding it, and so does the door across the river — but you have only one yesterday. There is a crate on the far bank.","q":"Across the river, the crate stays behind for me."},"余温":{"n":"Afterglow","h":"A ringed plate has an afterglow: its door stays open a little after you step off. Can one yesterday hold two doors?","q":"Yesterday's me walked away; the footprints are still warm."},"回身":{"n":"Turn Back","h":"This plate keeps glowing after you leave it. The door remembers your step — slip through before it forgets.","q":"The door still remembers my steps, so yesterday's me can do two things."},"两头忙":{"n":"Both Ends","h":"Three doors, three plates, only two yesterdays. Plate b glows a little after you leave — long enough to walk from b to a?","q":"Where yesterday's me stood, a little warmth remains."},"片刻":{"n":"A Moment","h":"Two afterglow plates, two plain plates, two yesterdays. The afterglow lasts only a moment — let yesterday's you step on late, and wait at the door today.","q":"Yesterday's me counts it down for me: three, two, one."},"四色":{"n":"Four Colours","h":"Four doors, three yesterdays. The fourth \"you\" is the crate.","q":"Three yesterdays in a row, and a fourth that is a silent crate."},"光栅":{"n":"Lasers","h":"Red lasers dissolve whoever touches them — yesterday's you included. Hold the plate with the same symbol to switch one off. One at a time.","q":"The beams go out one by one, because yesterday's selves took their places one by one."},"叠罗汉":{"n":"Human Tower","h":"A wall four tiles high — one yesterday isn't enough. Have one of you switch off the laser, then two of you stack at the foot of the wall.","q":"I stand on me, who stands on me — so this is how tall I can be."},"替身":{"n":"Stand-in","c":"Part I · Yesterday's Me　Chapter 3 · Many of Me","h":"Three gates need three plates held at once, but you have only two yesterdays. The crate on the high ledge can stand in for you.","q":"The crate stands for me, and I walk the rest of yesterday's road."},"穿光":{"n":"Through the Beam","h":"Lasers dissolve people, but crates pass through. The switch for the second laser hides in the pit right below it — only a crate can drop in.","q":"The light stopped me, not the crate. Some roads need a different body."},"接驳":{"n":"Transfer","h":"Two lifts, each needs someone holding its plate below. Your first yesterday holds the ground-floor switch; the second rides up and holds the upstairs one for you.","q":"Floor by floor, there is always one of me holding up the floor below."},"承重":{"n":"Load Bearing","h":"The switch on the high ledge controls the door on the left, but the ledge is four tiles high. A crate for one layer, yesterday's you for another — then your second yesterday can reach it.","q":"The crate holds up yesterday, and yesterday holds up the day before."},"踏空":{"n":"Missed Step","h":"The bridge and the door share one switch: open the door and the bridge is gone. Cross first, then let yesterday's you press the switch — a beat too early and you fall.","q":"Yesterday's me kept the beat, and opened the door only after I crossed."},"借力":{"n":"Leverage","h":"The lift switch is on the high ledge, and the laser upstairs needs holding too. Not enough yesterdays? Push the crate to the wall — it's a step.","q":"The crate went upstairs; I stayed on the step. Each of us has a place."},"卡门":{"n":"Jammed","h":"Press b and the laser goes out — but the reverse door closes too. A door with something stuck in it can't close. Lasers stop people, not crates.","q":"Yesterday's me wedged a crate in the door, so today it stays open for me."},"合奏":{"n":"Ensemble","h":"A bridge, a lift, a switch on the ledge: three yesterdays each keep one post, and today's you crosses the bridge and passes under the ledge.","q":"Bridge, lift, switch — today's road was laid by three yesterdays together."},"高塔":{"n":"Tower","h":"A wall five tiles high, with a door on top. How do four yesterdays split the work: who holds the switch, who is a step, who climbs up first to open the door for you? Don't forget the crate.","q":"A tower where every floor is me. The one standing on top is me too."},"漂移之门":{"n":"Drifting Door","c":"Part II · The Yesterday That Waits　Chapter 4 · Drift","h":"Doors with a purple phase ring change rhythm every round. From here on, echoes watch the road: if the door isn't open, they stop and wait — ‖ overhead, a dashed line to the door, a countdown beside — and set off on time. (Press L to compare with rigid replay.)","ht":"Doors with a purple phase ring change rhythm every round. From here on, echoes watch the road: if the door isn't open, they stop and wait — ‖ overhead, a dashed line to the door, a countdown beside — and set off on time.","q":"Yesterday's me has learned to wait."},"错拍":{"n":"Off Beat","h":"The purple laser goes dark on a beat, and the beat shifts every round. Yesterday's you crossed while it was dark — today it will stop at the beam and wait for the dark before going on.","q":"The beat shifted, and yesterday's me still hit it."},"光梯":{"n":"Light Ladder","h":"The laser blinks with its purple phase ring, on a different rhythm every round. Yesterday's you will stop before the light, wait for it to go out, then climb the ledges.","q":"The moment the light went out, yesterday's me was right there."},"相位平台":{"n":"Phase Platform","h":"The platform's rhythm changes every round. The echo waits at the edge and times it: the moment it jumps, the platform is exactly where it was yesterday.","q":"At the edge it waits for the platform — and for me."},"升降":{"n":"Up and Down","h":"The elevator moves up and down on its own, on a different rhythm each round. Yesterday's you rode it up — today it waits beside it for the platform to bottom out, then hops on.","q":"It waits below for the moving floor to return to yesterday's height."},"摆渡":{"n":"Ferry","h":"First the clock door, then the ferry. Each keeps its own beat, and yesterday's you waits for them one at a time.","q":"First the door, then the boat. Yesterday's me is more patient than I am."},"晚开的门":{"n":"Late Door","h":"Echoes wait for others, not just machines: your first self is held up by the drifting laser, so door A opens late. Your second self stops at the door, a dashed line linking door and plate, and waits for it to open.","q":"The door opened late, but it was still waiting for you."},"双拍":{"n":"Two Beats","h":"Two lasers, two beats. Your first self holds the near plate; your second passes both beams to the far one — each yesterday counts its own beat.","q":"Two yesterdays, each counting their own beat, opened the door for me at the same moment."},"潮汐":{"n":"Tide","h":"The elevators rise and fall like the tide, at different times every round. The two plates sit on ledges left and right — yesterday's you waits below for the tide to fall, then rides up.","q":"The tide changed its hour, and yesterday's me still waited on the shore."},"等我站稳":{"n":"Wait for Me","h":"The drifting door makes each yesterday reach the wall at a different time. Your second self must stand on your first — if it arrives early, it waits at the wall for its step to be in place.","q":"It got there first and waited for me. Steps can be late too; just wait a little."},"钟楼":{"n":"Clock Tower","c":"Part II · The Yesterday That Waits　Chapter 5 · Us","h":"The door on the ledge opens on the hour. Your first self stands at the wall as a step; your second climbs onto the first, through the clock door, to the plate — waiting first for the step, then for the door.","q":"One yesterday waits for a step, one waits for the bell."},"借肩":{"n":"A Shoulder","h":"The wall can only be climbed on someone's shoulders, but the one who is the step must pass the clock door first. Your second self watches: until the step stands where it stood yesterday, it waits.","q":"I borrowed yesterday's shoulders, and yesterday's me borrowed an earlier me's."},"晚点":{"n":"Running Late","h":"The lift switch is behind a drifting door. The self who presses it may be held up each round — the self riding the lift will stand on it and wait for it to rise.","q":"The lift was late, so I waited on it. Waiting is a kind of trust."},"渡口":{"n":"Landing","h":"The ferry runs on a different schedule each round, so your two selves reach the wall early or late. No rush: whoever arrives first waits until the one below is in place.","q":"We didn't take the same boat, but we met at the same wall."},"晚班":{"n":"Late Shift","h":"Your first self crosses the laser to start the lift; your second rides it up to the plate. If the operator is late, the rider stands on the lift and waits.","q":"The lift came late, and yesterday's me waited for it right there."},"明暗":{"n":"Light and Dark","h":"The blue door and blue laser share one beat: when the laser is dark the door is closed, when the door opens the laser is lit. Pass the laser, stand in the little gap between, and wait for them to switch.","q":"When light and dark changed shifts, yesterday's me stood right in between."},"托举":{"n":"Lift Me Up","h":"Lift, step, switch, runner — four roles, all you. Standing on a lift or on someone's head, an echo also waits until what's beneath it is in place.","q":"Three yesterdays lifted me up."},"传灯":{"n":"Passing the Lamp","h":"A clock door, then door after door. Your first self opens the first, your second waits for the first and opens the next… every yesterday waits for the one before.","q":"The lamp was passed hand to hand, and every me waited for the me before."},"众声":{"n":"Many Voices","h":"A laser, a lift, two doors, a high wall. One of you starts the lift, one goes up to open the door, one passes the clock door to be a step — each yesterday waits for the one before, and the last of you climbs out on them.","q":"Laser, lift, clock door, high wall — at every one, a yesterday of mine was waiting."},"我们":{"n":"Us","h":"Four yesterdays, one today: one starts the lift, three stack into a ladder, and the last of you runs up them to the exit.","q":""}};
+  function lvEn(d) { return LANG === 'en' ? LEVEL_EN[d.name] || null : null; }
+  function lvName(d) { var e = lvEn(d); return e ? e.n : d.name; }
+  function lvHint(d, touch) { var e = lvEn(d); if (e) return touch && e.ht ? e.ht : e.h; return touch && d.hintTouch ? d.hintTouch : d.hint; }
+  function lvQuote(d) { var e = lvEn(d); return e ? e.q || '' : d.quote || ''; }
+  function lvChapter(d) { var e = lvEn(d); return e && e.c ? e.c : d.chapter; }
+  var SAY_EN = { '跟丢了昨天': 'Lost yesterday\'s path' };
+  // 静态文本：[选择器, 属性(text/html/title/aria-label), 英文]；中文原文在初始化时记下
+  var STATIC = [
+    ['#bMenu', 'aria-label', 'Level select'], ['#bMenu', 'title', 'Levels (Esc)'],
+    ['#bLearn', 'title', 'Toggle learning echoes / rigid replay (L)'],
+    ['#bDemo', 'title', 'Watch the demo (H)'], ['#bDemo', 'html', 'Demo<kbd>H</kbd>'],
+    ['#bRestart', 'title', 'Restart this round (R)'], ['#bRestart', 'html', '<span class="l">Restart round</span><span class="s">Retry</span><kbd>R</kbd>'],
+    ['#bClear', 'title', 'Clear all echoes (C)'], ['#bClear', 'html', '<span class="l">Clear echoes</span><span class="s">Clear</span><kbd>C</kbd>'],
+    ['#bEnd', 'title', 'End this round and leave an echo (E)'], ['#bEnd', 'html', '<span class="l">End round</span><span class="s">End</span><kbd>E</kbd>'],
+    ['#bMute', 'title', 'Mute (M)'], ['#cv', 'aria-label', 'Game view'],
+    ['#title .tag', 'html', 'When a round ends, the you of that round becomes "yesterday\'s you".<br>Next round it comes back to solve today with you.'],
+    ['#bSelect', 'text', 'Levels'], ['#bTrialGo', 'text', 'Try all levels'], ['#bTrialGo', 'title', 'Unlock every level and skip freely'],
+    ['#title .keys', 'text', '\u2190 \u2192 Move \u00b7 Space Jump \u00b7 E End round \u00b7 R Restart \u00b7 C Clear echoes'],
+    ['#title .foot', 'text', 'A CO-OP OF ONE'],
+    ['#select h2', 'text', 'Select Level'], ['#trialTip', 'text', 'Unlocks every level so you can jump anywhere (your normal progress is untouched).'],
+    ['#bBackTitle', 'text', 'Back to title'], ['#bReplay', 'text', 'Replay'], ['#bToSelect', 'text', 'Levels'],
+    ['#ending .big', 'html', 'The one who had been waiting for me<br><span>was me.</span>'],
+    ['#bEndTitle', 'text', 'Back to title'], ['#bEndSelect', 'text', 'Levels'],
+    ['.pb[data-k="L"]', 'aria-label', 'Left'], ['.pb[data-k="R"]', 'aria-label', 'Right'],
+    ['#pEnd', 'aria-label', 'End round'], ['#pEnd', 'html', 'End<span>round</span>'],
+    ['.pb[data-k="J"]', 'aria-label', 'Jump'], ['.pb[data-k="J"]', 'text', 'Jump']
+  ];
+  var STATIC_ZH = null;
+  function applyStatic() {
+    var get = function (el, k) { return k === 'text' ? el.textContent : k === 'html' ? el.innerHTML : el.getAttribute(k); };
+    var set = function (el, k, v) { if (k === 'text') el.textContent = v; else if (k === 'html') el.innerHTML = v; else el.setAttribute(k, v); };
+    if (!STATIC_ZH) STATIC_ZH = STATIC.map(function (r) { var el = document.querySelector(r[0]); return el ? get(el, r[1]) : null; });
+    STATIC.forEach(function (r, i) { var el = document.querySelector(r[0]); if (el && STATIC_ZH[i] !== null) set(el, r[1], LANG === 'en' ? r[2] : STATIC_ZH[i]); });
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-CN';
+    document.title = LANG === 'en' ? 'Echo of Yesterday' : '昨日之我';
+    ['bLang', 'bLang2'].forEach(function (id) { var b = document.getElementById(id); if (b) b.querySelector('.lt').innerHTML = LANG === 'en' ? '<i>中</i>/<b>EN</b>' : '<b>中</b>/<i>EN</i>'; });
+  }
+
   /* ---------------- 存档（localStorage，全部 try/catch） ---------------- */
   var KEY = 'echo-of-yesterday-v4';   // v4：50 关按难度曲线重排（上篇 1–30 / 下篇 31–50）
-  var prog = { unlocked: 0, best: {}, muted: false, trial: false };
+  var prog = { unlocked: 0, best: {}, muted: false, trial: false, lang: '' };
   try {
     var raw = window.localStorage.getItem(KEY), old = null;
     if (!raw && (old = window.localStorage.getItem('echo-of-yesterday-v3') || window.localStorage.getItem('echo-of-yesterday-v2'))) {
@@ -1997,9 +2046,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
         prog.unlocked = Math.min(o2.unlocked | 0, 4); prog.muted = !!o2.muted; prog.trial = !!o2.trial;
         for (var bk in (o2.best || {})) if (+bk < 4) prog.best[bk] = o2.best[bk];
       }
-    } else if (raw) { var o = JSON.parse(raw); if (o && typeof o === 'object') { prog.unlocked = o.unlocked | 0; prog.best = o.best || {}; prog.muted = !!o.muted; prog.trial = !!o.trial; } }
+    } else if (raw) { var o = JSON.parse(raw); if (o && typeof o === 'object') { prog.unlocked = o.unlocked | 0; prog.best = o.best || {}; prog.muted = !!o.muted; prog.trial = !!o.trial; prog.lang = o.lang === 'en' || o.lang === 'zh' ? o.lang : ''; } }
   } catch (e) { /* 存储不可用时照常游玩 */ }
-  if (/[?&]trial/.test(location.search)) prog.trial = true;   // ?trial=1：试玩模式，全部关卡可跳关
+  if (/[?&]trial\b/.test(location.search)) prog.trial = true;
+  var qLang = /[?&]lang=(en|zh)\b/.exec(location.search);
+  LANG = qLang ? qLang[1] : prog.lang || (/^zh/i.test((navigator.language || '') + '') ? 'zh' : 'en');   // ?trial=1：试玩模式，全部关卡可跳关
   function save() { try { window.localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) { /* ignore */ } }
 
   /* ---------------- 音频（WebAudio 合成） ---------------- */
@@ -2634,12 +2685,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
   function waitTarget(w, c) {
     var b = c.wait; if (!b) return null;
     var r, ch = null, lab, cy = c.y + PH.h / 2;
-    if (b.k === 'door') { r = w.doors[b.i]; ch = b.cyc ? null : r.ch; lab = b.cyc ? '等门' : '等门开'; }
-    else if (b.k === 'laser') { r = w.lasers[b.i]; ch = b.cyc ? null : r.ch; lab = b.cyc ? '等光栅' : '等光栅灭'; }
-    else if (b.k === 'plat') { r = w.plats[b.i]; lab = '等平台'; }
-    else if (b.k === 'lift') { r = w.plats[b.i]; ch = r.spec.ch; lab = '等电梯'; }
-    else if (b.k === 'char') { r = w.chars[b.i]; lab = '等 ' + (b.i + 1) + ' 号'; }
-    else { r = w.boxes[b.i]; lab = '等箱子'; }
+    if (b.k === 'door') { r = w.doors[b.i]; ch = b.cyc ? null : r.ch; lab = b.cyc ? tr('等门', 'Door') : tr('等门开', 'Door'); }
+    else if (b.k === 'laser') { r = w.lasers[b.i]; ch = b.cyc ? null : r.ch; lab = b.cyc ? tr('等光栅', 'Laser') : tr('等光栅灭', 'Laser off'); }
+    else if (b.k === 'plat') { r = w.plats[b.i]; lab = tr('等平台', 'Platform'); }
+    else if (b.k === 'lift') { r = w.plats[b.i]; ch = r.spec.ch; lab = tr('等电梯', 'Lift'); }
+    else if (b.k === 'char') { r = w.chars[b.i]; lab = tr('等 ' + (b.i + 1) + ' 号', 'Echo ' + (b.i + 1)); }
+    else { r = w.boxes[b.i]; lab = tr('等箱子', 'Crate'); }
     if (!r) return null;
     var tx = clamp(c.x + PH.w / 2, r.x, r.x + r.w), ty = clamp(cy, r.y + 4, r.y + r.h - 4);
     if (b.k === 'plat' || b.k === 'lift' || b.k === 'char' || b.k === 'box') { tx = r.x + r.w / 2; ty = r.y + 1; }
@@ -2688,8 +2739,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
       var T = waitTarget(w, c);
       if (T) items.push({ c: c, kind: 'wait', text: T.lab, a: Math.min(1, (c.waitT - 2) / 6), t: 99 });
     });
-    goFx.forEach(function (f) { var c = w.chars[f.id]; if (c && c.alive && !c.wait) items.push({ c: c, kind: 'go', text: '出发', a: Math.min(1, (36 - f.t) / 14), t: f.t, rise: f.t * 0.3 }); });
-    bubbles.forEach(function (b) { var c = w.chars[b.id]; if (c && c.alive) items.push({ c: c, kind: 'say', text: b.text, a: Math.min(1, b.t / 8, (b.life - b.t) / 18), t: b.t }); });
+    goFx.forEach(function (f) { var c = w.chars[f.id]; if (c && c.alive && !c.wait) items.push({ c: c, kind: 'go', text: tr('出发', 'Go'), a: Math.min(1, (36 - f.t) / 14), t: f.t, rise: f.t * 0.3 }); });
+    bubbles.forEach(function (b) { var c = w.chars[b.id]; if (c && c.alive) items.push({ c: c, kind: 'say', text: LANG === 'en' && SAY_EN[b.text] ? SAY_EN[b.text] : b.text, a: Math.min(1, b.t / 8, (b.life - b.t) / 18), t: b.t }); });
     var placed = [];
     items.forEach(function (it) {
       if (it.a <= 0) return;
@@ -2753,7 +2804,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
     g.fillText(fmt(remain), px - 8, 16.5);
     g.textAlign = 'left'; g.font = '500 ' + fs * 0.92 + 'px ' + SANS;
     var echoes = w.chars.length - 1;
-    var label = L.maxEchoes === 0 ? '独自一人' : echoes ? ('昨天的你 ×' + echoes + (L.def.learn ? (sess.learn ? ' · 学习回声' : ' · 死板回放') : '')) : '今天的你 · 第一回合';
+    var label = L.maxEchoes === 0 ? tr('独自一人', 'On your own') : echoes ? (tr('昨天的你 ×', 'Yesterday\'s you \u00d7') + echoes + (L.def.learn ? (sess.learn ? tr(' · 学习回声', ' \u00b7 learning') : tr(' · 死板回放', ' \u00b7 rigid replay')) : '')) : tr('今天的你 · 第一回合', 'Today\'s you \u00b7 round 1');
     g.fillStyle = echoes ? (sess.learn ? '#cbbcff' : '#a6efff') : '#c4ccd6';
     g.fillText(label, VX0 + 14, 16.5);
     // 底部墙：回合时间轴，标出每个回声的录像长度
@@ -2777,8 +2828,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
       var num = ('0' + (li + 1)).slice(-2);
       if (!RM) { g.fillStyle = 'rgba(63,224,255,0.6)'; g.fillText(num, VC - 3, WH / 2 - 2); }
       g.fillStyle = COL.warm; g.fillText(num, VC, WH / 2 - 2);
-      g.font = '900 26px ' + SANS; g.fillStyle = '#eef1f5'; g.fillText(w.L.def.name, VC, WH / 2 + 40);
-      if (w.L.def.chapter) { g.font = '700 16px ' + SANS; g.fillStyle = '#cbbcff'; g.fillText(w.L.def.chapter.replace('　', ' · '), VC, WH / 2 - 84); }
+      g.font = '900 26px ' + SANS; g.fillStyle = '#eef1f5'; g.fillText(lvName(w.L.def), VC, WH / 2 + 40);
+      if (w.L.def.chapter) { g.font = '700 16px ' + SANS; g.fillStyle = '#cbbcff'; g.fillText(lvChapter(w.L.def).replace('　', ' · '), VC, WH / 2 - 84); }
       g.globalAlpha = 1;
     }
     if (bannerT > 0 && il <= 0) {
@@ -2786,16 +2837,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
       var fs = Math.max(13, 15 / LS);
       g.globalAlpha = clamp(a, 0, 1); g.textAlign = 'center';
       g.font = '700 ' + fs + 'px ' + SANS; g.fillStyle = '#eef1f5';
-      g.fillText('第 ' + (sess.roundIndex() + 1) + ' / ' + (w.L.maxEchoes + 1) + ' 回合', VC, 62 + fs * 0.5);
+      g.fillText(tr('第 ' + (sess.roundIndex() + 1) + ' / ' + (w.L.maxEchoes + 1) + ' 回合', 'Round ' + (sess.roundIndex() + 1) + ' / ' + (w.L.maxEchoes + 1)), VC, 62 + fs * 0.5);
       g.font = '500 ' + fs * 0.8 + 'px ' + SANS; g.fillStyle = sess.learn ? '#cbbcff' : '#a6efff';
-      g.fillText('昨天的你 ×' + sess.records.length + ' 回来了', VC, 62 + fs * 1.75);
+      g.fillText(tr('昨天的你 ×' + sess.records.length + ' 回来了', 'Yesterday\'s you \u00d7' + sess.records.length + ' returned'), VC, 62 + fs * 1.75);
       g.globalAlpha = 1;
     }
     if (demo && mode === 'play' && gt - demo.t0 < 180) {   // 只在示范开始的 3 秒里提示，方便录屏
       var fs2 = Math.max(11, 12 / LS);
       g.globalAlpha = (RM ? 0.9 : 0.6 + 0.35 * Math.sin(gt * 0.08)) * Math.min(1, (180 - (gt - demo.t0)) / 30); g.textAlign = 'center';
       g.font = '700 ' + fs2 + 'px ' + SANS; g.fillStyle = COL.warm2;
-      g.fillText('示范中 · 按任意方向键接管', VC, 52);
+      g.fillText(tr('示范中 · 按任意方向键接管', 'Demo \u00b7 press any arrow key to take over'), VC, 52);
       g.globalAlpha = 1;
     }
     if (flashT > 0) { g.globalAlpha = flashT / 20 * 0.35; g.fillStyle = '#ffcfa6'; g.fillRect(0, 0, WW, WH); g.globalAlpha = 1; }
@@ -2832,7 +2883,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
       g.moveTo(ax + fs * 0.5, ty - fs * 0.32); g.lineTo(ax + fs * 0.05, ty); g.lineTo(ax + fs * 0.5, ty + fs * 0.32); g.closePath(); g.fill();
       g.fillText(tc, tx + fs * 0.2, ty + fs * 0.35);
       g.font = '500 ' + fs * 0.42 + 'px ' + SANS; g.fillStyle = rw.kind === 'end' ? (sess.learn ? '#cbbcff' : '#a6efff') : '#c4ccd6';
-      g.fillText(rw.kind === 'end' ? '倒带 · 今天的你，成为昨天' : rw.kind === 'restart' ? '倒带 · 重来本回合' : '倒带 · 时间线重置', tx, ty + fs * 0.95);
+      g.fillText(rw.kind === 'end' ? tr('倒带 · 今天的你，成为昨天', 'Rewind \u00b7 today\'s you becomes yesterday') : rw.kind === 'restart' ? tr('倒带 · 重来本回合', 'Rewind \u00b7 restart round') : tr('倒带 · 时间线重置', 'Rewind \u00b7 timeline reset'), tx, ty + fs * 0.95);
       g.globalAlpha = 1;
     }
     vignette(g);
@@ -2899,6 +2950,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
     screen = s;
     show('title', s === 'title'); show('select', s === 'select'); show('clear', s === 'clear'); show('ending', s === 'ending');
     show('hud', s === 'play' || s === 'clear');
+    show('bLang2', !(s === 'play' || s === 'clear'));
     document.body.classList.toggle('playing', s === 'play');
     if (s !== 'play') { $('hint').classList.add('hide'); }
     setTimeout(resize, 0);
@@ -2911,7 +2963,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
   var hintTimer = 0;
   function showHint() {
     var h = $('hint'), d = sess.L.def;
-    h.textContent = (document.body.classList.contains('touch') && d.hintTouch) ? d.hintTouch : d.hint;
+    h.textContent = lvHint(d, document.body.classList.contains('touch'));
     h.classList.remove('hide');
     positionHint();
     clearTimeout(hintTimer);
@@ -2926,10 +2978,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
     if (!sess) return;
     var L = sess.L;
     $('lvNum').textContent = ('0' + (li + 1)).slice(-2);
-    $('lvName').textContent = L.def.name;
-    $('lvRound').textContent = '回合 ' + (sess.roundIndex() + 1) + '/' + (L.maxEchoes + 1);
+    $('lvName').textContent = lvName(L.def);
+    $('lvRound').textContent = tr('回合 ', 'Round ') + (sess.roundIndex() + 1) + '/' + (L.maxEchoes + 1);
     var bl = $('bLearn');
-    if (L.def.learn) { bl.removeAttribute('hidden'); bl.classList.toggle('off', !sess.learn); bl.innerHTML = (sess.learn ? '<span class="l">学习回声 · 开</span><span class="s">学习·开</span>' : '<span class="l">死板回放</span><span class="s">回放</span>') + '<kbd>L</kbd>'; }
+    if (L.def.learn) { bl.removeAttribute('hidden'); bl.classList.toggle('off', !sess.learn); bl.innerHTML = (sess.learn ? tr('<span class="l">学习回声 · 开</span><span class="s">学习·开</span>', '<span class="l">Learning echoes \u00b7 on</span><span class="s">Learn\u00b7on</span>') : tr('<span class="l">死板回放</span><span class="s">回放</span>', '<span class="l">Rigid replay</span><span class="s">Replay</span>')) + '<kbd>L</kbd>'; }
     else bl.setAttribute('hidden', '');
     $('bEnd').disabled = L.maxEchoes === 0;
     $('bEnd').style.opacity = L.maxEchoes === 0 ? 0.4 : 1;
@@ -2959,7 +3011,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
     if (RM) rw.dur = Math.round(rw.dur * 0.6);
     AU.rewind(rw.dur / 60 + 0.1);
     bubbles = [];
-    if (kind === 'exhaust') toast('回合用尽——时间线重置，所有回声消散');
+    if (kind === 'exhaust') toast(tr('回合用尽——时间线重置，所有回声消散', 'Out of rounds \u2014 timeline reset, all echoes fade'));
   }
   function finishRewind() {
     var k = rw.kind; rw = null; mode = 'play'; modeT = 0;
@@ -2982,35 +3034,41 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
     save();
     var wasDemo = !!demo; demo = null;
     if (sess.L.def.final) { titleStart = now(); setScreen('ending'); return; }
-    $('clTitle').textContent = '第 ' + ('0' + (li + 1)).slice(-2) + ' 关 · ' + sess.L.def.name + (wasDemo ? ' · 示范完成' : ' · 完成');
-    $('clSub').textContent = '用了 ' + used + ' / ' + total + ' 个回合' + (wasDemo ? '' : (prevBest ? ' · 最佳 ' + Math.min(prevBest, used) : ''));
-    var cells = [['w', '回合', used + '/' + total], ['c', '用时', fmt(sess.world.t)]];
-    if (sess.L.def.learn && sess.learn) cells.push(['p', '昨天的你等了', stats.pause + ' 次']);
-    else cells.push(['c', '同行的昨天', String(sess.records.length)]);
-    $('clStats').innerHTML = cells.map(function (c) { return '<div class="stat ' + c[0] + '"><div class="k">' + c[1] + '</div><div class="v">' + c[2] + '</div></div>'; }).join('');
-    var q = sess.L.def.quote || '';
-    if (sess.L.def.learn && sess.learn && stats.pause) q += ' 这一回合，昨天的你为你停下来等了 ' + stats.pause + ' 次。';
-    var qe = $('clQuote'); qe.textContent = q; if (q) qe.removeAttribute('hidden'); else qe.setAttribute('hidden', '');
-    $('bNext').textContent = li + 1 < S.LEVELS.length ? '下一关' : '回到标题';
+    clearInfo = { used: used, total: total, prevBest: prevBest, wasDemo: wasDemo };
+    renderClear();
     setScreen('clear');
     setTimeout(function () { try { $('bNext').focus({ preventScroll: true }); } catch (e) { /* ignore */ } }, 30);
+  }
+  var clearInfo = null;
+  function renderClear() {
+    var used = clearInfo.used, total = clearInfo.total, prevBest = clearInfo.prevBest, wasDemo = clearInfo.wasDemo;
+    $('clTitle').textContent = tr('第 ' + ('0' + (li + 1)).slice(-2) + ' 关 · ', 'Level ' + ('0' + (li + 1)).slice(-2) + ' \u00b7 ') + lvName(sess.L.def) + (wasDemo ? tr(' · 示范完成', ' \u00b7 demo complete') : tr(' · 完成', ' \u00b7 clear'));
+    $('clSub').textContent = tr('用了 ' + used + ' / ' + total + ' 个回合', 'Used ' + used + ' / ' + total + ' rounds') + (wasDemo ? '' : (prevBest ? tr(' · 最佳 ', ' \u00b7 best ') + Math.min(prevBest, used) : ''));
+    var cells = [['w', tr('回合', 'Rounds'), used + '/' + total], ['c', tr('用时', 'Time'), fmt(sess.world.t)]];
+    if (sess.L.def.learn && sess.learn) cells.push(['p', tr('昨天的你等了', 'Echoes waited'), tr(stats.pause + ' 次', stats.pause + (stats.pause === 1 ? ' time' : ' times'))]);
+    else cells.push(['c', tr('同行的昨天', 'Yesterdays with you'), String(sess.records.length)]);
+    $('clStats').innerHTML = cells.map(function (c) { return '<div class="stat ' + c[0] + '"><div class="k">' + c[1] + '</div><div class="v">' + c[2] + '</div></div>'; }).join('');
+    var q = lvQuote(sess.L.def);
+    if (sess.L.def.learn && sess.learn && stats.pause) q += tr(' 这一回合，昨天的你为你停下来等了 ' + stats.pause + ' 次。', ' This round, yesterday\'s you stopped and waited for you ' + stats.pause + (stats.pause === 1 ? ' time.' : ' times.'));
+    var qe = $('clQuote'); qe.textContent = q; if (q) qe.removeAttribute('hidden'); else qe.setAttribute('hidden', '');
+    $('bNext').textContent = li + 1 < S.LEVELS.length ? tr('下一关', 'Next level') : tr('回到标题', 'Back to title');
   }
   function openSelect() {
     var g = $('grid'), html = '';
     S.LEVELS.forEach(function (L, i) {
-      if (L.chapter) { var cp = L.chapter.split('　'); html += '<div class="chh"><b>' + cp[0] + '</b>' + (cp[1] || '') + '</div>'; }
-      var lock = !prog.trial && i > prog.unlocked, best = prog.best[i], tr = prog.trial && i > prog.unlocked;
-      html += '<button class="cell' + (L.learn ? ' ln' : '') + (tr ? ' tr' : '') + '" data-i="' + i + '"' + (lock ? ' disabled aria-disabled="true"' : '') + '>' +
-        (L.learn ? '<span class="chip">学习</span>' : '') +
-        '<span class="n">' + ('0' + (i + 1)).slice(-2) + '</span><span class="t">' + L.name + '</span>' +
-        '<span class="b">' + (lock ? '未解锁' : best ? '最佳 ' + best + ' 回合' : (tr ? '试玩 · ' : '') + (L.echoes + 1) + ' 个回合') + '</span></button>';
+      if (L.chapter) { var cp = lvChapter(L).split('　'); html += '<div class="chh"><b>' + cp[0] + '</b>' + (cp[1] || '') + '</div>'; }
+      var lock = !prog.trial && i > prog.unlocked, best = prog.best[i], tri = prog.trial && i > prog.unlocked, T = tr;
+      html += '<button class="cell' + (L.learn ? ' ln' : '') + (tri ? ' tr' : '') + '" data-i="' + i + '"' + (lock ? ' disabled aria-disabled="true"' : '') + '>' +
+        (L.learn ? '<span class="chip">' + tr('学习', 'learn') + '</span>' : '') +
+        '<span class="n">' + ('0' + (i + 1)).slice(-2) + '</span><span class="t">' + lvName(L) + '</span>' +
+        '<span class="b">' + (lock ? T('未解锁', 'Locked') : best ? T('最佳 ' + best + ' 回合', 'Best ' + best + (best === 1 ? ' round' : ' rounds')) : (tri ? T('试玩 · ', 'Trial \u00b7 ') : '') + T((L.echoes + 1) + ' 个回合', (L.echoes + 1) + (L.echoes ? ' rounds' : ' round'))) + '</span></button>';
     });
     g.innerHTML = html;
     trialUi();
     setScreen('select');
   }
   function trialUi() {
-    var b = $('bTrial'); b.textContent = '试玩模式：' + (prog.trial ? '开' : '关');
+    var b = $('bTrial'); b.textContent = tr('试玩模式：', 'Trial mode: ') + (prog.trial ? tr('开', 'on') : tr('关', 'off'));
     b.classList.toggle('on', prog.trial); b.setAttribute('aria-pressed', prog.trial ? 'true' : 'false');
   }
   function setTrial(on) { prog.trial = !!on; save(); openSelect(); }
@@ -3021,7 +3079,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
     demo = { rounds: src.split('|'), r: 0, keep: false, t0: gt };
     demo.drv = new S.Driver(demo.rounds[0]);
     onNewRound(false);
-    toast('示范：昨天的你会怎么帮今天的你。按任意方向键接管');
+    toast(tr('示范：昨天的你会怎么帮今天的你。按任意方向键接管', 'Demo: how yesterday\'s you helps today\'s you. Press any arrow key to take over'));
   }
   function act(a) {
     if (screen !== 'play' || !sess) return;
@@ -3030,27 +3088,27 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
     if (mode !== 'play') return;
     if (a !== 'demo' && demo) demo = null;
     if (a === 'end') {
-      if (sess.L.maxEchoes === 0) { toast('这一关还用不到回声——直接走到出口吧'); return; }
-      if (!sess.canRecord()) { toast('这是最后一个回合了。按 C 清空回声重新开始'); return; }
+      if (sess.L.maxEchoes === 0) { toast(tr('这一关还用不到回声——直接走到出口吧', 'No echoes needed here \u2014 just walk to the exit')); return; }
+      if (!sess.canRecord()) { toast(tr('这是最后一个回合了。按 C 清空回声重新开始', 'This is the last round. Press C to clear echoes and start over')); return; }
       beginRewind('end');
     } else if (a === 'restart') beginRewind('restart');
-    else if (a === 'clear') { beginRewind(sess.records.length ? 'clear' : 'restart'); if (sess.records.length) toast('已清空所有回声'); }
+    else if (a === 'clear') { beginRewind(sess.records.length ? 'clear' : 'restart'); if (sess.records.length) toast(tr('已清空所有回声', 'All echoes cleared')); }
     else if (a === 'learn') {
       if (!sess.L.def.learn) return;
       sess.setLearn(!sess.learn); onNewRound(false);
-      toast(sess.learn ? '学习回声：前面的路和昨天不一样，就停下等；一样了再走' : '死板回放：逐帧照搬昨天的按键——试试看会发生什么');
+      toast(sess.learn ? tr('学习回声：前面的路和昨天不一样，就停下等；一样了再走', 'Learning echoes: if the road ahead differs from yesterday, they stop and wait until it matches') : tr('死板回放：逐帧照搬昨天的按键——试试看会发生什么', 'Rigid replay: copies yesterday\'s keys frame by frame \u2014 see what happens'));
     } else if (a === 'demo') startDemo();
     updateHud();
   }
   function toggleMute() {
     AU.init(); AU.setMuted(!AU.isMuted()); prog.muted = AU.isMuted(); save(); muteIcon();
-    toast(AU.isMuted() ? '已静音' : '声音已开启');
+    toast(AU.isMuted() ? tr('已静音', 'Muted') : tr('声音已开启', 'Sound on'));
   }
   function muteIcon() {
     $('bMute').innerHTML = AU.isMuted()
       ? '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor" stroke="none"/><path d="M11 6l4 4M15 6l-4 4"/></svg>'
       : '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor" stroke="none"/><path d="M11 5.5c1 .8 1 4.2 0 5M13 3.5c2 1.8 2 7.2 0 9"/></svg>';
-    $('bMute').setAttribute('aria-label', AU.isMuted() ? '取消静音' : '静音');
+    $('bMute').setAttribute('aria-label', AU.isMuted() ? tr('取消静音', 'Unmute') : tr('静音', 'Mute'));
   }
 
   /* ---------------- 主循环（固定 60Hz 模拟） ---------------- */
@@ -3075,11 +3133,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
       if (sess.status === 'won') { mode = 'winning'; modeT = 0; }
       else if (sess.status === 'dead') { mode = 'dying'; modeT = 0; }
       else if (sess.status === 'timeup') {
-        if (sess.L.maxEchoes === 0) { toast('时间到——再来一次'); beginRewind('restart'); }
+        if (sess.L.maxEchoes === 0) { toast(tr('时间到——再来一次', 'Time\'s up \u2014 try again')); beginRewind('restart'); }
         else beginRewind(sess.canRecord() ? 'end' : 'exhaust');
       }
     } else if (mode === 'rewind') { if (++modeT >= rw.dur) finishRewind(); }
-    else if (mode === 'dying') { updateVis(w); if (++modeT > 40) { if (demo) demo.keep = true; else toast('今天的你消散了——重来本回合'); beginRewind('restart'); } }
+    else if (mode === 'dying') { updateVis(w); if (++modeT > 40) { if (demo) demo.keep = true; else toast(tr('今天的你消散了——重来本回合', 'Today\'s you dissolved \u2014 restarting the round')); beginRewind('restart'); } }
     else if (mode === 'winning') { updateVis(w); if (++modeT > 75) showClear(); }
   }
   var lastTs = 0, acc = 0, STEP = 1000 / 60;
@@ -3111,7 +3169,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
     if (screen === 'play') {
       skipIntro();
       var k = KEYMAP[e.code];
-      if (k) { keys[k] = 1; e.preventDefault(); if (demo && mode === 'play' && k !== 'J') { demo = null; toast('你接管了今天'); } return; }
+      if (k) { keys[k] = 1; e.preventDefault(); if (demo && mode === 'play' && k !== 'J') { demo = null; toast(tr('你接管了今天', 'You took over today')); } return; }
       if (e.repeat) return;
       switch (e.code) {
         case 'KeyR': act('restart'); break;
@@ -3136,7 +3194,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
       e.preventDefault(); AU.init(); skipIntro(); ids[e.pointerId] = 1;
       try { b.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
       tkeys[k] = 1; b.classList.add('on');
-      if (demo && k !== 'J') { demo = null; toast('你接管了今天'); }
+      if (demo && k !== 'J') { demo = null; toast(tr('你接管了今天', 'You took over today')); }
     }
     function off(e) { delete ids[e.pointerId]; if (!Object.keys(ids).length) { tkeys[k] = 0; b.classList.remove('on'); } }
     b.addEventListener('pointerdown', on);
@@ -3151,7 +3209,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
   function blurAnd(f) { return function (e) { if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur(); AU.init(); f(); }; }
   $('bStart').addEventListener('click', blurAnd(startFromTitle));
   $('bSelect').addEventListener('click', blurAnd(function () { AU.ui(); openSelect(); }));
-  $('bTrial').addEventListener('click', blurAnd(function () { setTrial(!prog.trial); toast(prog.trial ? '试玩模式已开启：全部 ' + S.LEVELS.length + ' 关可任意跳关' : '试玩模式已关闭'); }));
+  $('bTrial').addEventListener('click', blurAnd(function () { setTrial(!prog.trial); toast(prog.trial ? tr('试玩模式已开启：全部 ' + S.LEVELS.length + ' 关可任意跳关', 'Trial mode on: all ' + S.LEVELS.length + ' levels unlocked') : tr('试玩模式已关闭', 'Trial mode off')); }));
   $('bTrialGo').addEventListener('click', blurAnd(function () { AU.ui(); setTrial(true); }));
   $('bBackTitle').addEventListener('click', blurAnd(function () { titleStart = now(); setScreen('title'); }));
   $('grid').addEventListener('click', function (e) {
@@ -3176,13 +3234,25 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { resize(); });
   document.addEventListener('visibilitychange', function () { lastTs = 0; acc = 0; keys.L = keys.R = keys.J = 0; });
 
-  (function () {
+  function refreshTexts() {
     var first = -1;
     S.LEVELS.forEach(function (L, i) { if (L.learn && first < 0) first = i; });
-    if (first >= 0) $('selSub').textContent = '第 ' + (first + 1) + ' 关起，回声会「学习」：前面的路和昨天不一样（门没开、平台没到、伙伴没站好），它就停下来等；一样了再走。';
-    $('endSmall').textContent = '全部 ' + S.LEVELS.length + ' 关完成 · 谢谢你，和你所有的昨天';
-  })();
-  $('bStart').textContent = prog.unlocked > 0 ? '继续 · 第 ' + (Math.min(prog.unlocked, S.LEVELS.length - 1) + 1) + ' 关' : '开始';
+    if (first >= 0) $('selSub').textContent = LANG === 'en' ? 'From level ' + (first + 1) + ' on, echoes "learn": if the road ahead differs from yesterday (door shut, platform away, partner not in place), they stop and wait, then go on once it matches.' : '第 ' + (first + 1) + ' 关起，回声会「学习」：前面的路和昨天不一样（门没开、平台没到、伙伴没站好），它就停下来等；一样了再走。';
+    $('endSmall').textContent = tr('全部 ' + S.LEVELS.length + ' 关完成 · 谢谢你，和你所有的昨天', 'All ' + S.LEVELS.length + ' levels complete \u00b7 thank you, and all your yesterdays');
+    $('bStart').textContent = prog.unlocked > 0 ? tr('继续 · 第 ' + (Math.min(prog.unlocked, S.LEVELS.length - 1) + 1) + ' 关', 'Continue \u00b7 level ' + (Math.min(prog.unlocked, S.LEVELS.length - 1) + 1)) : tr('开始', 'Start');
+  }
+  function setLang(l) {
+    LANG = l; prog.lang = l; save();
+    applyStatic(); refreshTexts(); muteIcon();
+    if (screen === 'select') openSelect();
+    else if (screen === 'clear' && clearInfo) { renderClear(); updateHud(); }
+    else if (screen === 'play' && sess) { updateHud(); showHint(); }
+    trialUi();
+  }
+  function toggleLang() { setLang(LANG === 'en' ? 'zh' : 'en'); toast(tr('已切换到中文', 'Switched to English')); }
+  $('bLang').addEventListener('click', blurAnd(toggleLang));
+  $('bLang2').addEventListener('click', blurAnd(toggleLang));
+  applyStatic(); refreshTexts();
   muteIcon();
   setScreen('title');
   resize();
