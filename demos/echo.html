@@ -45,6 +45,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hb.lang b{color:var(--warm)}.hb.lang i{font-style:normal;color:var(--dim)}
 #bLang2{position:absolute;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));z-index:8}
 #bLang2[hidden]{display:none}
+#ptBar{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;display:flex;gap:8px;align-items:center;font:12px/1.4 var(--sans,sans-serif);color:#7fdcea}
+#ptBar[hidden]{display:none}
+#ptBar button{height:30px;padding:0 12px;border-radius:8px;border:1px solid rgba(127,220,234,.5);background:rgba(10,14,18,.85);color:#bfeff6;font:inherit;cursor:pointer}
+#ptBar .dot{width:8px;height:8px;border-radius:50%;background:#ff6b6b;box-shadow:0 0 6px #ff6b6b}
 /* ---------- 舞台 ---------- */
 #stage{flex:1 1 auto;position:relative;min-height:0;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -153,6 +157,7 @@ body.touch.playing #pad{display:flex}
     <canvas id="cv" aria-label="游戏画面"></canvas>
     <div id="hint" class="hide"></div>
     <div id="toast" role="status" aria-live="polite"></div>
+    <div id="ptBar" hidden><span class="dot"></span><span id="ptTxt"></span><button id="bPtExport"></button><button id="bPtReset"></button></div>
     <button class="hb lang" id="bLang2" title="切换语言 / Language"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4M8 1.8c2 2.2 2 10.2 0 12.4M8 1.8c-2 2.2-2 10.2 0 12.4"/></svg><span class="lt"></span></button>
 
     <section class="ov" id="title">
@@ -2053,6 +2058,47 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
   LANG = qLang ? qLang[1] : prog.lang || (/^zh/i.test((navigator.language || '') + '') ? 'zh' : 'en');   // ?trial=1：试玩模式，全部关卡可跳关
   function save() { try { window.localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) { /* ignore */ } }
 
+  /* ---------------- 用户测试记录（?test=1，只存在本机，手动导出） ---------------- */
+  var PTKEY = 'echo-playtest-v1', PT = null;
+  if (/[?&]test\b/.test(location.search)) {
+    try { PT = JSON.parse(window.localStorage.getItem(PTKEY) || 'null'); } catch (e) { PT = null; }
+    if (!PT || !PT.ev) PT = { v: 1, id: Math.random().toString(36).slice(2, 8), t0: Date.now(), ua: navigator.userAgent, touch: 'ontouchstart' in window, ev: [] };
+  }
+  function pt(type, x) {
+    if (!PT) return;
+    var e = [Date.now() - PT.t0, typeof li === 'number' ? li : -1, type]; if (x !== undefined) e.push(x);
+    PT.ev.push(e);
+    try { window.localStorage.setItem(PTKEY, JSON.stringify(PT)); } catch (er) { /* ignore */ }
+    ptUi();
+  }
+  function ptUi() {
+    var bar = document.getElementById('ptBar'); if (!bar) return;
+    if (!PT) { bar.setAttribute('hidden', ''); return; }
+    bar.removeAttribute('hidden');
+    var wins = {}; PT.ev.forEach(function (e) { if (e[2] === 'win') wins[e[1]] = 1; });
+    document.getElementById('ptTxt').textContent = tr('测试记录中 · 编号 ' + PT.id + ' · 已通关 ' + Object.keys(wins).length, 'Recording playtest \u00b7 ID ' + PT.id + ' \u00b7 cleared ' + Object.keys(wins).length);
+    document.getElementById('bPtExport').textContent = tr('导出测试数据', 'Export test data');
+    document.getElementById('bPtReset').textContent = tr('新测试者', 'New tester');
+  }
+  function ptExport() {
+    if (!PT) return;
+    pt('export');
+    var txt = JSON.stringify(PT), name = 'echo-playtest-' + PT.id + '.json';
+    try {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = name;
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    } catch (e) { /* ignore */ }
+    try { navigator.clipboard.writeText(txt); } catch (e) { /* ignore */ }
+    toast(tr('已下载 ' + name + '（同时复制到剪贴板）', 'Downloaded ' + name + ' (also copied to clipboard)'));
+  }
+  function ptReset() {
+    if (!PT || !window.confirm(tr('开始新的测试者？当前记录会清空（请先导出）。进度也会重置到第 1 关。', 'Start a new tester? Current log will be cleared (export first). Progress resets to level 1.'))) return;
+    PT = { v: 1, id: Math.random().toString(36).slice(2, 8), t0: Date.now(), ua: navigator.userAgent, touch: 'ontouchstart' in window, ev: [] };
+    prog.unlocked = 0; prog.best = {}; prog.trial = false; save();
+    try { window.localStorage.setItem(PTKEY, JSON.stringify(PT)); } catch (e) { /* ignore */ }
+    location.reload();
+  }
+
   /* ---------------- 音频（WebAudio 合成） ---------------- */
   var AU = (function () {
     var ac = null, master = null, nbuf = null, muted = !!prog.muted, last = {};
@@ -2997,6 +3043,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
     genShapes(li * 7919 + 13);
     setScreen('play');
     resize(); updateHud(); showHint();
+    pt('start', prog.trial && li > prog.unlocked ? 'trial' : '');
   }
   function onNewRound(banner) {
     vis = {}; parts = []; bubbles = []; goFx = []; stats = { pause: 0, lost: 0 };
@@ -3011,6 +3058,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
     if (RM) rw.dur = Math.round(rw.dur * 0.6);
     AU.rewind(rw.dur / 60 + 0.1);
     bubbles = [];
+    if (kind === 'exhaust') pt('exhaust');
     if (kind === 'exhaust') toast(tr('回合用尽——时间线重置，所有回声消散', 'Out of rounds \u2014 timeline reset, all echoes fade'));
   }
   function finishRewind() {
@@ -3033,6 +3081,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
     prog.unlocked = Math.max(prog.unlocked, Math.min(S.LEVELS.length - 1, li + 1));
     save();
     var wasDemo = !!demo; demo = null;
+    pt('win', { r: used, of: total, t: sess.world.t, demo: wasDemo, learn: !!sess.learn });
     if (sess.L.def.final) { titleStart = now(); setScreen('ending'); return; }
     clearInfo = { used: used, total: total, prevBest: prevBest, wasDemo: wasDemo };
     renderClear();
@@ -3084,9 +3133,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
   function act(a) {
     if (screen !== 'play' || !sess) return;
     AU.init(); skipIntro();
-    if (a === 'menu') { demo = null; openSelect(); return; }
+    if (a === 'menu') { pt('quit'); demo = null; openSelect(); return; }
     if (mode !== 'play') return;
     if (a !== 'demo' && demo) demo = null;
+    if (a === 'end' || a === 'restart' || a === 'clear' || a === 'demo' || a === 'learn') pt(a, { round: sess.roundIndex() + 1, t: sess.world.t });
     if (a === 'end') {
       if (sess.L.maxEchoes === 0) { toast(tr('这一关还用不到回声——直接走到出口吧', 'No echoes needed here \u2014 just walk to the exit')); return; }
       if (!sess.canRecord()) { toast(tr('这是最后一个回合了。按 C 清空回声重新开始', 'This is the last round. Press C to clear echoes and start over')); return; }
@@ -3133,11 +3183,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
       if (sess.status === 'won') { mode = 'winning'; modeT = 0; }
       else if (sess.status === 'dead') { mode = 'dying'; modeT = 0; }
       else if (sess.status === 'timeup') {
+        if (!demo) pt('timeup');
         if (sess.L.maxEchoes === 0) { toast(tr('时间到——再来一次', 'Time\'s up \u2014 try again')); beginRewind('restart'); }
         else beginRewind(sess.canRecord() ? 'end' : 'exhaust');
       }
     } else if (mode === 'rewind') { if (++modeT >= rw.dur) finishRewind(); }
-    else if (mode === 'dying') { updateVis(w); if (++modeT > 40) { if (demo) demo.keep = true; else toast(tr('今天的你消散了——重来本回合', 'Today\'s you dissolved \u2014 restarting the round')); beginRewind('restart'); } }
+    else if (mode === 'dying') { updateVis(w); if (++modeT > 40) { if (demo) demo.keep = true; else pt('die'), toast(tr('今天的你消散了——重来本回合', 'Today\'s you dissolved \u2014 restarting the round')); beginRewind('restart'); } }
     else if (mode === 'winning') { updateVis(w); if (++modeT > 75) showClear(); }
   }
   var lastTs = 0, acc = 0, STEP = 1000 / 60;
@@ -3247,7 +3298,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
     if (screen === 'select') openSelect();
     else if (screen === 'clear' && clearInfo) { renderClear(); updateHud(); }
     else if (screen === 'play' && sess) { updateHud(); showHint(); }
-    trialUi();
+    trialUi(); ptUi();
   }
   function toggleLang() { setLang(LANG === 'en' ? 'zh' : 'en'); toast(tr('已切换到中文', 'Switched to English')); }
   $('bLang').addEventListener('click', blurAnd(toggleLang));
@@ -3256,6 +3307,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EchoSim;
   muteIcon();
   setScreen('title');
   resize();
+  if (PT) { document.getElementById('bPtExport').onclick = ptExport; document.getElementById('bPtReset').onclick = ptReset; ptUi(); }
   if (/[?&]selftest\b/.test(location.search)) { S.selfTest(function (s) { console.log(s); }); }
   window.requestAnimationFrame(frame);
 })();
