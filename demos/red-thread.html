@@ -135,6 +135,28 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .fin{font-family:var(--fh);font-size:18px;color:#8c171c;margin:-6px 0 16px;letter-spacing:.1em}
 .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 
+/* ---------- 星象彩蛋 ---------- */
+.egg{margin:-8px 0 16px}
+.eggbtn{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;border:1px solid #c9902e;background:linear-gradient(180deg,#1b2150,#0e1233);color:#ffe2a8;font-family:var(--fb);font-size:15px;letter-spacing:.06em;cursor:pointer;box-shadow:0 0 0 3px rgba(201,144,46,.18),0 6px 18px rgba(10,12,40,.35);animation:eggIn .9s cubic-bezier(.2,.8,.2,1)}
+.eggbtn b{color:#fff;font-weight:600}
+@keyframes eggIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.egghint{font-size:13.5px;line-height:1.8;color:#6a4a2a;margin:0 4px;padding:8px 12px;border:1px dashed rgba(140,90,30,.45);border-radius:6px;background:rgba(255,240,200,.35)}
+#starbox{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(3,4,14,.72)}
+#starbox.on{display:flex}
+.starcard{width:min(100%,560px);max-height:100%;overflow:auto;border-radius:10px;background:linear-gradient(180deg,#121842,#090b22);border:1px solid rgba(214,174,96,.55);box-shadow:0 24px 70px rgba(0,0,0,.6);color:#f3e4c4;padding:18px 20px 16px;animation:cardIn .6s cubic-bezier(.2,.8,.2,1)}
+.starcard .tag{font-size:12.5px;letter-spacing:.2em;color:#d9a645;text-align:center}
+.starcard h3{font-family:var(--fh);font-weight:400;font-size:28px;letter-spacing:.14em;text-align:center;margin:4px 0 2px;color:#ffe9c2}
+.starcard .west{text-align:center;font-size:13px;color:rgba(243,228,196,.6);margin:0 0 10px;letter-spacing:.08em}
+.starcard canvas{display:block;width:100%;aspect-ratio:16/10;border-radius:6px;background:#070a1e}
+.starcard ul{margin:12px 0 6px;padding:0 0 0 1.1em;font-size:14.5px;line-height:1.85;color:rgba(243,228,196,.9)}
+.starcard li{margin:4px 0}
+.starcard .acts{margin-top:10px}
+.cons-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 4px}
+.cons-item{border-radius:6px;border:1px solid rgba(140,23,28,.3);padding:8px 6px;text-align:center;font-size:13px;color:#5a2a1a;background:rgba(255,248,232,.5);cursor:pointer;font-family:var(--fb)}
+.cons-item canvas{display:block;width:100%;aspect-ratio:16/10;border-radius:4px;margin-bottom:6px;background:#0b0f2c}
+.cons-item.lock{cursor:default;color:rgba(58,31,21,.42);border-style:dashed}
+@media (max-width:520px){.cons-grid{grid-template-columns:repeat(2,1fr)}}
+
 /* ---------- toast ---------- */
 .toast{position:fixed;left:50%;bottom:calc(var(--sb) + 46px);transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;width:max-content;max-width:min(92vw,440px);padding:12px 18px;border-radius:6px;font-size:15px;line-height:1.7;z-index:35;box-shadow:0 10px 30px rgba(0,0,0,.45);border:1px solid #c9a45a}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -202,11 +224,22 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     <p class="meta" id="c-meta"></p>
     <p class="story" id="c-story"></p>
     <p class="fin" id="c-fin" style="display:none">一百二十段红线，都理顺了。</p>
+    <div class="egg" id="c-egg" style="display:none"></div>
     <div class="acts">
       <button class="btn" id="c-next">下一段</button>
       <button class="btn line sm" id="c-again">再理一次</button>
       <button class="btn line sm" id="c-sel">选关</button>
     </div>
+  </div>
+</div>
+<div id="starbox" role="dialog" aria-modal="true" aria-labelledby="sb-name">
+  <div class="starcard">
+    <div class="tag" id="sb-tag"></div>
+    <h3 id="sb-name"></h3>
+    <p class="west" id="sb-west"></p>
+    <canvas id="sb-cv" width="1040" height="650" aria-label="星图"></canvas>
+    <ul id="sb-know"></ul>
+    <div class="acts"><button class="btn" id="sb-close">收进图鉴</button></div>
   </div>
 </div>
 <div id="toast" class="toast paper" role="status"></div>
@@ -361,10 +394,100 @@ function scramble(rng,sol,E,pinned,p){
   }
   return best;
 }
+/* ================= 星象彩蛋 =================
+ * 每章第十段的线结就是一个真实星象的亮星（赤经/赤纬取自星表，单位：度；最后一项为视星等）。
+ * 理顺时，只要线结的摆法和星象在天上的形状相似（允许整体旋转、缩放、平移，不允许镜像），就解锁这一张星图。 */
+const CONS=[
+ {id:'beidou',ch:0,name:'北斗七星',west:'大熊座',season:'上元 · 正月',
+  stars:[['天枢',165.93,61.75,1.8],['天璇',165.46,56.38,2.4],['天玑',178.46,53.69,2.4],['天权',183.86,57.03,3.3],['玉衡',193.51,55.96,1.8],['开阳',200.98,54.93,2.2],['摇光',206.89,49.31,1.9]],
+  edges:[[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]],
+  know:['北斗七星属于大熊座，从斗口到斗柄依次是天枢、天璇、天玑、天权、玉衡、开阳、摇光。',
+        '把天璇到天枢的连线向外延长约五倍，就能找到北极星——这是最经典的认星方法。',
+        '《鹖冠子》说：“斗柄东指，天下皆春；斗柄南指，天下皆夏；斗柄西指，天下皆秋；斗柄北指，天下皆冬。”古人看斗柄的方向定季节。',
+        '开阳旁边紧挨着一颗暗星“辅”，古人常用能否看清它来测试眼力。']},
+ {id:'triangle',ch:1,name:'夏季大三角',west:'天琴座 · 天鹰座 · 天鹅座',season:'七夕 · 盛夏',
+  stars:[['织女一',279.23,38.78,0.0],['河鼓二',297.70,8.87,0.8],['天津四',310.36,45.28,1.3],['天津一',305.56,40.26,2.2],['',299.08,35.08,3.9],['辇道增七',292.68,27.96,3.1]],
+  edges:[[0,1],[1,2],[2,0],[2,3],[3,4],[4,5]],
+  know:['织女星（织女一，天琴座 α）、牛郎星（河鼓二，天鹰座 α）和天津四（天鹅座 α）组成夏夜最醒目的“夏季大三角”。',
+        '牛郎、织女两星隔着银河相望，实际相距约 16 光年——即使以光速传信，一来一回也要三十多年。',
+        '三角形里横着天鹅座，古人称“天津”，意思是银河上的渡口，像一座架在天河上的桥。',
+        '七夕前后的傍晚，抬头往天顶附近看，最亮的那颗就是织女星。']},
+ {id:'square',ch:2,name:'秋季四边形',west:'飞马座 · 仙女座',season:'中秋 · 秋夜',
+  stars:[['室宿一',346.19,15.21,2.5],['室宿二',345.94,28.08,2.4],['壁宿一',3.31,15.18,2.8],['壁宿二',2.10,29.09,2.1],['奎宿五',9.83,30.86,3.3],['奎宿九',17.43,35.62,2.1],['天大将军一',30.97,42.33,2.1]],
+  edges:[[0,1],[1,3],[3,2],[2,0],[3,4],[4,5],[5,6]],
+  know:['飞马座的三颗星和仙女座的壁宿二围成一个大方框，是秋夜认星的起点，叫“秋季四边形”。',
+        '它对应二十八宿里的“室宿”和“壁宿”，合称“营室”。《诗经》“定之方中，作于楚宫”：营室黄昏时正当南天，就是农闲修建房屋的时节。',
+        '沿着方框一角向东伸出的一串星属于仙女座，旁边那团淡淡的光斑是仙女座大星系，距离约 250 万光年，是肉眼能看到的最远天体之一。']},
+ {id:'cassiopeia',ch:3,name:'仙后座',west:'仙后座',season:'重阳 · 深秋',
+  stars:[['王良一',2.29,59.15,2.3],['王良四',10.13,56.54,2.2],['策',14.18,60.72,2.2],['阁道三',21.45,60.24,2.7],['阁道二',28.60,63.67,3.4]],
+  edges:[[0,1],[1,2],[2,3],[3,4]],
+  know:['仙后座的五颗亮星排成一个“W”（换个时间看是“M”），一年四季都在北方天空。',
+        '在中国古代，它们属于“王良”和“阁道”：王良是春秋时最会驾车的人，“策”就是他手里的马鞭。',
+        '仙后座和北斗七星分居北极星两侧：北斗低垂的秋夜，可以借仙后座找到北极星。']},
+ {id:'orion',ch:4,name:'参宿（猎户座）',west:'猎户座',season:'冬至 · 寒夜',
+  stars:[['觜宿一',83.78,9.93,3.4],['参宿四',88.79,7.41,0.5],['参宿五',81.28,6.35,1.6],['参宿一',85.19,-1.94,1.8],['参宿三',83.00,-0.30,2.2],['参宿六',86.94,-9.67,2.1],['参宿七',78.63,-8.20,0.1]],
+  edges:[[0,1],[0,2],[1,3],[2,4],[3,4],[3,5],[4,6]],
+  know:['猎户座是冬夜最壮丽的星座，中国古代叫“参宿”。中间整齐的腰带三星（参宿一、二、三；为了让线结摆得开，这里只放了两端的两颗）就是民间说的“三星”，“三星高照”说的正是它们。',
+        '左上的参宿四是一颗红超巨星，右下的参宿七是蓝白色的超巨星，两颗星颜色对比很明显。',
+        '杜甫写“人生不相见，动如参与商”：参宿在冬夜升起时，夏夜的商宿（心宿）已经落下，两者此出彼没。',
+        '冬至前后，猎户座几乎整夜都挂在天上。']},
+ {id:'polaris',ch:5,name:'小北斗与北极星',west:'小熊座',season:'除夕 · 守岁',
+  stars:[['勾陈一',37.95,89.26,2.0],['',263.05,86.59,4.4],['',251.50,82.04,4.2],['',236.03,77.79,4.3],['北极二',222.68,74.16,2.1],['北极一',230.18,71.83,3.0],['',244.38,75.76,5.0]],
+  edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]],
+  know:['小熊座的七颗星组成“小北斗”，勺柄末端的勾陈一就是今天的北极星。',
+        '北极星几乎正对着地轴的北端，整夜几乎不动，其他星星都绕着它转。古人走夜路、行船都靠它辨认北方。',
+        '由于地轴缓慢摆动（岁差），北极星并不是永远不变的：约三千年前，离北天极更近的是“北极二”，古人称它为“帝星”。',
+        '除夕守岁，不管走得多远，抬头找到它，就找到了回家的方向。']}
+];
+CONS.forEach(c=>{c.lv=c.ch*PER_CH+9;});
+const consAt=i=>CONS.find(c=>c.lv===i)||null;
+/* 以星象中心做日心投影（gnomonic），画面上东在左、北在上，和仰望星空时一致 */
+function projCons(c){
+  const v=c.stars.map(s=>{const a=s[1]*Math.PI/180,d=s[2]*Math.PI/180;return [Math.cos(d)*Math.cos(a),Math.cos(d)*Math.sin(a),Math.sin(d)];});
+  let cx=0,cy=0,cz=0;for(const q of v){cx+=q[0];cy+=q[1];cz+=q[2];}const ln=Math.hypot(cx,cy,cz);cx/=ln;cy/=ln;cz/=ln;
+  const a0=Math.atan2(cy,cx),d0=Math.asin(cz);
+  const P=c.stars.map(s=>{const a=s[1]*Math.PI/180,d=s[2]*Math.PI/180,cc=Math.sin(d0)*Math.sin(d)+Math.cos(d0)*Math.cos(d)*Math.cos(a-a0);
+    const x=Math.cos(d)*Math.sin(a-a0)/cc,y=(Math.cos(d0)*Math.sin(d)-Math.sin(d0)*Math.cos(d)*Math.cos(a-a0))/cc;return {x:-x,y:-y};});
+  let mx=0,my=0;for(const p of P){mx+=p.x;my+=p.y;}mx/=P.length;my/=P.length;
+  let sc=0;for(const p of P){p.x-=mx;p.y-=my;sc=Math.max(sc,Math.abs(p.x),Math.abs(p.y));}
+  for(const p of P){p.x/=sc;p.y/=sc;}
+  return P;
+}
+/* 把星象按真实比例放进一个框里（cx,cy 为中心，w,h 为可用尺寸） */
+function fitPts(P,cx,cy,w,h){
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);}
+  const k=Math.min(w/Math.max(1e-6,x1-x0),h/Math.max(1e-6,y1-y0)),mx=(x0+x1)/2,my=(y0+y1)/2;
+  return P.map(p=>({x:cx+(p.x-mx)*k,y:cy+(p.y-my)*k}));
+}
+/* 图的自同构（保持连线关系的线结置换）：例如一条链反过来摆也算同一个形状 */
+function automorphisms(n,E){
+  const adj=Array.from({length:n},()=>new Uint8Array(n)),deg=new Array(n).fill(0);
+  for(const e of E){adj[e[0]][e[1]]=adj[e[1]][e[0]]=1;deg[e[0]]++;deg[e[1]]++;}
+  const out=[],pm=new Array(n).fill(-1),used=new Uint8Array(n);
+  (function go(k){
+    if(out.length>200)return;
+    if(k===n){out.push(pm.slice());return;}
+    for(let v=0;v<n;v++){if(used[v]||deg[v]!==deg[k])continue;let ok=true;
+      for(let j=0;j<k&&ok;j++)if(adj[k][j]!==adj[v][pm[j]])ok=false;
+      if(!ok)continue;pm[k]=v;used[v]=1;go(k+1);used[v]=0;pm[k]=-1;}
+  })(0);
+  return out;
+}
+/* 相似变换下的形状误差（Procrustes，不含镜像）：0 = 完全一样，越大越不像 */
+function shapeErr(A,B){
+  const n=A.length;let ax=0,ay=0,bx=0,by=0;for(let k=0;k<n;k++){ax+=A[k].x;ay+=A[k].y;bx+=B[k].x;by+=B[k].y;}ax/=n;ay/=n;bx/=n;by/=n;
+  let sa=0,sb=0,c=0,d=0;
+  for(let k=0;k<n;k++){const px=A[k].x-ax,py=A[k].y-ay,qx=B[k].x-bx,qy=B[k].y-by;sa+=px*px+py*py;sb+=qx*qx+qy*qy;c+=px*qx+py*qy;d+=px*qy-py*qx;}
+  if(sa<1e-9||sb<1e-9)return 1;
+  return Math.sqrt(Math.max(0,sb-(c*c+d*d)/sa)/sb);
+}
 function genLevel(i){
   const p=levelParams(i);
   const rng=mulberry32(((i+1)*2654435761)^0x5eed1e);
-  let G=null;for(let r=0;r<8&&!G;r++)G=genGraph(rng,Math.max(4,p.n-(r>3?1:0)),p.dens);
+  const cons=consAt(i);
+  let G=null;
+  if(cons){const tpl=projCons(cons);G={pts:fitPts(tpl,.5,.5,.76,.76),E:cons.edges.map(e=>[e[0],e[1],1])};p.pins=0;p.dbl=0;p.scatter=false;}
+  else for(let r=0;r<8&&!G;r++)G=genGraph(rng,Math.max(4,p.n-(r>3?1:0)),p.dens);
   const n=G.pts.length,E=G.E,sol=G.pts;
   const deg=new Array(n).fill(0);E.forEach(e=>{deg[e[0]]++;deg[e[1]]++;});
   const pinned=new Array(n).fill(false);
@@ -384,7 +507,7 @@ function genLevel(i){
     if(!start)start=sol.map(q=>({x:1-q.x,y:q.y}));
   }
   const startCross=crossInfo(start,E).total;
-  return {i,ch:p.ch,n,sol,start,E,pinned,startCross,par3:Math.round(n*1.4)+2,par2:n*3+6};
+  return {i,ch:p.ch,n,sol,start,E,pinned,startCross,par3:Math.round(n*1.4)+2,par2:n*3+6,cons,tpl:cons?projCons(cons):null};
 }
 /*GEN-END*/
 
@@ -540,8 +663,8 @@ try{const mq=matchMedia('(prefers-reduced-motion: reduce)');reduce=mq.matches;co
 
 /* ================= save ================= */
 const SAVE_KEY='red-thread-v1';
-const save={solved:{},best:{},seen:{},muted:false,last:0};
-try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){if(o.solved&&typeof o.solved==='object')save.solved=o.solved;if(o.best&&typeof o.best==='object')save.best=o.best;if(o.seen&&typeof o.seen==='object')save.seen=o.seen;save.muted=!!o.muted;save.last=o.last|0;}}}catch(e){}
+const save={solved:{},best:{},seen:{},eggs:{},muted:false,last:0};
+try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){if(o.solved&&typeof o.solved==='object')save.solved=o.solved;if(o.best&&typeof o.best==='object')save.best=o.best;if(o.seen&&typeof o.seen==='object')save.seen=o.seen;if(o.eggs&&typeof o.eggs==='object')save.eggs=o.eggs;save.muted=!!o.muted;save.last=o.last|0;}}}catch(e){}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
 const solvedCount=()=>{let c=0;for(let i=0;i<LEVEL_COUNT;i++)if(save.solved[i])c++;return c;};
 const unlocked=i=>i%PER_CH===0||!!save.solved[i-1]||!!save.solved[i];
@@ -1357,12 +1480,50 @@ function drawGuide(g){
     g.setLineDash([2,4]);g.beginPath();g.arc(x,y,R*.9,0,TAU);g.stroke();}
   g.restore();
 }
+/* 星图：夜空底 + 背景小星 + 连线 + 按亮度画的星点 + 星名 */
+function drawStarChart(cv,c,small){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
+  let gr=g.createRadialGradient(W*.5,H*.42,0,W*.5,H*.5,W*.7);gr.addColorStop(0,'#1d2a66');gr.addColorStop(.6,'#0d1337');gr.addColorStop(1,'#060818');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  const rnd=mulberry32(c.id.length*977+c.lv);g.fillStyle='#fff6e0';
+  for(let k=0;k<(small?70:220);k++){g.globalAlpha=.15+rnd()*.5;g.beginPath();g.arc(rnd()*W,rnd()*H,rnd()*(small?1:1.4)+.3,0,TAU);g.fill();}
+  g.globalAlpha=1;
+  if(!small){g.strokeStyle='rgba(160,180,255,.08)';g.lineWidth=1;for(let k=1;k<4;k++){g.beginPath();g.arc(W*.5,H*1.6,H*(.9+k*.38),0,TAU);g.stroke();}}
+  const P=fitPts(projCons(c),W/2,H/2,W*(small?.72:.7),H*(small?.66:.62)),u=W/1040;
+  g.strokeStyle='rgba(235,196,120,.6)';g.lineWidth=Math.max(1,2.2*u);g.lineCap='round';
+  g.beginPath();for(const e of c.edges){g.moveTo(P[e[0]].x,P[e[0]].y);g.lineTo(P[e[1]].x,P[e[1]].y);}g.stroke();
+  c.stars.forEach((s,k)=>{const r=Math.max(2.2,7.5-s[3]*1.25)*u*(small?1.6:1),x=P[k].x,y=P[k].y;
+    const gg=g.createRadialGradient(x,y,0,x,y,r*4.5);gg.addColorStop(0,'rgba(255,236,200,.75)');gg.addColorStop(1,'rgba(255,236,200,0)');g.fillStyle=gg;g.fillRect(x-r*4.5,y-r*4.5,r*9,r*9);
+    g.fillStyle='#fffaf0';g.beginPath();g.arc(x,y,r,0,TAU);g.fill();
+    if(!small&&s[0]){g.font=Math.round(24*u)+"px 'Noto Serif SC',serif";g.fillStyle='rgba(250,230,190,.88)';g.textBaseline='middle';g.fillText(s[0],x+r+10*u,y+12*u);}});
+  if(!small){g.font=Math.round(20*u)+"px 'Noto Serif SC',serif";g.fillStyle='rgba(243,228,196,.45)';g.textBaseline='alphabetic';g.fillText('东',16*u,H/2);g.fillText('北',W/2-10*u,30*u);}
+}
+function openStar(c){
+  $('#sb-tag').textContent='✦ 星象彩蛋 · '+c.season;$('#sb-name').textContent=c.name;$('#sb-west').textContent=c.west;
+  $('#sb-know').innerHTML=c.know.map(t=>'<li>'+t+'</li>').join('');
+  $('#starbox').classList.add('on');drawStarChart($('#sb-cv'),c,false);
+  try{$('#sb-close').focus({preventScroll:true});}catch(e){}
+}
+function closeStar(){$('#starbox').classList.remove('on');}
+/* 星位：把真实形状按原比例放进棋盘 */
+function consPx(L){return fitPts(L.tpl,rect.x+rect.w/2,rect.y+rect.h/2,rect.w*.76,rect.h*.76);}
+function consErr(L,P){if(!L.auts)L.auts=automorphisms(L.n,L.E);let best=1;for(const pm of L.auts)best=Math.min(best,shapeErr(pm.map(k=>P[k]),L.tpl));return best;}
+const EGG_TOL=.18;
+function drawGhost(g){
+  const P=consPx(G.L),E=G.L.E;
+  g.save();g.strokeStyle='rgba(200,215,255,.13)';g.lineWidth=1;g.setLineDash([2,6]);g.beginPath();
+  for(const e of E){g.moveTo(P[e[0]].x,P[e[0]].y);g.lineTo(P[e[1]].x,P[e[1]].y);}g.stroke();g.setLineDash([]);
+  for(const p of P){g.fillStyle='rgba(220,230,255,.08)';g.beginPath();g.arc(p.x,p.y,R*1.05,0,TAU);g.fill();
+    g.strokeStyle='rgba(220,230,255,.32)';g.lineWidth=1;g.beginPath();g.arc(p.x,p.y,R*1.05,0,TAU);g.stroke();
+    g.fillStyle='rgba(255,250,235,.7)';g.beginPath();g.arc(p.x,p.y,1.8,0,TAU);g.fill();}
+  g.restore();
+}
 function startLevel(i){
   hideCard();
   const L=getLevel(i);
   G={L,i,pos:L.start.map(p=>({x:p.x,y:p.y})),px:L.start.map(()=>({x:0,y:0})),sc:new Array(L.n).fill(1),sv:new Array(L.n).fill(0),shake:new Array(L.n).fill(-9),
      moves:0,drag:null,hover:-1,won:false,winT:0,cardShown:false,met:false,dirty:true,prevTotal:L.startCross,cross:{total:L.startCross,hit:new Uint8Array(L.E.length),pts:[]},R:makeRopes(L.E.length),lastSnd:0,
-     hist:[],anim:null,fw:new Float32Array(L.E.length),dim:0,hintK:-1,hintT:-99,hints:0,toastAt:performance.now(),keys:new Map(),dragFrom:L.startCross,guide:i===0&&!save.solved[0]?findGuide(L):null};
+     hist:[],anim:null,fw:new Float32Array(L.E.length),dim:0,hintK:-1,hintT:-99,hints:0,toastAt:performance.now(),ghost:!!(L.cons&&save.solved[i]),egg:null,keys:new Map(),dragFrom:L.startCross,guide:i===0&&!save.solved[0]?findGuide(L):null};
   ropeCache.gen++;lastCount='';blooms.length=0;G.calm=reduce?1:clamp((i-20)/40,0,1);
   toPx();snapRopes(G.R,L.E,G.px);recalc(true);
   save.last=i;persist();
@@ -1374,6 +1535,7 @@ function startLevel(i){
   const msgs=[];
   if(i===0&&!save.seen.intro){msgs.push('拖动线结，让所有红线<i>都不再交叉</i>。<br>左下角可<i>撤销</i>，右下角可<i>提示</i>。');save.seen.intro=1;}
   if(L.pinned.indexOf(true)>=0&&!save.seen.pin){msgs.push('<i>金色线结</i>被月老钉住了，挪不动——让别的线结绕着它走。');save.seen.pin=1;}
+  if(L.cons&&!save.eggs[L.cons.id])msgs.push(save.solved[i]?'✦ 淡淡的星位已经浮现：把线结摆回去，看看是天上的哪个星象。':'✦ 这一段的线结，对应着天上的一个星象。理顺时，试着摆成它在夜空里的样子。');
   if(L.E.some(e=>e[2]>1)&&!save.seen.dbl){msgs.push('粗一些的是<i>双股线</i>：和它交叉一次，算两处缠绕。');save.seen.dbl=1;}
   if(msgs.length){persist();toast(msgs.join('<br>'),7000+msgs.length*2000);}
 }
@@ -1516,8 +1678,11 @@ function win(){
   G.prevBest=save.best[L.i]||0;G.hintK=-1;
   save.solved[L.i]=Math.max(save.solved[L.i]||0,stars);
   save.best[L.i]=Math.min(save.best[L.i]||9999,G.moves);
+  if(L.cons){const err=consErr(L,G.px.map(p=>({x:p.x,y:p.y})));G.egg={c:L.cons,ok:err<EGG_TOL,err,isNew:err<EGG_TOL&&!save.eggs[L.cons.id]};
+    if(G.egg.ok)save.eggs[L.cons.id]=1;}
   persist();G.stars=stars;
   AudioSys.arp();buzz([14,50,22]);
+  if(G.egg&&G.egg.ok){[12,14,15,16].forEach((n,k)=>AudioSys.pluck(n,.2,1.3+k*.12));}
   for(let e=0;e<L.E.length;e++){const r=G.R[e];for(const j of [2,5,7])emit(r.x[j],r.y[j],3,{sp:36,up:30,life:1.3,r:1.5,g:-6});}
   let a=0,b=0;for(let k=0;k<L.n;k++){if(G.px[k].x<G.px[a].x)a=k;if(G.px[k].x>G.px[b].x)b=k;}
   G.lanA={x:G.px[a].x,y:G.px[a].y};G.lanB={x:G.px[b].x,y:G.px[b].y};
@@ -1559,6 +1724,7 @@ function drawGame(dt){
     G.fw[e]+=(tg-G.fw[e])*fa;if(Math.abs(tg-G.fw[e])<.005)G.fw[e]=tg;}
   const dimT=G.won?0:dk>=0?1:hk>=0?.75:0;G.dim+=(dimT-G.dim)*fa;if(Math.abs(dimT-G.dim)<.01)G.dim=dimT;
   stepRopes(G.R,E,G.px,G.won?null:G.cross.hit,dt,tension,G.calm);
+  if(G.ghost&&!G.won)drawGhost(g);
   if(glow>0)drawRopes(g,G.R,E,LW,glow,G.fw,G.dim);
   else drawRopesCached(g,G.R,E,LW,G.fw,G.dim);
   if(!G.won)drawCrossMarks(g,G.cross.pts,G.fw,G.dim);
@@ -1611,7 +1777,7 @@ function drawTitle(dt){
 
 /* ================= screens ================= */
 function show(name){
-  state.screen=name;AudioSys.duck(false);
+  state.screen=name;closeStar();AudioSys.duck(false);
   document.querySelectorAll('.screen').forEach(el=>{if(el.id!=='s-'+name){el.classList.remove('on','vis');}});
   const el=$('#s-'+name);el.classList.add('on');requestAnimationFrame(()=>el.classList.add('vis'));
   if(name!=='game'){hideCard();cv.style.cursor='default';}
@@ -1641,6 +1807,10 @@ function renderSelect(){
 function renderBook(){
   const n=solvedCount();$('#book-cnt').textContent='已记 '+n+' / 120';
   let h='<p class="intro">每理顺一段红线，月老就在这里记下一笔。</p>';
+  const ne=CONS.filter(c=>save.eggs[c.id]).length;
+  h+='<h4>星象图鉴<small>每章第十段藏着一个星象 · '+ne+'/'+CONS.length+'</small></h4><div class="cons-grid">';
+  CONS.forEach((c,k)=>{const ok=!!save.eggs[c.id];h+='<div class="cons-item'+(ok?'':' lock')+'" data-k="'+k+'">'+(ok?'<canvas width="320" height="200"></canvas>'+c.name:'<canvas width="320" height="200"></canvas>'+CH[c.ch].name+' · 第十段 · ？')+'</div>';});
+  h+='</div>';
   CH.forEach((c,k)=>{
     let cnt=0;for(let i=k*PER_CH;i<(k+1)*PER_CH;i++)if(save.solved[i])cnt++;
     h+='<h4>'+c.name+'<small>'+c.sub+' · '+cnt+'/20</small></h4>';
@@ -1650,6 +1820,9 @@ function renderBook(){
     }
   });
   $('#book').innerHTML=h;
+  document.querySelectorAll('#book .cons-item').forEach(el=>{const c=CONS[+el.dataset.k],cv2=el.querySelector('canvas');
+    if(save.eggs[c.id]){drawStarChart(cv2,c,true);el.addEventListener('click',()=>{uiTick();openStar(c);});}
+    else{const g2=cv2.getContext('2d');g2.fillStyle='#0b0f2c';g2.fillRect(0,0,320,200);g2.fillStyle='rgba(243,228,196,.35)';g2.font="64px 'Noto Serif SC',serif";g2.textAlign='center';g2.textBaseline='middle';g2.fillText('？',160,104);}});
 }
 function showCard(){
   const L=G.L,i=L.i;
@@ -1660,6 +1833,10 @@ function showCard(){
   $('#c-story').textContent=STORIES[i];
   const allDone=solvedCount()>=LEVEL_COUNT;
   $('#c-fin').style.display=(i===LEVEL_COUNT-1&&allDone)?'':'none';
+  const eg=$('#c-egg');
+  if(G.egg&&G.egg.ok){eg.innerHTML='<button class="eggbtn" id="c-star">✦ 解锁星象：<b>'+G.egg.c.name+'</b> · 看星图</button>';eg.style.display='';$('#c-star').addEventListener('click',()=>{uiTick();openStar(G.egg.c);});}
+  else if(G.egg){eg.innerHTML='<p class="egghint">✦ 这段红线藏着天上的一个星象。点“再理一次”，淡淡的星位会浮现出来——把线结摆回去试试。</p>';eg.style.display='';}
+  else{eg.innerHTML='';eg.style.display='none';}
   const nb=$('#c-next');
   if(i<LEVEL_COUNT-1){nb.textContent='下一段';nb.dataset.act='next';}else{nb.textContent='翻开姻缘簿';nb.dataset.act='book';}
   $('#card').classList.add('on');
@@ -1681,11 +1858,13 @@ $('#g-undo').addEventListener('click',()=>undo());
 $('#g-hint').addEventListener('click',()=>hint());
 $('#c-next').addEventListener('click',e=>{uiTick();if(e.currentTarget.dataset.act==='book'){state.selCh=5;show('book');}else startLevel(G.i+1);});
 $('#c-again').addEventListener('click',()=>{uiTick();startLevel(G.i);});
+$('#sb-close').addEventListener('click',()=>{uiTick();closeStar();});
+$('#starbox').addEventListener('click',e=>{if(e.target.id==='starbox')closeStar();});
 $('#c-sel').addEventListener('click',()=>{uiTick();state.selCh=G.L.ch;show('select');});
 function setMuteIcon(){$('#mw').style.display=save.muted?'none':'';$('#mx').style.display=save.muted?'':'none';$('#mute').setAttribute('aria-label',save.muted?'打开声音':'静音');$('#mute').setAttribute('aria-pressed',save.muted?'true':'false');}
 $('#mute').addEventListener('click',()=>{save.muted=!save.muted;persist();setMuteIcon();AudioSys.ensure();AudioSys.setMuted(save.muted);if(!save.muted)AudioSys.pluck(9,.2);});
 document.addEventListener('pointerdown',()=>AudioSys.ensure(),true);
-document.addEventListener('keydown',e=>{AudioSys.ensure();if(e.key==='Escape'){if(state.screen==='game')$('#g-back').click();else if(state.screen!=='title')show('title');return;}
+document.addEventListener('keydown',e=>{AudioSys.ensure();if(e.key==='Escape'&&$('#starbox').classList.contains('on')){closeStar();return;}if(e.key==='Escape'){if(state.screen==='game')$('#g-back').click();else if(state.screen!=='title')show('title');return;}
   if(state.screen!=='game'||!G||$('#card').classList.contains('on')||e.altKey)return;
   const key=e.key.toLowerCase();
   if(key==='z'){e.preventDefault();undo();}
