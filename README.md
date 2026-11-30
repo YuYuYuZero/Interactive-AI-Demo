@@ -7,7 +7,7 @@
 | 分类 | 游戏 | 风格 | 链接 |
 |---|---|---|---|
 | 休闲解谜 | 锔 · 碎瓷重圆 | 大漆暗金 · 博物馆展柜 | [kintsugi](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/kintsugi.html) |
-| 休闲解谜 | 月下红线 | 剪纸 · 靛蓝夜空 · 古筝配乐 | [red-thread](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/red-thread.html) |
+| 休闲解谜 | 月下红线 | 剪纸 · 靛蓝夜空 · 古筝配乐 · 中英双语 | [red-thread](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/red-thread.html) |
 | 休闲解谜 | 中国色 · 调色铺 | 宣纸水彩 · 明亮通透 | [color-shop](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/color-shop.html) |
 | 休闲解谜 | 雨落青瓦 | 江南水墨 · 青灰雨雾 | [rain-tiles](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/rain-tiles.html) |
 | 休闲解谜 | 灯会 · 光路 | 国潮夜市 · 酒红暖金 | [lantern-light](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/lantern-light.html) |

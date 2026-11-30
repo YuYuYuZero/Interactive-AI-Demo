@@ -8,7 +8,7 @@
 <meta name="description" content="替月老理红线：拖动线结，让所有红线不再交叉。120 段小故事，收进姻缘簿。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&family=ZCOOL+XiaoWei&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:dark;
@@ -50,6 +50,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .icon-btn svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .btn:focus-visible,.icon-btn:focus-visible,.tab:focus-visible,.lv:focus-visible{outline:2px solid #ffd88a;outline-offset:3px}
 #mute{position:fixed;top:calc(var(--st) + 10px);right:12px;z-index:40}
+#lang{position:fixed;top:calc(var(--st) + 10px);right:64px;z-index:40;font-family:var(--fb);font-size:14px;font-weight:600;color:var(--gold);letter-spacing:0}
+#lang span{opacity:.45;font-weight:400}#lang b{font-weight:600}
 
 /* ---------- title ---------- */
 #s-title{justify-content:flex-end;padding:0 20px calc(var(--sb) + 5vh);text-align:center;pointer-events:none}
@@ -62,7 +64,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 
 /* ---------- select / book ---------- */
 #s-select,#s-book{padding:calc(var(--st) + 10px) 16px calc(var(--sb) + 24px);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:linear-gradient(rgba(6,8,26,.6),rgba(6,8,26,.25) 34%,rgba(6,8,26,.55))}
-.bar{width:100%;max-width:720px;display:flex;align-items:center;gap:12px;min-height:48px;padding-right:56px;flex:none}
+.bar{width:100%;max-width:720px;display:flex;align-items:center;gap:12px;min-height:48px;padding-right:108px;flex:none}
 .bar h2{font-family:var(--fh);font-weight:400;font-size:26px;margin:0;letter-spacing:.14em;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 .bar .cnt{margin-left:auto;font-size:13px;color:var(--ink2);white-space:nowrap}
 .tabs{display:flex;gap:6px;width:100%;max-width:720px;overflow-x:auto;padding:12px 2px 8px;scrollbar-width:none;flex:none;touch-action:pan-x pan-y}
@@ -100,11 +102,11 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 
 /* ---------- game hud ---------- */
 #s-game{pointer-events:none}
-.hud{position:absolute;top:calc(var(--st) + 10px);left:12px;right:64px;display:flex;align-items:center;gap:10px}
+.hud{position:absolute;top:calc(var(--st) + 10px);left:12px;right:116px;display:flex;align-items:center;gap:10px}
 .hud > *{pointer-events:auto}
 .hud-title{flex:1;min-width:0;text-align:center;pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,.7)}
 .hud-title b{display:block;font-family:var(--fh);font-weight:400;font-size:21px;letter-spacing:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hud-title small{font-size:12px;color:var(--ink2);white-space:nowrap}
+.hud-title small{display:block;font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill{position:absolute;top:calc(var(--st) + 62px);left:50%;transform:translateX(-50%);padding:5px 20px 9px;border-radius:999px;background:rgba(8,10,30,.62);text-align:center;border:1px solid rgba(230,182,92,.35);font-size:15px;white-space:nowrap;letter-spacing:.08em;transition:background .35s,color .35s,border-color .35s}
 .pill b{display:inline-block;min-width:1.1em;color:#ffb08a;font-weight:400;font-size:24px;line-height:1.1;margin:0 6px;font-family:var(--fh);vertical-align:-2px}
 .pill .pbar{position:absolute;left:18px;right:18px;bottom:4px;height:2px;border-radius:2px;background:rgba(230,182,92,.18);overflow:hidden}
@@ -163,6 +165,33 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .toast i{font-style:normal;color:#9a1b1f;font-weight:700}
 
 @media (max-height:620px){ .logo{font-size:clamp(48px,11vh,90px)} .btn.big{padding:10px 40px} }
+@media (max-width:520px){ .hud{gap:8px} .hud-title b{font-size:18px;letter-spacing:.05em} }
+
+/* ---------- English ---------- */
+html[lang=en]{--fh:"Cormorant Garamond","Noto Serif SC",Georgia,serif;--fb:"Noto Serif",Georgia,"Noto Serif SC","Times New Roman",serif}
+html[lang=en] .btn{letter-spacing:.04em;font-weight:600}
+html[lang=en] .btn.big{letter-spacing:.08em}
+html[lang=en] .btn.sm{letter-spacing:.03em}
+html[lang=en] .sub{letter-spacing:.06em;font-size:15px;max-width:min(92vw,520px);line-height:1.7}
+html[lang=en] .en-title{display:block}
+html[lang=en] .bar h2,html[lang=en] .card h3,html[lang=en] .ch-info h3,html[lang=en] .starcard h3,html[lang=en] .hud-title b{letter-spacing:.03em;font-weight:600}
+html[lang=en] .tab{font-size:16px;font-weight:600}
+html[lang=en] .story{text-indent:0;text-align:left;font-size:17px;line-height:1.75}
+html[lang=en] .entry{font-size:15px;line-height:1.65}
+html[lang=en] .fin{letter-spacing:.02em;font-weight:600}
+html[lang=en] .starcard .tag{letter-spacing:.1em}
+html[lang=en] .starcard ul{line-height:1.7;font-size:14px}
+html[lang=en] .pill{letter-spacing:.02em}
+html[lang=en] body,html[lang=en] button{font-variant-numeric:lining-nums}
+html[lang=en] .eggbtn{display:inline-block;line-height:1.5;max-width:100%}
+html[lang=en] .book h4{font-weight:600;flex-wrap:wrap;row-gap:0}
+html[lang=en] .card h3{padding:0 44px}
+@media (max-width:520px){
+  html[lang=en] .bar h2{font-size:22px;white-space:nowrap}
+  html[lang=en] .bar .cnt{white-space:normal;text-align:right;line-height:1.3;font-size:12px}
+  html[lang=en] .hud-title b{font-size:19px}
+}
+.en-title{display:none;margin:-2px 0 0;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(20px,4.4vw,30px);letter-spacing:.08em;color:#f3dcb0;text-shadow:0 2px 10px rgba(0,0,0,.7)}
 @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
 </style>
 </head>
@@ -170,6 +199,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 <canvas id="c" aria-label="月下红线游戏画面"></canvas>
 <div id="safe"></div>
 
+<button id="lang" class="icon-btn" aria-label="Switch to English" title="中文 / English"><b>EN</b></button>
 <button id="mute" class="icon-btn" aria-label="静音" title="声音">
   <svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><g id="mw"><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></g><g id="mx" style="display:none"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg>
 </button>
@@ -177,7 +207,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 <section id="s-title" class="screen">
   <div class="wrap">
     <h1 class="logo">月下红线<i class="seal">月老</i></h1>
-    <p class="sub">替月老，理一理人间缠住的红线</p>
+    <p class="en-title">Red Thread Under the Moon</p>
+    <p class="sub" id="t-sub">替月老，理一理人间缠住的红线</p>
     <div class="row"><button class="btn big" id="b-start">去解开</button></div>
     <div class="row"><button class="btn ghost sm" id="b-select">选择章节</button><button class="btn ghost sm" id="b-book">姻缘簿</button></div>
     <p class="prog" id="t-prog"></p>
@@ -187,7 +218,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 <section id="s-select" class="screen">
   <header class="bar">
     <button class="icon-btn" id="sel-back" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <h2>选择红线</h2><span class="cnt" id="sel-cnt"></span>
+    <h2 id="sel-h">选择红线</h2><span class="cnt" id="sel-cnt"></span>
   </header>
   <nav class="tabs" id="tabs"></nav>
   <div class="ch-info" id="ch-info"></div>
@@ -197,7 +228,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 <section id="s-book" class="screen">
   <header class="bar">
     <button class="icon-btn" id="book-back" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <h2>姻缘簿</h2><span class="cnt" id="book-cnt"></span>
+    <h2 id="book-h">姻缘簿</h2><span class="cnt" id="book-cnt"></span>
   </header>
   <div class="book paper" id="book"></div>
 </section>
@@ -439,6 +470,44 @@ const CONS=[
         '由于地轴缓慢摆动（岁差），北极星并不是永远不变的：约三千年前，离北天极更近的是“北极二”，古人称它为“帝星”。',
         '除夕守岁，不管走得多远，抬头找到它，就找到了回家的方向。']}
 ];
+const CONS_EN={
+ beidou:{name:'The Big Dipper',west:'北斗七星 · in Ursa Major',season:'Lantern Festival · First Month',
+  sn:['Dubhe','Merak','Phecda','Megrez','Alioth','Mizar','Alkaid'],
+  know:['The Big Dipper is part of Ursa Major. From bowl to handle, Chinese astronomy calls its stars Tianshu, Tianxuan, Tianji, Tianquan, Yuheng, Kaiyang and Yaoguang (Dubhe, Merak, Phecda, Megrez, Alioth, Mizar, Alkaid).',
+        'Extend the line from Merak through Dubhe about five times and you reach Polaris — the classic way to find the North Star.',
+        'The ancient text <i>Heguanzi</i> says: “When the handle points east, it is spring everywhere; south, summer; west, autumn; north, winter.” People told the seasons by where the handle pointed.',
+        'Right beside Mizar sits a faint star, Alcor — “Fu”, the Helper. Being able to see it was a traditional test of good eyesight.']},
+ triangle:{name:'The Summer Triangle',west:'夏季大三角 · Lyra · Aquila · Cygnus',season:'Qixi · Midsummer',
+  sn:['Vega','Altair','Deneb','Sadr','','Albireo'],
+  know:['Vega (the Weaver Girl, α Lyrae), Altair (the Cowherd, α Aquilae) and Deneb (α Cygni) form the Summer Triangle, the most striking pattern of summer nights.',
+        'The Cowherd and the Weaver Girl gaze at each other across the Milky Way, about 16 light-years apart — even a message at the speed of light would take over thirty years to go there and back.',
+        'Across the triangle lies Cygnus, which ancient Chinese astronomers called Tianjin, “the Ford of Heaven”: a crossing over the River of Stars, like a bridge.',
+        'On evenings around Qixi, look up near the zenith — the brightest star there is Vega.']},
+ square:{name:'The Great Square of Pegasus',west:'秋季四边形 · Pegasus · Andromeda',season:'Mid-Autumn · Autumn Nights',
+  sn:['Markab','Scheat','Algenib','Alpheratz','δ And','Mirach','Almach'],
+  know:['Three stars of Pegasus and Alpheratz of Andromeda frame a great square — the starting point for finding your way around the autumn sky.',
+        'It matches the lunar mansions Shi (Encampment) and Bi (Wall), together called Yingshi. When Yingshi stood high in the south at dusk, the harvest was in and it was the season to build houses — as the <i>Book of Songs</i> records.',
+        'The chain of stars running east from one corner belongs to Andromeda; the faint smudge beside it is the Andromeda Galaxy, about 2.5 million light-years away — one of the most distant things the naked eye can see.']},
+ cassiopeia:{name:'Cassiopeia',west:'仙后座 · Wangliang & Gedao',season:'Double Ninth · Late Autumn',
+  sn:['Caph','Schedar','γ Cas','Ruchbah','Segin'],
+  know:['The five bright stars of Cassiopeia form a “W” (an “M” at other hours) and stay in the northern sky all year round.',
+        'In ancient China they belonged to Wangliang and Gedao. Wangliang was the finest charioteer of the Spring and Autumn period, and the star Ce (γ Cas) is the whip in his hand.',
+        'Cassiopeia and the Big Dipper sit on opposite sides of Polaris: on autumn nights when the Dipper hangs low, Cassiopeia leads you to the North Star.']},
+ orion:{name:'Orion (Shen)',west:'参宿 · Orion',season:'Winter Solstice · Cold Nights',
+  sn:['Meissa','Betelgeuse','Bellatrix','Alnitak','Mintaka','Saiph','Rigel'],
+  know:['Orion is the grandest constellation of winter nights; ancient China called it Shen. Its neat three-star belt (only the two end stars appear here, so the knots have room) is the “Three Stars” of the folk blessing “may the three stars shine on you”.',
+        'Betelgeuse at upper left is a red supergiant, Rigel at lower right a blue-white supergiant — a vivid contrast in color.',
+        'Du Fu wrote: “In life we seldom meet, like Shen and Shang.” Shen rises on winter nights after Shang (in Scorpius) has set — one appears as the other vanishes.',
+        'Around the Winter Solstice, Orion stays up almost all night.']},
+ polaris:{name:'The Little Dipper & Polaris',west:'小北斗与北极星 · Ursa Minor',season:'New Year’s Eve · Seeing the Year Out',
+  sn:['Polaris','','','','Kochab','Pherkad',''],
+  know:['The seven stars of Ursa Minor form the “Little Dipper”; Polaris, at the tip of its handle, is today’s North Star.',
+        'Polaris lies almost exactly above Earth’s northern axis and barely moves all night while every other star circles it. Travelers and sailors relied on it to find north.',
+        'Because Earth’s axis slowly wobbles (precession), the pole star changes: about three thousand years ago Kochab was closer to the celestial pole, and the ancients called it the Emperor Star.',
+        'On New Year’s Eve, however far away you are, find it overhead and you have found the way home.']}
+};
+const cL=c=>LANG==='en'?CONS_EN[c.id]:c;
+const starName=(c,k)=>LANG==='en'?CONS_EN[c.id].sn[k]:c.stars[k][0];
 CONS.forEach(c=>{c.lv=c.ch*PER_CH+9;});
 const consAt=i=>CONS.find(c=>c.lv===i)||null;
 /* 以星象中心做日心投影（gnomonic），画面上东在左、北在上，和仰望星空时一致 */
@@ -520,6 +589,15 @@ const CH=[
  {name:'冬至',sub:'长夜围炉',top:'#050c22',mid:'#10244a',bot:'#2a466e',glow:'rgba(160,200,255,0.18)',far:'#1c3058',water:'#0b1a36',sil:'#050a1b',sil2:'#0f1c34',moon:{x:.8,y:.16,r:.055,cut:.55},deco:'snow',desc:'一年里最长的夜。'},
  {name:'除夕',sub:'岁岁同归',top:'#080620',mid:'#1c1240',bot:'#45193e',glow:'rgba(255,90,70,0.26)',far:'#24163f',water:'#110c2c',sil:'#070514',sil2:'#170d26',moon:null,deco:'firework',desc:'无月的夜，有人在等你回家。'}
 ];
+const CH_EN=[
+ {name:'Lantern Festival',tab:'Lantern',sub:'First Meeting at the Lantern Fair',desc:'The fifteenth night of the first month; lanterns fill the city.'},
+ {name:'Qixi',tab:'Qixi',sub:'Across the River of Stars',desc:'One night a year on the magpie bridge; the Milky Way shines bright.'},
+ {name:'Mid-Autumn',tab:'Mid-Autumn',sub:'Full Moon, Family Whole',desc:'The roundest moon of the year.',feat:'New: golden knots'},
+ {name:'Double Ninth',tab:'Double Ninth',sub:'Climbing High, Gray-Haired Together',desc:'The chrysanthemums bloom, and we have grown old.',feat:'New: double threads'},
+ {name:'Winter Solstice',tab:'Solstice',sub:'A Long Night by the Stove',desc:'The longest night of the year.'},
+ {name:'New Year’s Eve',tab:'New Year',sub:'Home Together, Year after Year',desc:'A moonless night — someone is waiting for you to come home.'}
+];
+const chL=k=>LANG==='en'?CH_EN[k]:CH[k];
 const STORIES=[
 '他每天在 7 路公交上给她让座，让了三年。',
 '她借走他一把伞，第二天还回来时，伞柄上缠了一圈红绳。',
@@ -647,6 +725,134 @@ const STORIES=[
 '零点的钟声里，他们在拥挤的广场上走散了，又在同一盏路灯下找到了彼此。',
 '除夕夜，他们把门把手上那根系了十年的红绳解下来，又一起系上了一根新的。'
 ];
+const STORIES_EN=[
+'For three years, he gave up his seat to her on the No. 7 bus. Every single day.',
+'She borrowed his umbrella. When she brought it back the next day, a loop of red string was tied around the handle.',
+'At the lantern fair, a rabbit lantern was blown loose. Two hands reached out at once and caught it together.',
+'Every library book he borrowed had her name on the card — always on the line just above his.',
+'At the noodle shop downstairs she always ordered hers without scallions. The owner remembered that, and remembered the person who always sat across from her.',
+'He didn’t solve a single lantern riddle. She quietly slipped the sugar figurine she had won into his hand.',
+'They stood in line at the same print shop, printing résumés for the same company. They became colleagues — and then more than colleagues.',
+'The day she moved in, the neighbor who helped carry her fridge also fixed her doorbell. After that, it rang often.',
+'He practiced guitar all winter just to play one song in tune on her birthday. He was still off-key.',
+'They jogged along the river at 6:30 every morning for a month before the first words were spoken: “Your shoelace is untied.”',
+'Her tangyuan always split open in the pot. He said the broken ones soak up the most flavor.',
+'She sent a message to the wrong person. He replied in earnest. That conversation never stopped.',
+'In the study hall her eraser rolled to his feet. When he gave it back, it had a smiley face on it.',
+'She lingered at the lantern stall for ages but couldn’t bring herself to buy one. The next Lantern Festival, he was waiting downstairs, holding that very lantern.',
+'Delivering food on rainy days, he always carried a spare raincoat and tucked it into the basket of the girl from his station.',
+'Someone kept quietly topping up the food she left for the stray cats. One night, she waited up and caught him.',
+'The first time he visited her family, he was so nervous he ate every last sweet dumpling in his bowl. Her mother laughed and gave him another.',
+'A note began to appear in the basket of the shared bike she rode every day: “Sunny again tomorrow.”',
+'They had waited at the same crosswalk countless times. That day the light turned green and he didn’t go — he turned and asked her where to find good tangyuan nearby.',
+'As the lantern fair let out, she turned around in the crowd and saw him holding up the glove she had lost.',
+
+'For two long-distance years they looked up at the same star at ten every night. Later they found out it wasn’t the same star.',
+'She hated the heat, so he fitted a secondhand fan into the window of their rented room. It hummed as it spun; she said it sounded like summer singing.',
+'Every summer, he scoops the very middle of the watermelon out for her.',
+'She gets carsick, so he memorized every gas station on the road to her hometown where they could stop.',
+'On graduation day they traded two train tickets to different cities for two to the same one.',
+'At the night market they crouched for half an hour without catching a single goldfish. The owner gave them the smallest one. It lived for six years.',
+'He went up to bring in her laundry from the roof. Halfway through it began to rain, and the two of them watched the whole shower from the stairwell.',
+'Their video calls kept freezing, so she wrote what she wanted to say on paper and held it up to the camera, one sheet at a time.',
+'He rode a slow green train for fourteen hours to have one birthday dinner with her, and rode back early the next morning.',
+'She said she had never seen fireflies, so he took her to the rice fields of his hometown. That summer, there were so many.',
+'After a fight neither would speak — until the ice-pop seller’s loudspeaker sounded downstairs and they both went down at the same moment.',
+'In the pocket of his old coat she found a ticket stub from ten years ago: the movie of their first date.',
+'He tried to make the cold noodles of her hometown and put in far too much vinegar. She finished them and said they tasted just like home.',
+'At the observatory open day he queued for two hours, then gave his place at the telescope to her.',
+'On her first night away on business, she found a box of motion-sickness patches in her suitcase, and a note: “Text me when you get there.”',
+'Neither of them could swim. They stood by the sea all afternoon and only let the waves reach their ankles.',
+'Before leaving the house he always pats his pockets: keys, phone, and the hair tie she left at his place.',
+'She printed out all their chats and bound them into a thick book titled <i>Nonsense</i>.',
+'One summer night the power went out. They spread a mat on the roof, and by the seventh shooting star she had fallen asleep.',
+'They promised that every Qixi, however busy, they would share a bowl of cold jelly at the end of the alley. This year is the ninth.',
+
+'He doesn’t like mooncakes, but every year he saves the five-nut one for her — she really does love five-nut.',
+'The first Mid-Autumn she spent with his family, his grandma pressed a red envelope into her hand, along with a handful of peeled chestnuts.',
+'Mid-Autumn in two cities: he said his moon was rounder; she said that was only because it wasn’t raining there.',
+'She made dumplings in the kitchen while he spent the whole evening assembling a bookshelf in the living room. Three screws were left over.',
+'He tended the osmanthus on the balcony for five years. Every Mid-Autumn it bloomed just in time.',
+'Their first home was eighteen square meters. On Mid-Autumn night they moved the little table to the window — just room for two bowls of noodles and one moon.',
+'The first mooncake she baked cracked into four pieces. He said perfect: two each.',
+'Every Mid-Autumn he calls her father, and they talk about fishing for twenty minutes.',
+'She stuck his childhood photo on the fridge, and smiles at it every time she opens the door.',
+'At the first dinner between the two families, both fathers brought their own homemade liquor. By the end of the night, neither had outdrunk the other.',
+'He waited three hours outside the tower where she was working late. The mooncake in his hands had gone a little soft.',
+'She taught him to write his name with a brush. He filled a whole sheet; only the last one was right.',
+'Their dog is called Mooncake. They found him at the gate of their building one Mid-Autumn.',
+'When he peels a pomelo he keeps the rind in one piece, to make her a little pomelo lantern.',
+'When she was ill, he learned to make congee. From burnt pot to just right took him four days.',
+'At a used-book stall they found a poetry collection inscribed by a stranger, “For Lan.” They put it in the very middle of their shelf.',
+'She is afraid of the dark, so he put a motion-sensor light in the hallway. On nights he is away, the light says “welcome home” for him.',
+'He never remembers anniversaries, but he remembers every single thing she ever said she wanted to eat.',
+'Her mother-in-law handed her a wok she had used for thirty years: “He loves anything cooked in this one.”',
+'On Mid-Autumn night three generations crowded around a small round table, and beneath it he quietly squeezed her hand.',
+
+'Forty years married, and every morning he cleans her reading glasses and sets them on that day’s newspaper.',
+'Her memory keeps slipping, yet she has never once forgotten that he takes his tea without sugar.',
+'Every Double Ninth he used to carry her up the hill behind the house. This year he couldn’t, so they sat at the foot of the hill all afternoon.',
+'The old couple dance in the park every evening. He steps on her feet. He has for twenty years.',
+'His handwriting grows shakier, but every day he still writes the shopping list and leaves it on her shoe cabinet.',
+'She sewed on buttons all her life. When her hands began to tremble, he took over threading the needle, and she kept on sewing.',
+'Their wedding photo is black and white. At seventy they had a color one taken; he still didn’t know where to put his hands.',
+'Every year when the chrysanthemums bloom, he cuts one and puts it in the glass jar by her bed.',
+'His hearing went, so she learned to tap his shoulder before she speaks.',
+'They joined the same calligraphy class for seniors. He wrote “Longevity,” she wrote “Blessing,” and the two hang side by side in the living room.',
+'He pedals her to the market on his tricycle every day. The bell broke, so he rings it himself: “Ding-ding!”',
+'She always complained that his snoring kept her up. The nights he was in hospital, she couldn’t sleep at all.',
+'They argued their whole lives about who washes the dishes. Then they bought a dishwasher, and started arguing about who loads it.',
+'He grows her favorite jasmine on the balcony, and before watering it, always asks her: “Did we water it today?”',
+'She ran a loom at the textile mill; he fixed the machines. Their first words: “Number three’s stopped again.”',
+'When their grandson asked how they met, they told two different versions and argued about it all evening.',
+'After dinner he peels an orange: half for her, and the other half saved for tomorrow — for her, too.',
+'The sleeves of the sweaters she knits are always too long, so he rolls up the cuffs. He has for decades.',
+'Forty years on the same bus route. The drivers have changed many times; he still gives her the window seat.',
+'Climbing on Double Ninth, she couldn’t go any further. He said, “Then we’ll watch from here. It’s high enough.”',
+
+'The first dumplings he ever made were each more lopsided than the last, and they all burst in the pot. She said that was fine — dumpling soup.',
+'Her hands and feet are always cold, so he got into the habit of getting into bed first to warm it.',
+'The first scarf she knitted him had uneven ends. He has worn it in the photos of every year since.',
+'The day it snowed they built a lopsided snowman downstairs. The next morning it was wearing a hat from a neighbor.',
+'There were no streetlights on her way home from the night shift, so he cycled to the corner to meet her at eleven every night, for two winters.',
+'Before the heating came on, he would slip a hot-water bottle into her side of the bed ahead of time.',
+'On winter mornings he always goes down early to scrape the frost off her car windows.',
+'She broke a roasted sweet potato in two and gave him the bigger half; he broke the bigger half again and gave her half.',
+'He bought hot soy milk at the shop by her office every day, until the clerk just asked, “Two cups again?”',
+'She lost a glove, so he gave her one of his. Each wore one, and their other hands shared a single pocket.',
+'The winter she stayed at the hospital with her father, the family at the next bed fetched an extra flask of hot water every day and left it by her.',
+'They got lost in the snow and walked two hours to find the guesthouse. Now they walk that road again every year.',
+'His cooking is always too salty, so she serves a bowl of plain congee beside every dish.',
+'Her first gift to him was a pair of padded cotton shoes, his name embroidered on the insoles in red thread.',
+'The Winter Solstice night is the longest, so they save up a whole year of things to say and finish them slowly that night.',
+'On the icy road he walked on the outside, saying the whole way: “Step in my footprints.”',
+'She wrote his name on the fogged-up window. Beside it, he wrote “Here.”',
+'The night the heating failed, they shared one quilt and watched three old movies. Neither could remember what any of them was about.',
+'He spent a whole winter fixing an old radio. The day it worked, it was playing her favorite song.',
+'For Winter Solstice dumplings she only eats chive filling, he only eats cabbage. For twenty years the pot has always held two kinds.',
+
+'They take turns spending New Year with each family. This year it is hers, and he started practicing New Year greetings in her dialect a month ahead.',
+'He fought for train tickets for twenty days and got two standing-room tickets. They stood the whole way and fell asleep leaning on each other.',
+'At New Year’s Eve dinner, her father put a piece of fish in his bowl for the first time. He ate it slowly, picking out every bone with great care.',
+'She went to meet him at the station. It was so crowded that she held up a sign with his childhood nickname.',
+'That year they saw the New Year in at a station waiting hall, sharing a bowl of instant noodles. She says it was the warmest New Year’s dinner she ever had.',
+'He always hangs the couplets crooked, so she stands at the stairs calling, “Left a bit — a bit more.” Every year.',
+'The first time they stayed up together on New Year’s Eve, they didn’t make it past eleven, and woke to a rerun of the Spring Festival Gala.',
+'He ate twenty dumplings and still didn’t find the lucky coin, so she quietly slipped the one with the coin into his bowl.',
+'He tucked a red envelope into her coat pocket. When she took it out at home, it said: “For the little one.”',
+'That year he was stuck at the construction site and couldn’t go home. She rode all night with two boxes of dumplings; they were still warm when she arrived.',
+'On New Year’s Eve they watched other people’s fireworks from the roof. All they had bought themselves was one box of sparklers.',
+'Her first New Year at his home, his mother whispered: “He was scared of firecrackers as a boy. He still is.”',
+'They each wrote the other a letter, to be opened on New Year’s Eve ten years later. This year is the tenth.',
+'He taught her mahjong all night. She won every sunflower seed in front of him.',
+'His first New Year’s Eve abroad, she laid out a whole table on video and tasted every dish for him.',
+'Stuck in five hours of holiday traffic on the way home, she peeled oranges in the passenger seat the whole way, and he ate them the whole way.',
+'At the reunion dinner their child raised a cup: “I wish Mom and Dad never fight!” They looked at each other and laughed.',
+'Every New Year’s Eve she gives him a haircut. It’s never a good one, and that is how he has spent one New Year after another.',
+'As midnight struck they lost each other in the crowded square — and found each other again under the same streetlight.',
+'On New Year’s Eve they untied the red string that had hung on their door handle for ten years, and tied on a new one together.'
+];
+const storyL=i=>LANG==='en'?STORIES_EN[i]:STORIES[i];
 const CN_NUM=['零','一','二','三','四','五','六','七','八','九','十'];
 function cnNum(n){if(n<=10)return CN_NUM[n];if(n<20)return '十'+(n%10?CN_NUM[n%10]:'');const t=Math.floor(n/10),u=n%10;if(n<100)return CN_NUM[t]+'十'+(u?CN_NUM[u]:'');return String(n);}
 
@@ -663,8 +869,13 @@ try{const mq=matchMedia('(prefers-reduced-motion: reduce)');reduce=mq.matches;co
 
 /* ================= save ================= */
 const SAVE_KEY='red-thread-v1';
-const save={solved:{},best:{},seen:{},eggs:{},muted:false,last:0};
-try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){if(o.solved&&typeof o.solved==='object')save.solved=o.solved;if(o.best&&typeof o.best==='object')save.best=o.best;if(o.seen&&typeof o.seen==='object')save.seen=o.seen;if(o.eggs&&typeof o.eggs==='object')save.eggs=o.eggs;save.muted=!!o.muted;save.last=o.last|0;}}}catch(e){}
+const save={solved:{},best:{},seen:{},eggs:{},muted:false,last:0,lang:''};
+try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){if(o.solved&&typeof o.solved==='object')save.solved=o.solved;if(o.best&&typeof o.best==='object')save.best=o.best;if(o.seen&&typeof o.seen==='object')save.seen=o.seen;if(o.eggs&&typeof o.eggs==='object')save.eggs=o.eggs;save.muted=!!o.muted;save.last=o.last|0;if(o.lang==='en'||o.lang==='zh')save.lang=o.lang;}}}catch(e){}
+let LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='zh')return q;}catch(e){}
+  if(save.lang==='en'||save.lang==='zh')return save.lang;
+  const nl=(navigator.languages&&navigator.languages[0])||navigator.language||'zh';return /^zh/i.test(nl)?'zh':'en';})();
+const tr=(zh,en)=>LANG==='en'?en:zh;
+const lvName=i=>LANG==='en'?CH_EN[Math.floor(i/PER_CH)].name+' · Thread '+(i%PER_CH+1):CH[Math.floor(i/PER_CH)].name+' · 第'+cnNum(i%PER_CH+1)+'段';
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
 const solvedCount=()=>{let c=0;for(let i=0;i<LEVEL_COUNT;i++)if(save.solved[i])c++;return c;};
 const unlocked=i=>i%PER_CH===0||!!save.solved[i-1]||!!save.solved[i];
@@ -1495,16 +1706,18 @@ function drawStarChart(cv,c,small){
   c.stars.forEach((s,k)=>{const r=Math.max(2.2,7.5-s[3]*1.25)*u*(small?1.6:1),x=P[k].x,y=P[k].y;
     const gg=g.createRadialGradient(x,y,0,x,y,r*4.5);gg.addColorStop(0,'rgba(255,236,200,.75)');gg.addColorStop(1,'rgba(255,236,200,0)');g.fillStyle=gg;g.fillRect(x-r*4.5,y-r*4.5,r*9,r*9);
     g.fillStyle='#fffaf0';g.beginPath();g.arc(x,y,r,0,TAU);g.fill();
-    if(!small&&s[0]){g.font=Math.round(24*u)+"px 'Noto Serif SC',serif";g.fillStyle='rgba(250,230,190,.88)';g.textBaseline='middle';g.fillText(s[0],x+r+10*u,y+12*u);}});
-  if(!small){g.font=Math.round(20*u)+"px 'Noto Serif SC',serif";g.fillStyle='rgba(243,228,196,.45)';g.textBaseline='alphabetic';g.fillText('东',16*u,H/2);g.fillText('北',W/2-10*u,30*u);}
+    const nm=starName(c,k);if(!small&&nm){g.font=Math.round(LANG==='en'?22*u:24*u)+"px 'Noto Serif SC',Georgia,serif";g.fillStyle='rgba(250,230,190,.88)';g.textBaseline='middle';g.fillText(nm,x+r+10*u,y+12*u);}});
+  if(!small){g.font=Math.round(20*u)+"px 'Noto Serif SC',serif";g.fillStyle='rgba(243,228,196,.45)';g.textBaseline='alphabetic';g.fillText(tr('东','E'),16*u,H/2);g.fillText(tr('北','N'),W/2-10*u,30*u);}
 }
 function openStar(c){
-  $('#sb-tag').textContent='✦ 星象彩蛋 · '+c.season;$('#sb-name').textContent=c.name;$('#sb-west').textContent=c.west;
-  $('#sb-know').innerHTML=c.know.map(t=>'<li>'+t+'</li>').join('');
+  curStar=c;const d=cL(c);
+  $('#sb-tag').textContent=tr('✦ 星象彩蛋 · ','✦ Hidden Constellation · ')+d.season;$('#sb-name').textContent=d.name;$('#sb-west').textContent=d.west;
+  $('#sb-know').innerHTML=d.know.map(t=>'<li>'+t+'</li>').join('');
   $('#starbox').classList.add('on');drawStarChart($('#sb-cv'),c,false);
   try{$('#sb-close').focus({preventScroll:true});}catch(e){}
 }
-function closeStar(){$('#starbox').classList.remove('on');}
+let curStar=null;
+function closeStar(){$('#starbox').classList.remove('on');curStar=null;}
 /* 星位：把真实形状按原比例放进棋盘 */
 function consPx(L){return fitPts(L.tpl,rect.x+rect.w/2,rect.y+rect.h/2,rect.w*.76,rect.h*.76);}
 function consErr(L,P){if(!L.auts)L.auts=automorphisms(L.n,L.E);let best=1;for(const pm of L.auts)best=Math.min(best,shapeErr(pm.map(k=>P[k]),L.tpl));return best;}
@@ -1529,15 +1742,18 @@ function startLevel(i){
   save.last=i;persist();
   setBG(L.ch,false);
   show('game');
-  $('#h-title').textContent=CH[L.ch].name+' · 第'+cnNum(i%PER_CH+1)+'段';
-  $('#h-sub').textContent=L.n+' 个线结 · '+L.E.length+' 根红线';
+  hudTitle();
   updateHUD();
   const msgs=[];
-  if(i===0&&!save.seen.intro){msgs.push('拖动线结，让所有红线<i>都不再交叉</i>。<br>左下角可<i>撤销</i>，右下角可<i>提示</i>。');save.seen.intro=1;}
-  if(L.pinned.indexOf(true)>=0&&!save.seen.pin){msgs.push('<i>金色线结</i>被月老钉住了，挪不动——让别的线结绕着它走。');save.seen.pin=1;}
-  if(L.cons&&!save.eggs[L.cons.id])msgs.push(save.solved[i]?'✦ 淡淡的星位已经浮现：把线结摆回去，看看是天上的哪个星象。':'✦ 这一段的线结，对应着天上的一个星象。理顺时，试着摆成它在夜空里的样子。');
-  if(L.E.some(e=>e[2]>1)&&!save.seen.dbl){msgs.push('粗一些的是<i>双股线</i>：和它交叉一次，算两处缠绕。');save.seen.dbl=1;}
+  if(i===0&&!save.seen.intro){msgs.push(tr('拖动线结，让所有红线<i>都不再交叉</i>。<br>左下角可<i>撤销</i>，右下角可<i>提示</i>。','Drag the knots until <i>no red threads cross</i>.<br><i>Undo</i> is bottom-left, <i>hint</i> bottom-right.'));save.seen.intro=1;}
+  if(L.pinned.indexOf(true)>=0&&!save.seen.pin){msgs.push(tr('<i>金色线结</i>被月老钉住了，挪不动——让别的线结绕着它走。','<i>Golden knots</i> are pinned by the Matchmaker and can’t move — route the others around them.'));save.seen.pin=1;}
+  if(L.cons&&!save.eggs[L.cons.id])msgs.push(save.solved[i]?tr('✦ 淡淡的星位已经浮现：把线结摆回去，看看是天上的哪个星象。','✦ Faint star positions have appeared. Put the knots back on them and see which constellation it is.'):tr('✦ 这一段的线结，对应着天上的一个星象。理顺时，试着摆成它在夜空里的样子。','✦ The knots in this thread match a constellation in the sky. As you untangle them, try arranging them the way it looks at night.'));
+  if(L.E.some(e=>e[2]>1)&&!save.seen.dbl){msgs.push(tr('粗一些的是<i>双股线</i>：和它交叉一次，算两处缠绕。','Thicker threads are <i>double threads</i>: crossing one counts as two tangles.'));save.seen.dbl=1;}
   if(msgs.length){persist();toast(msgs.join('<br>'),7000+msgs.length*2000);}
+}
+function hudTitle(){
+  const L=G.L;$('#h-title').textContent=LANG==='en'?'Thread '+(L.i%PER_CH+1):lvName(L.i);
+  $('#h-sub').textContent=tr(L.n+' 个线结 · '+L.E.length+' 根红线',CH_EN[L.ch].tab+' · '+L.n+' knots · '+L.E.length+' threads');
 }
 function toPx(){for(let k=0;k<G.pos.length;k++){G.px[k].x=rect.x+G.pos[k].x*rect.w;G.px[k].y=rect.y+G.pos[k].y*rect.h;}}
 /* 线结压在不相连的红线上：视觉上是缠着的，也算一处缠绕（以前这样也能过关） */
@@ -1572,10 +1788,10 @@ function updateCount(){ // 只在内容真的变化时才写 DOM，拖动时不�
   const t=G.cross.total,key=G.won?'w':t===0?(G.drag?'0d':'0'):String(t);
   if(key===lastCount)return;lastCount=key;
   const el=$('#h-count'),tx=$('#h-txt'),num=$('#h-num');
-  if(G.won)tx.textContent='红线已理顺';
-  else if(t===0)tx.textContent=G.drag?'已无缠绕，松手吧':'已无缠绕';
-  else if(num)num.textContent=t;                     // 只改数字，保留元素以便播放“跳一下”的动画
-  else tx.innerHTML='还剩<b id="h-num">'+t+'</b>处缠绕';
+  if(G.won)tx.textContent=tr('红线已理顺','All threads untangled');
+  else if(t===0)tx.textContent=G.drag?tr('已无缠绕，松手吧','No tangles — let go'):tr('已无缠绕','No tangles');
+  else if(num){num.textContent=t;const u=$('#h-unit');if(u)u.textContent=tr('处缠绕',t===1?'tangle left':'tangles left');}  // 只改数字，保留元素以便播放“跳一下”的动画
+  else tx.innerHTML=tr('还剩<b id="h-num">'+t+'</b><span id="h-unit">处缠绕</span>','<b id="h-num">'+t+'</b><span id="h-unit">'+(t===1?'tangle left':'tangles left')+'</span>');
   el.classList.toggle('done',G.won||t===0);
   $('#h-bar').style.transform='scaleX('+clamp(1-t/Math.max(1,G.L.startCross),0,1).toFixed(3)+')';
 }
@@ -1586,7 +1802,7 @@ function bumpCount(){
 function updateHUD(){
   updateCount();
   const L=G.L,b=save.best[L.i];
-  $('#h-foot').textContent='已挪 '+G.moves+' 步 · ★★★≤'+L.par3+' · ★★≤'+L.par2+(b?' · 最佳 '+b:'');
+  $('#h-foot').textContent=tr('已挪 '+G.moves+' 步 · ★★★≤'+L.par3+' · ★★≤'+L.par2+(b?' · 最佳 '+b:''),'Moves '+G.moves+' · ★★★≤'+L.par3+' · ★★≤'+L.par2+(b?' · Best '+b:''));
   $('#g-undo').disabled=G.won||!G.hist.length;$('#g-hint').disabled=G.won;
 }
 function finishAnim(){if(G&&G.anim){for(let k=0;k<G.pos.length;k++){G.pos[k].x=G.anim.to[k].x;G.pos[k].y=G.anim.to[k].y;}G.anim=null;G.dirty=true;}}
@@ -1781,64 +1997,67 @@ function show(name){
   document.querySelectorAll('.screen').forEach(el=>{if(el.id!=='s-'+name){el.classList.remove('on','vis');}});
   const el=$('#s-'+name);el.classList.add('on');requestAnimationFrame(()=>el.classList.add('vis'));
   if(name!=='game'){hideCard();cv.style.cursor='default';}
-  if(name==='title'){setBG(2,true);const n=solvedCount();$('#t-prog').textContent=n?('已理顺 '+n+' / 120 段红线'):'';$('#b-start').textContent=n>=LEVEL_COUNT?'再看姻缘簿':'去解开';}
+  if(name==='title'){setBG(2,true);const n=solvedCount();$('#t-prog').textContent=n?tr('已理顺 '+n+' / 120 段红线',n+' / 120 threads untangled'):'';$('#b-start').textContent=n>=LEVEL_COUNT?tr('再看姻缘簿','Open the Book'):tr('去解开','Begin');}
   if(name==='select'){renderSelect();}
   if(name==='book'){renderBook();setBG(state.selCh,false);el.scrollTop=0;}
 }
 function renderSelect(){
   const ch=state.selCh;setBG(ch,false);
-  $('#sel-cnt').textContent='已理顺 '+solvedCount()+' / 120';
+  $('#sel-cnt').textContent=tr('已理顺 ','Untangled ')+solvedCount()+' / 120';
   const tabs=$('#tabs');tabs.innerHTML='';
   CH.forEach((c,k)=>{let n=0;for(let i=k*PER_CH;i<(k+1)*PER_CH;i++)if(save.solved[i])n++;
-    const b=document.createElement('button');b.className='tab'+(k===ch?' on':'');b.innerHTML=c.name+'<small>'+n+'/20</small>';b.setAttribute('aria-label',c.name+' 已解 '+n+' 段');
+    const b=document.createElement('button');b.className='tab'+(k===ch?' on':'');const cn=LANG==='en'?CH_EN[k].tab:c.name;b.innerHTML=cn+'<small>'+n+'/20</small>';b.setAttribute('aria-label',tr(c.name+' 已解 '+n+' 段',CH_EN[k].name+', '+n+' solved'));
     b.addEventListener('click',()=>{uiTick();state.selCh=k;renderSelect();});tabs.appendChild(b);});
-  const C=CH[ch];
+  const C=chL(ch);
   $('#ch-info').innerHTML='<h3>'+C.name+'</h3><p>'+C.sub+' · '+C.desc+'</p>'+(C.feat?'<span class="new">'+C.feat+'</span>':'');
   const grid=$('#grid');grid.innerHTML='';const nx=nextUnsolved();
   for(let i=ch*PER_CH;i<(ch+1)*PER_CH;i++){
     const b=document.createElement('button'),st=save.solved[i]||0,ok=unlocked(i);
     b.className='lv'+(ok?'':' lock')+(i===nx?' next':'');
     b.innerHTML=(i%PER_CH+1)+'<span class="stars">'+[0,1,2].map(s=>'<i class="star'+(s<st?'':' off')+'"></i>').join('')+'</span>';
-    b.setAttribute('aria-label','第 '+(i%PER_CH+1)+' 段'+(ok?(st?'，'+st+' 星':''):'，未解锁'));
+    b.setAttribute('aria-label',tr('第 '+(i%PER_CH+1)+' 段'+(ok?(st?'，'+st+' 星':''):'，未解锁'),'Thread '+(i%PER_CH+1)+(ok?(st?', '+st+' stars':''):', locked')));
     if(ok)b.addEventListener('click',()=>{uiTick();startLevel(i);});else b.disabled=true;
     grid.appendChild(b);
   }
 }
 function renderBook(){
-  const n=solvedCount();$('#book-cnt').textContent='已记 '+n+' / 120';
-  let h='<p class="intro">每理顺一段红线，月老就在这里记下一笔。</p>';
+  const n=solvedCount();$('#book-cnt').textContent=tr('已记 ','Recorded ')+n+' / 120';
+  let h='<p class="intro">'+tr('每理顺一段红线，月老就在这里记下一笔。','Each time you untangle a thread, the Matchmaker writes it down here.')+'</p>';
   const ne=CONS.filter(c=>save.eggs[c.id]).length;
-  h+='<h4>星象图鉴<small>每章第十段藏着一个星象 · '+ne+'/'+CONS.length+'</small></h4><div class="cons-grid">';
-  CONS.forEach((c,k)=>{const ok=!!save.eggs[c.id];h+='<div class="cons-item'+(ok?'':' lock')+'" data-k="'+k+'">'+(ok?'<canvas width="320" height="200"></canvas>'+c.name:'<canvas width="320" height="200"></canvas>'+CH[c.ch].name+' · 第十段 · ？')+'</div>';});
+  h+='<h4>'+tr('星象图鉴','Star Atlas')+'<small>'+tr('每章第十段藏着一个星象','Thread 10 of each chapter hides a constellation')+' · '+ne+'/'+CONS.length+'</small></h4><div class="cons-grid">';
+  CONS.forEach((c,k)=>{const ok=!!save.eggs[c.id];h+='<div class="cons-item'+(ok?'':' lock')+'" data-k="'+k+'">'+(ok?'<canvas width="320" height="200"></canvas>'+cL(c).name:'<canvas width="320" height="200"></canvas>'+tr(CH[c.ch].name+' · 第十段 · ？',CH_EN[c.ch].tab+' · #10 · ?'))+'</div>';});
   h+='</div>';
   CH.forEach((c,k)=>{
     let cnt=0;for(let i=k*PER_CH;i<(k+1)*PER_CH;i++)if(save.solved[i])cnt++;
-    h+='<h4>'+c.name+'<small>'+c.sub+' · '+cnt+'/20</small></h4>';
+    const C=chL(k);h+='<h4>'+C.name+'<small>'+C.sub+' · '+cnt+'/20</small></h4>';
     for(let i=k*PER_CH;i<(k+1)*PER_CH;i++){
       const ok=!!save.solved[i];
-      h+='<div class="entry'+(ok?'':' lock')+'"><span class="no">'+(i%PER_CH+1)+'</span><span>'+(ok?STORIES[i]:'这段红线，还缠着。')+'</span></div>';
+      h+='<div class="entry'+(ok?'':' lock')+'"><span class="no">'+(i%PER_CH+1)+'</span><span>'+(ok?storyL(i):tr('这段红线，还缠着。','This thread is still tangled.'))+'</span></div>';
     }
   });
   $('#book').innerHTML=h;
   document.querySelectorAll('#book .cons-item').forEach(el=>{const c=CONS[+el.dataset.k],cv2=el.querySelector('canvas');
     if(save.eggs[c.id]){drawStarChart(cv2,c,true);el.addEventListener('click',()=>{uiTick();openStar(c);});}
-    else{const g2=cv2.getContext('2d');g2.fillStyle='#0b0f2c';g2.fillRect(0,0,320,200);g2.fillStyle='rgba(243,228,196,.35)';g2.font="64px 'Noto Serif SC',serif";g2.textAlign='center';g2.textBaseline='middle';g2.fillText('？',160,104);}});
+    else{const g2=cv2.getContext('2d');g2.fillStyle='#0b0f2c';g2.fillRect(0,0,320,200);g2.fillStyle='rgba(243,228,196,.35)';g2.font="64px 'Noto Serif SC',serif";g2.textAlign='center';g2.textBaseline='middle';g2.fillText(tr('？','?'),160,104);}});
 }
 function showCard(){
   const L=G.L,i=L.i;
-  $('#c-ch').textContent=CH[L.ch].name+' · 第'+cnNum(i%PER_CH+1)+'段';
+  $('#c-ch').textContent=lvName(i);
   $('#c-stars').innerHTML=[0,1,2].map(s=>'<i class="star lg'+(s<G.stars?'':' off')+'"></i>').join('');
-  const best=save.best[i],nb3=G.stars<3?' · 三星需 ≤'+L.par3+' 步':'';
-  $('#c-meta').textContent='挪了 '+G.moves+' 步'+(best<G.moves?' · 最佳 '+best+' 步':(G.prevBest&&G.moves<G.prevBest?' · 新纪录！':''))+nb3;
-  $('#c-story').textContent=STORIES[i];
+  const best=save.best[i];
+  if(LANG==='en'){const nb3=G.stars<3?' · ★★★ needs ≤'+L.par3:'';
+    $('#c-meta').textContent=G.moves+(G.moves===1?' move':' moves')+(best<G.moves?' · Best '+best:(G.prevBest&&G.moves<G.prevBest?' · New record!':''))+nb3;}
+  else{const nb3=G.stars<3?' · 三星需 ≤'+L.par3+' 步':'';
+    $('#c-meta').textContent='挪了 '+G.moves+' 步'+(best<G.moves?' · 最佳 '+best+' 步':(G.prevBest&&G.moves<G.prevBest?' · 新纪录！':''))+nb3;}
+  $('#c-story').innerHTML=storyL(i);
   const allDone=solvedCount()>=LEVEL_COUNT;
   $('#c-fin').style.display=(i===LEVEL_COUNT-1&&allDone)?'':'none';
   const eg=$('#c-egg');
-  if(G.egg&&G.egg.ok){eg.innerHTML='<button class="eggbtn" id="c-star">✦ 解锁星象：<b>'+G.egg.c.name+'</b> · 看星图</button>';eg.style.display='';$('#c-star').addEventListener('click',()=>{uiTick();openStar(G.egg.c);});}
-  else if(G.egg){eg.innerHTML='<p class="egghint">✦ 这段红线藏着天上的一个星象。点“再理一次”，淡淡的星位会浮现出来——把线结摆回去试试。</p>';eg.style.display='';}
+  if(G.egg&&G.egg.ok){eg.innerHTML='<button class="eggbtn" id="c-star">'+tr('✦ 解锁星象：<b>'+G.egg.c.name+'</b> · 看星图','✦ Unlocked: <b>'+cL(G.egg.c).name+'</b> · View chart')+'</button>';eg.style.display='';$('#c-star').addEventListener('click',()=>{uiTick();openStar(G.egg.c);});}
+  else if(G.egg){eg.innerHTML='<p class="egghint">'+tr('✦ 这段红线藏着天上的一个星象。点“再理一次”，淡淡的星位会浮现出来——把线结摆回去试试。','✦ This thread hides a constellation. Tap “Play again” and faint star positions will appear — try putting the knots back on them.')+'</p>';eg.style.display='';}
   else{eg.innerHTML='';eg.style.display='none';}
   const nb=$('#c-next');
-  if(i<LEVEL_COUNT-1){nb.textContent='下一段';nb.dataset.act='next';}else{nb.textContent='翻开姻缘簿';nb.dataset.act='book';}
+  if(i<LEVEL_COUNT-1){nb.textContent=tr('下一段','Next');nb.dataset.act='next';}else{nb.textContent=tr('翻开姻缘簿','Open the Book');nb.dataset.act='book';}
   $('#card').classList.add('on');
   setTimeout(()=>{try{nb.focus({preventScroll:true});}catch(e){}},50);
 }
@@ -1861,8 +2080,37 @@ $('#c-again').addEventListener('click',()=>{uiTick();startLevel(G.i);});
 $('#sb-close').addEventListener('click',()=>{uiTick();closeStar();});
 $('#starbox').addEventListener('click',e=>{if(e.target.id==='starbox')closeStar();});
 $('#c-sel').addEventListener('click',()=>{uiTick();state.selCh=G.L.ch;show('select');});
-function setMuteIcon(){$('#mw').style.display=save.muted?'none':'';$('#mx').style.display=save.muted?'':'none';$('#mute').setAttribute('aria-label',save.muted?'打开声音':'静音');$('#mute').setAttribute('aria-pressed',save.muted?'true':'false');}
+function setMuteIcon(){$('#mw').style.display=save.muted?'none':'';$('#mx').style.display=save.muted?'':'none';$('#mute').setAttribute('aria-label',save.muted?tr('打开声音','Sound on'):tr('静音','Mute'));$('#mute').title=tr('声音','Sound');$('#mute').setAttribute('aria-pressed',save.muted?'true':'false');}
 $('#mute').addEventListener('click',()=>{save.muted=!save.muted;persist();setMuteIcon();AudioSys.ensure();AudioSys.setMuted(save.muted);if(!save.muted)AudioSys.pluck(9,.2);});
+const STATIC={
+ '#t-sub':['替月老，理一理人间缠住的红线','Help the Old Man under the Moon untangle the red threads of fate'],
+ '#b-select':['选择章节','Chapters'],'#b-book':['姻缘簿','Book of Fate'],
+ '#sel-h':['选择红线','Chapters'],'#book-h':['姻缘簿','Book of Fate'],
+ '#c-fin':['一百二十段红线，都理顺了。','All one hundred and twenty threads, untangled.'],
+ '#c-again':['再理一次','Play again'],'#c-sel':['选关','Levels'],'#sb-close':['收进图鉴','Add to Atlas']
+};
+const ATTR=[['#sel-back','aria-label','返回','Back'],['#book-back','aria-label','返回','Back'],['#g-back','aria-label','返回选关','Back to levels'],
+ ['#g-reset','aria-label','重来','Restart'],['#g-reset','title','重来 (R)','Restart (R)'],['#g-undo','aria-label','撤销上一步','Undo'],['#g-undo','title','撤销 (Z)','Undo (Z)'],
+ ['#g-hint','aria-label','提示','Hint'],['#g-hint','title','提示 (H)','Hint (H)'],['#c','aria-label','月下红线游戏画面','Red Thread game board'],['#sb-cv','aria-label','星图','Star chart']];
+function applyLang(){
+  document.documentElement.lang=tr('zh-CN','en');
+  document.title=tr('月下红线','月下红线 · Red Thread Under the Moon');
+  for(const k in STATIC){const el=$(k);if(el)el.textContent=tr(STATIC[k][0],STATIC[k][1]);}
+  for(const a of ATTR){const el=$(a[0]);if(el)el.setAttribute(a[1],tr(a[2],a[3]));}
+  const lb=$('#lang');lb.innerHTML=LANG==='en'?'<b>中</b>':'<b>EN</b>';lb.setAttribute('aria-label',tr('Switch to English','切换到中文'));
+  setMuteIcon();
+}
+function setLang(l){
+  if(l===LANG)return;LANG=l;save.lang=l;persist();applyLang();
+  $('#toast').classList.remove('on');
+  const sc=state.screen;
+  if(sc==='title'){const n=solvedCount();$('#t-prog').textContent=n?tr('已理顺 '+n+' / 120 段红线',n+' / 120 threads untangled'):'';$('#b-start').textContent=n>=LEVEL_COUNT?tr('再看姻缘簿','Open the Book'):tr('去解开','Begin');}
+  else if(sc==='select')renderSelect();
+  else if(sc==='book'){const el=$('#s-book'),y=el.scrollTop;renderBook();el.scrollTop=y;}
+  else if(sc==='game'&&G){hudTitle();lastCount='';const h=$('#h-txt');if(h)h.innerHTML='';updateHUD();if($('#card').classList.contains('on'))showCard();}
+  if(curStar)openStar(curStar);
+}
+$('#lang').addEventListener('click',()=>{uiTick();setLang(LANG==='en'?'zh':'en');});
 document.addEventListener('pointerdown',()=>AudioSys.ensure(),true);
 document.addEventListener('keydown',e=>{AudioSys.ensure();if(e.key==='Escape'&&$('#starbox').classList.contains('on')){closeStar();return;}if(e.key==='Escape'){if(state.screen==='game')$('#g-back').click();else if(state.screen!=='title')show('title');return;}
   if(state.screen!=='game'||!G||$('#card').classList.contains('on')||e.altKey)return;
@@ -1907,7 +2155,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 /* ================= boot ================= */
-paperTexURL();setMuteIcon();initTitle();
+paperTexURL();applyLang();initTitle();
 vw=innerWidth;vh=innerHeight;resize();
 show('title');
 requestAnimationFrame(frame);
