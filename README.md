@@ -11,7 +11,7 @@
 | 休闲解谜 | 中国色 · 调色铺 | 宣纸水彩 · 明亮通透 | [color-shop](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/color-shop.html) |
 | 休闲解谜 | 雨落青瓦 | 江南水墨 · 青灰雨雾 | [rain-tiles](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/rain-tiles.html) |
 | 休闲解谜 | 灯会 · 光路 | 国潮夜市 · 酒红暖金 | [lantern-light](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/lantern-light.html) |
-| 休闲解谜 | Star Slide | 奶油色 · 软萌星星 | [star-slide](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/star-slide.html) |
+| 休闲解谜 | Star Slide | 夜空 · 软萌星星 · 中英双语 | [star-slide](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/star-slide.html)（[设计思路](docs/star-slide/StarSlide-设计思路文档.md) · [迭代过程](docs/star-slide/StarSlide-迭代优化过程文档.md)） |
 | 休闲解谜 | 昨日之我 | 几何极简 · 石墨冷暖 | [echo](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/echo.html) |
 | 休闲解谜 | 胡闹装修 | 玩具屋 3D · 暖木深蓝 | [hunao-zhuangxiu](https://yuyuyuzero.github.io/hunao-zhuangxiu/)（[仓库](https://github.com/YuYuYuZero/hunao-zhuangxiu)） |
 | 互动故事 | 第二十五帧 | 黑白默片 · Art Deco | [25th-frame](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/25th-frame.html) |
