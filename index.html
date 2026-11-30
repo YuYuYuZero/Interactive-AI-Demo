@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>游戏清单</title>
-<meta name="description" content="18 款能直接在浏览器里玩的小游戏：休闲解谜、互动故事和互动体验。">
+<meta name="description" content="9 款能直接在浏览器里玩的小游戏，手机和电脑都可以。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -40,19 +40,9 @@ a{color:var(--orange-ink)}
 .hero h1{font-family:var(--f-display);font-weight:400;font-size:clamp(52px,10vw,108px);line-height:1;position:relative;z-index:1}
 .hero .lede{max-width:52ch;font-size:17px;color:var(--ink-2);position:relative;z-index:1}
 
-/* 分类导航 */
-.cats{position:sticky;top:0;z-index:20;display:flex;gap:8px;flex-wrap:wrap;padding:12px 0;margin-bottom:8px;background:var(--paper);border-bottom:1.5px solid var(--ink)}
-.cats button{font:500 14px var(--f-body);padding:6px 14px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;cursor:pointer}
-.cats button small{font-family:var(--f-mono);font-size:11px;color:var(--ink-2);margin-left:4px}
-.cats button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.cats button[aria-pressed="true"] small{color:inherit;opacity:.7}
-.cats button:hover{border-color:var(--orange)}
-
-/* 分组 */
-.cat{padding-top:36px}
-.cat>header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding-bottom:6px}
-.cat>header h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,5vw,42px);line-height:1.1}
-.cat>header p{color:var(--ink-2);font-size:14px}
+/* 列表 */
+.list{border-top:1.5px solid var(--ink)}
+.list>.game:first-child{border-top:0}
 
 /* 单款游戏 */
 .game{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:32px;padding:30px 0;border-top:1px solid var(--rule)}
@@ -160,8 +150,6 @@ footer{margin-top:40px;font-size:13px;color:var(--ink-2);border-top:1px solid va
   .wrap{padding-block:28px 64px}
   .info h3{font-size:22px}
   .info .quote{font-size:19px}
-  .cats{gap:6px}
-  .cats button{padding:5px 11px;font-size:13px}
 }
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -170,22 +158,12 @@ footer{margin-top:40px;font-size:13px;color:var(--ink-2);border-top:1px solid va
 <div class="wrap">
 
 <header class="hero">
-  <div class="eyebrow">GAME LIST · 18</div>
+  <div class="eyebrow">GAME LIST · 9</div>
   <h1>游戏清单</h1>
-  <p class="lede">18 款小游戏，打开浏览器就能玩，手机和电脑都可以。点封面开始，建议开声音，进度会自动存在本地。</p>
+  <p class="lede">9 款小游戏，打开浏览器就能玩，手机和电脑都可以。点封面开始，建议开声音，进度会自动存在本地。</p>
 </header>
 
-<nav class="cats" aria-label="游戏分类">
-  <button type="button" data-cat="all" aria-pressed="true">全部<small>18</small></button>
-  <button type="button" data-cat="puzzle" aria-pressed="false">休闲解谜<small>8</small></button>
-  <button type="button" data-cat="story" aria-pressed="false">互动故事<small>5</small></button>
-  <button type="button" data-cat="live" aria-pressed="false">互动体验<small>5</small></button>
-</nav>
-
-<!-- ============ 休闲解谜 ============ -->
-<section class="cat" data-cat="puzzle" aria-labelledby="c-puzzle">
-  <header><h2 id="c-puzzle">休闲解谜</h2><p>规则一句话就能讲清，玩的是手感，和理顺了的那一下。</p></header>
-
+<main class="list" aria-label="游戏">
   <article class="game" id="kintsugi">
     <button class="cover cv-k" data-play="demos/kintsugi.html" data-name="锔 · 碎瓷重圆" aria-label="开始 锔 · 碎瓷重圆">
       <canvas class="art" data-art="k" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
@@ -364,214 +342,6 @@ footer{margin-top:40px;font-size:13px;color:var(--ink-2);border-top:1px solid va
       <div class="foot"><span class="meta">4 关 · 键盘 / 手机横屏</span><div class="actions"><button class="btn" data-play="https://yuyuyuzero.github.io/hunao-zhuangxiu/" data-name="胡闹装修">开始游戏</button><a class="btn ghost" href="https://yuyuyuzero.github.io/hunao-zhuangxiu/" target="_blank" rel="noopener">新窗口</a><a class="btn ghost" href="https://github.com/YuYuYuZero/hunao-zhuangxiu" target="_blank" rel="noopener">源码</a></div></div>
     </div>
   </article>
-</section>
-
-<!-- ============ 互动故事 ============ -->
-<section class="cat" data-cat="story" aria-labelledby="c-story">
-  <header><h2 id="c-story">互动故事</h2><p>一次玩完一个完整的故事，结局取决于你的选择。</p></header>
-
-  <article class="game" id="25th-frame">
-    <button class="cover cv-f" data-play="demos/25th-frame.html" data-name="第二十五帧" aria-label="开始 第二十五帧">
-      <canvas class="art" data-art="f" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
-      <span class="ct"><b>第二十五帧</b><span>THE 25TH FRAME · SHANGHAI 1939</span></span>
-    </button>
-    <div class="info">
-      <div class="top"><h3>第二十五帧</h3><span class="style">黑白默片 · Art Deco</span></div>
-      <p class="quote">「意义不在镜头里，在镜头和镜头之间。」</p>
-      <div class="cols">
-        <div><h4>背景</h4><p>1939 年的上海，导演沈先生失踪了，只留下一沓字条和几卷没剪完的胶片。你是他的剪辑师，要按字条把镜头排成序列，让放映厅里的观众读出他想要的情绪。同一张面无表情的脸，接上一碗汤，观众说他饿了；接上一口棺材，观众说他在难过。</p></div>
-        <div><h4>设计思路</h4><p>这就是电影史上的库里肖夫效应：观众会自己替画面补全故事。游戏把这条剪辑原理变成了规则，没学过剪辑的人也能在几分钟里明白蒙太奇是怎么回事。剪错了，观众会给出各种误读，错误本身也很好玩。到了最后，沈先生的结局由你来剪。</p></div>
-      </div>
-      <div><h4>特点</h4><ul class="feat">
-        <li>拖动镜头卡排序，观众当场读出情绪</li>
-        <li>同一组素材剪出相反的意思，还有藏在第 25 帧里的秘密</li>
-        <li>两种结局，片尾生成一张这部片子的镜头表</li>
-        <li>黑白颗粒、放映机光束和默片字幕卡</li>
-      </ul></div>
-      <div class="foot"><span class="meta">8 关 · 拖动排序 · 两种结局</span><div class="actions"><button class="btn" data-play="demos/25th-frame.html" data-name="第二十五帧">开始游戏</button><a class="btn ghost" href="demos/25th-frame.html" target="_blank" rel="noopener">新窗口</a></div></div>
-    </div>
-  </article>
-
-  <article class="game" id="night-radio">
-    <button class="cover cv-r" data-play="demos/night-radio.html" data-name="夜航电台" aria-label="开始 夜航电台">
-      <canvas class="art" data-art="r" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
-      <span class="ct"><b>夜航电台</b><span>FM 88.7 · 1:00–5:00 AM</span></span>
-    </button>
-    <div class="info">
-      <div class="top"><h3>夜航电台</h3><span class="style">雨夜窗景 · 冷蓝暖橙</span></div>
-      <p class="quote">「城市最孤独的时刻，总有人在听。」</p>
-      <div class="cols">
-        <div><h4>背景</h4><p>暴雨夜，你替人代班一档深夜电台，FM 88.7，凌晨一点到五点。打进来的有跑夜班的出租车司机老周、值夜班的护士小林、复读的阿哲、明早就要搬去养老院的陈伯，还有一通只有雨声、一句话也不说的电话。他们其实住得只隔一条街。</p></div>
-        <div><h4>设计思路</h4><p>深夜电台是一种正在消失的陪伴。游戏把你放在听的人的位置上：选项更鼓励倾听，而不是急着给建议，因为陪伴不等于解决问题。调频找信号把“寻找”变成了一个手上的动作，每接通一次都有一点仪式感。五个人之间的关系，往往要玩第二遍才看得出来。</p></div>
-      </div>
-      <div><h4>特点</h4><ul class="feat">
-        <li>拧旋钮找信号，静电声随距离变化</li>
-        <li>你说的每句话都会改变来电者天亮时的样子</li>
-        <li>多结局，把五个人的线都接上才有最好的那个</li>
-        <li>天亮后生成一张本夜的节目单</li>
-      </ul></div>
-      <div class="foot"><span class="meta">一夜 · 五通来电 · 多结局</span><div class="actions"><button class="btn" data-play="demos/night-radio.html" data-name="夜航电台">开始游戏</button><a class="btn ghost" href="demos/night-radio.html" target="_blank" rel="noopener">新窗口</a></div></div>
-    </div>
-  </article>
-
-  <article class="game" id="lost-and-found">
-    <button class="cover cv-l" data-play="demos/lost-and-found.html" data-name="末班车失物招领" aria-label="开始 末班车失物招领">
-      <canvas class="art" data-art="l" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
-      <span class="ct"><b>末班车失物招领</b><span>QINGSHIQIAO STATION · LINE 9</span></span>
-    </button>
-    <div class="info">
-      <div class="top"><h3>末班车失物招领</h3><span class="style">扁平插画 · 90 年代地铁</span></div>
-      <p class="quote">「每件被落下的东西，都有一个在找它的人。」</p>
-      <div class="cols">
-        <div><h4>背景</h4><p>9 号线终点站青石桥。末班车开走以后，你是失物招领处的夜班管理员。每晚都会有人把车厢里捡到的东西送过来：一把伞、一张车票、一封没寄出去的信。翻看它们、对照登记簿，推理出主人是谁，再把东西还回去。</p></div>
-        <div><h4>设计思路</h4><p>物件不会说谎。这里的推理不是破案，而是试着去理解一个陌生人。三个晚上的物件慢慢拼出一家人，故事的中心，是每晚把失物送来、最容易被忽略的那个人。猜错了只会得到温和的提示，鼓励你再仔细看看。</p></div>
-      </div>
-      <div><h4>特点</h4><ul class="feat">
-        <li>翻转、细看物件，从小地方找线索</li>
-        <li>在登记簿上把物件和主人对上</li>
-        <li>三夜一个完整故事，结尾的反转值得回头重看</li>
-        <li>归还时会生成一段小片段的分镜</li>
-      </ul></div>
-      <div class="foot"><span class="meta">三夜 · 观察推理</span><div class="actions"><button class="btn" data-play="demos/lost-and-found.html" data-name="末班车失物招领">开始游戏</button><a class="btn ghost" href="demos/lost-and-found.html" target="_blank" rel="noopener">新窗口</a></div></div>
-    </div>
-  </article>
-
-  <article class="game" id="grandma-recipes">
-    <button class="cover cv-gm" data-play="demos/grandma-recipes.html" data-name="外婆的菜谱" aria-label="开始 外婆的菜谱">
-      <canvas class="art" data-art="gm" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
-      <span class="ct"><b>外婆的菜谱</b><span>GRANDMA'S RECIPES</span></span>
-    </button>
-    <div class="info">
-      <div class="top"><h3>外婆的菜谱</h3><span class="style">暖黄手绘 · 彩铅老厨房</span></div>
-      <p class="quote">「味道是最后才会忘记的记忆。」</p>
-      <div class="cols">
-        <div><h4>背景</h4><p>外婆记不清名字和面孔了，但还记得味道。周末你回到老厨房，照着一本残缺的菜谱本和她断断续续的口述，做五道家常菜。每做对一道，她就想起一段往事。</p></div>
-        <div><h4>设计思路</h4><p>阿尔茨海默症会先带走名字和面孔，味道往往留到最后。游戏用做菜来对抗遗忘，但结局不是治好她，而是陪她多记住一天。它想让你想起自己家的那道菜，和会做那道菜的人。</p></div>
-      </div>
-      <div><h4>特点</h4><ul class="feat">
-        <li>切、搅、看火候、调味、摆盘，每一步都有手感</li>
-        <li>火候和咸淡会影响外婆的反应</li>
-        <li>五道菜对应五个年代的家庭记忆</li>
-        <li>做得怎么样，决定今天她记住了什么</li>
-      </ul></div>
-      <div class="foot"><span class="meta">5 道菜 · 手感小操作</span><div class="actions"><button class="btn" data-play="demos/grandma-recipes.html" data-name="外婆的菜谱">开始游戏</button><a class="btn ghost" href="demos/grandma-recipes.html" target="_blank" rel="noopener">新窗口</a></div></div>
-    </div>
-  </article>
-
-  <article class="game" id="dream-pawnshop">
-    <button class="cover cv-pawn" data-play="demos/dream-pawnshop.html" data-name="梦境当铺" aria-label="开始 梦境当铺">
-      <canvas class="art" data-art="pawn" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
-      <span class="ct"><b>梦境当铺</b><span>DREAM PAWNSHOP</span></span>
-    </button>
-    <div class="info">
-      <div class="top"><h3>梦境当铺</h3><span class="style">超现实梦境 · 民国当铺</span></div>
-      <p class="quote">「你愿意拿哪段记忆，去换一个愿望？」</p>
-      <div class="cols">
-        <div><h4>背景</h4><p>有一间当铺只在梦里开门，收的不是金银，是记忆。你是掌柜，一夜来了五位客人，每人带着一瓶装起来的记忆，想拿它换一个愿望。</p></div>
-        <div><h4>设计思路</h4><p>一做交易，人就得给记忆标个价。你要判断客人说的是不是真话、这段记忆值多少，在讨价还价里看见别人怎样看待自己的过去。收还是不收，游戏不会告诉你哪个是对的。</p></div>
-      </div>
-      <div><h4>特点</h4><ul class="feat">
-        <li>看记忆瓶、问话、估价、还价，四步做成一单</li>
-        <li>可以自由提问，每位客人都有底线和秘密</li>
-        <li>收下的记忆会变成店里的陈设</li>
-        <li>多结局，另有一个隐藏结局</li>
-      </ul></div>
-      <div class="foot"><span class="meta">5 位客人 · 多结局</span><div class="actions"><button class="btn" data-play="demos/dream-pawnshop.html" data-name="梦境当铺">开始游戏</button><a class="btn ghost" href="demos/dream-pawnshop.html" target="_blank" rel="noopener">新窗口</a></div></div>
-    </div>
-  </article>
-</section>
-
-<!-- ============ 互动体验 ============ -->
-<section class="cat" data-cat="live" aria-labelledby="c-live">
-  <header><h2 id="c-live">互动体验</h2><p>要开口、动手，或者拉上一屋子人一起玩。</p></header>
-
-  <article class="game" id="storyteller">
-    <button class="cover cv-story" data-play="demos/storyteller.html" data-name="无限说书人" aria-label="开始 无限说书人">
-      <canvas class="art" data-art="story" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
-      <span class="ct"><b>无限说书人</b><span>LIVE STORYTELLER</span></span>
-    </button>
-    <div class="info">
-      <div class="top"><h3>无限说书人</h3><span class="style">木刻版画 · 黑朱米黄</span></div>
-      <p class="quote">「故事是说书人和听众一起说完的。」</p>
-      <div class="cols">
-        <div><h4>背景</h4><p>老茶馆里，说书人一拍醒木开讲。评书本来就是即兴的，老先生会看台下的反应随时改词。在这里，台下每个人都可以喊一声“且慢”，用手机投票决定故事接下来往哪儿走。</p></div>
-        <div><h4>设计思路</h4><p>把说书带回现场。醒木一拍就是一个节点，观众只能赶在醒木落下之前改剧情，所以每一声“且慢”都带着一点紧张和期待。同一个开头，每一场都可能说出不一样的书。</p></div>
-      </div>
-      <div><h4>特点</h4><ul class="feat">
-        <li>完整的一场茶馆演出：开场、叫好、且慢、醒木</li>
-        <li>观众投票改剧情，多数票决定走向</li>
-        <li>散场时生成一张“本场回目”</li>
-        <li>适合投到大屏上，一屋子人一起玩</li>
-      </ul></div>
-      <div class="foot"><span class="meta">一场演出 · 多人投票</span><div class="actions"><button class="btn" data-play="demos/storyteller.html" data-name="无限说书人">开始游戏</button><a class="btn ghost" href="demos/storyteller.html" target="_blank" rel="noopener">新窗口</a></div></div>
-    </div>
-  </article>
-
-  <article class="game" id="city-letters">
-    <button class="cover cv-letters" data-play="demos/city-letters.html" data-name="城市回信" aria-label="开始 城市回信">
-      <canvas class="art" data-art="letters" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
-      <span class="ct"><b>城市回信</b><span>LETTERS TO TONGXI</span></span>
-    </button>
-    <div class="info">
-      <div class="top"><h3>城市回信</h3><span class="style">邮政凸版 · 牛皮纸邮戳</span></div>
-      <p class="quote">「你给一座城写信，城会给你回信。」</p>
-      <div class="cols">
-        <div><h4>背景</h4><p>桐溪是一座下雨才好看的江南小城。给它写一封信，说说你想过怎样的一天：想吃什么、想看什么、一个人还是带着谁。小城会用本地人的口吻回你，附上一条只给你排的路线、一张明信片，还有沿途小店的盖章任务。</p></div>
-        <div><h4>设计思路</h4><p>打卡式的旅行最后只剩照片。写信让你先说出自己想要什么，城市再来回答，旅行就从“去过”变成了“被回应过”。到店盖了章才能拆下一封信，信纸上的话和脚下的路就连在了一起。</p></div>
-      </div>
-      <div><h4>特点</h4><ul class="feat">
-        <li>回信按你的信来写，口吻是小城自己的性格</li>
-        <li>明信片、邮戳、盖章集册</li>
-        <li>盖满章会收到第二封信，带你去一处地图上没标的地方</li>
-        <li>牛皮纸、凸版印刷和邮戳的质感</li>
-      </ul></div>
-      <div class="foot"><span class="meta">一封信 · 一条路线</span><div class="actions"><button class="btn" data-play="demos/city-letters.html" data-name="城市回信">开始游戏</button><a class="btn ghost" href="demos/city-letters.html" target="_blank" rel="noopener">新窗口</a></div></div>
-    </div>
-  </article>
-
-  <article class="game" id="dialect-night">
-    <button class="cover cv-dia" data-play="demos/dialect-night.html" data-name="方言守夜人" aria-label="开始 方言守夜人">
-      <canvas class="art" data-art="dia" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
-      <span class="ct"><b>方言守夜人</b><span>CANTONESE NIGHT</span></span>
-    </button>
-    <div class="info">
-      <div class="top"><h3>方言守夜人</h3><span class="style">岭南骑楼 · 满洲窗夜色</span></div>
-      <p class="quote">「一种方言消失，就有一扇窗暗下去。」</p>
-      <div class="cols">
-        <div><h4>背景</h4><p>夜里的一条岭南骑楼老街，只听得懂粤语。街上住着八户人家，每户教你一句粤语，你学着说对了，他家的满洲窗就会亮起来，你也就听到了他们的故事。最后亮起的，是你自己家。</p></div>
-        <div><h4>设计思路</h4><p>方言是乡音，也是回家的钥匙。粤语有九个声调，学方言最难的就是那个调。游戏只抓声调这一件事：先听，再模仿，看着自己的音高曲线和标准曲线慢慢对上。学会一句方言，就是走近一户人家。</p></div>
-      </div>
-      <div><h4>特点</h4><ul class="feat">
-        <li>对着麦克风模仿，或用手指描出声调曲线</li>
-        <li>先听按标准声调哼出的调子，再看自己的音高曲线对不对得上</li>
-        <li>八户人家，八段街坊故事</li>
-        <li>满洲窗的彩色玻璃一扇扇亮起</li>
-      </ul></div>
-      <div class="foot"><span class="meta">8 户人家 · 麦克风 / 手指</span><div class="actions"><button class="btn" data-play="demos/dialect-night.html" data-name="方言守夜人">开始游戏</button><a class="btn ghost" href="demos/dialect-night.html" target="_blank" rel="noopener">新窗口</a></div></div>
-    </div>
-  </article>
-
-  <article class="game" id="shadow-play">
-    <button class="cover cv-sh" data-play="demos/shadow-play.html" data-name="掌中皮影" aria-label="开始 掌中皮影">
-      <canvas class="art" data-art="sh" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
-      <span class="ct"><b>掌中皮影</b><span>SHADOW PLAY</span></span>
-    </button>
-    <div class="info">
-      <div class="top"><h3>掌中皮影</h3><span class="style">背光幕布 · 彩色牛皮</span></div>
-      <p class="quote">「你的手，就是戏台。」</p>
-      <div class="cols">
-        <div><h4>背景</h4><p>皮影戏和手影本来就是一家：一束光、一双手、一块幕布。在这里，伸出手比个手影，幕布上就走出一个皮影角色；两个角色一靠近，就会即兴对上一段戏。</p></div>
-        <div><h4>设计思路</h4><p>让皮影从“看的东西”变成“玩的东西”。不用学怎么操纵签子，手势就是角色，两个人同时把手伸进画面就能对戏。60 秒一场，站着就能玩，很适合亲子和展厅。</p></div>
-      </div>
-      <div><h4>特点</h4><ul class="feat">
-        <li>摄像头认手势召唤角色，没有摄像头也能用指尖操控</li>
-        <li>角色会追、躲、对望、并肩，配上戏词和锣鼓</li>
-        <li>60 秒一场，散场生成一张戏单</li>
-        <li>背光幕布上彩色牛皮的透光质感</li>
-      </ul></div>
-      <div class="foot"><span class="meta">60 秒一场 · 摄像头 / 指尖</span><div class="actions"><button class="btn" data-play="demos/shadow-play.html" data-name="掌中皮影">开始游戏</button><a class="btn ghost" href="demos/shadow-play.html" target="_blank" rel="noopener">新窗口</a></div></div>
-    </div>
-  </article>
 
   <article class="game" id="drummer-bootcamp">
     <button class="cover cv-dr" data-play="https://yuyuyuzero.github.io/drummer-bootcamp/" data-name="鼓手修炼场" aria-label="开始 鼓手修炼场">
@@ -594,9 +364,209 @@ footer{margin-top:40px;font-size:13px;color:var(--ink-2);border-top:1px solid va
       <div class="foot"><span class="meta">7 首歌 · 15 关 · 键盘 / 触屏</span><div class="actions"><button class="btn" data-play="https://yuyuyuzero.github.io/drummer-bootcamp/" data-name="鼓手修炼场">开始游戏</button><a class="btn ghost" href="https://yuyuyuzero.github.io/drummer-bootcamp/" target="_blank" rel="noopener">新窗口</a><a class="btn ghost" href="https://github.com/YuYuYuZero/drummer-bootcamp" target="_blank" rel="noopener">源码</a></div></div>
     </div>
   </article>
-</section>
 
-<footer>所有游戏都在浏览器里直接打开，不用安装。用到麦克风或摄像头的游戏，不授权也可以用触屏方式玩。源码在 GitHub：<a href="https://github.com/YuYuYuZero/Interactive-AI-Demo">本清单和其中 16 款</a>，<a href="https://github.com/YuYuYuZero/hunao-zhuangxiu">胡闹装修</a>，<a href="https://github.com/YuYuYuZero/drummer-bootcamp">鼓手修炼场</a>。</footer>
+  <!-- ============ 以下暂时隐藏：删掉 article 上的 hidden 即可放回清单，记得同步顶部数量 ============ -->
+
+  <article class="game" id="25th-frame" hidden>
+    <button class="cover cv-f" data-play="demos/25th-frame.html" data-name="第二十五帧" aria-label="开始 第二十五帧">
+      <canvas class="art" data-art="f" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>第二十五帧</b><span>THE 25TH FRAME · SHANGHAI 1939</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>第二十五帧</h3><span class="style">黑白默片 · Art Deco</span></div>
+      <p class="quote">「意义不在镜头里，在镜头和镜头之间。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>1939 年的上海，导演沈先生失踪了，只留下一沓字条和几卷没剪完的胶片。你是他的剪辑师，要按字条把镜头排成序列，让放映厅里的观众读出他想要的情绪。同一张面无表情的脸，接上一碗汤，观众说他饿了；接上一口棺材，观众说他在难过。</p></div>
+        <div><h4>设计思路</h4><p>这就是电影史上的库里肖夫效应：观众会自己替画面补全故事。游戏把这条剪辑原理变成了规则，没学过剪辑的人也能在几分钟里明白蒙太奇是怎么回事。剪错了，观众会给出各种误读，错误本身也很好玩。到了最后，沈先生的结局由你来剪。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>拖动镜头卡排序，观众当场读出情绪</li>
+        <li>同一组素材剪出相反的意思，还有藏在第 25 帧里的秘密</li>
+        <li>两种结局，片尾生成一张这部片子的镜头表</li>
+        <li>黑白颗粒、放映机光束和默片字幕卡</li>
+      </ul></div>
+      <div class="foot"><span class="meta">8 关 · 拖动排序 · 两种结局</span><div class="actions"><button class="btn" data-play="demos/25th-frame.html" data-name="第二十五帧">开始游戏</button><a class="btn ghost" href="demos/25th-frame.html" target="_blank" rel="noopener">新窗口</a></div></div>
+    </div>
+  </article>
+
+  <article class="game" id="night-radio" hidden>
+    <button class="cover cv-r" data-play="demos/night-radio.html" data-name="夜航电台" aria-label="开始 夜航电台">
+      <canvas class="art" data-art="r" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>夜航电台</b><span>FM 88.7 · 1:00–5:00 AM</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>夜航电台</h3><span class="style">雨夜窗景 · 冷蓝暖橙</span></div>
+      <p class="quote">「城市最孤独的时刻，总有人在听。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>暴雨夜，你替人代班一档深夜电台，FM 88.7，凌晨一点到五点。打进来的有跑夜班的出租车司机老周、值夜班的护士小林、复读的阿哲、明早就要搬去养老院的陈伯，还有一通只有雨声、一句话也不说的电话。他们其实住得只隔一条街。</p></div>
+        <div><h4>设计思路</h4><p>深夜电台是一种正在消失的陪伴。游戏把你放在听的人的位置上：选项更鼓励倾听，而不是急着给建议，因为陪伴不等于解决问题。调频找信号把“寻找”变成了一个手上的动作，每接通一次都有一点仪式感。五个人之间的关系，往往要玩第二遍才看得出来。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>拧旋钮找信号，静电声随距离变化</li>
+        <li>你说的每句话都会改变来电者天亮时的样子</li>
+        <li>多结局，把五个人的线都接上才有最好的那个</li>
+        <li>天亮后生成一张本夜的节目单</li>
+      </ul></div>
+      <div class="foot"><span class="meta">一夜 · 五通来电 · 多结局</span><div class="actions"><button class="btn" data-play="demos/night-radio.html" data-name="夜航电台">开始游戏</button><a class="btn ghost" href="demos/night-radio.html" target="_blank" rel="noopener">新窗口</a></div></div>
+    </div>
+  </article>
+
+  <article class="game" id="lost-and-found" hidden>
+    <button class="cover cv-l" data-play="demos/lost-and-found.html" data-name="末班车失物招领" aria-label="开始 末班车失物招领">
+      <canvas class="art" data-art="l" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>末班车失物招领</b><span>QINGSHIQIAO STATION · LINE 9</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>末班车失物招领</h3><span class="style">扁平插画 · 90 年代地铁</span></div>
+      <p class="quote">「每件被落下的东西，都有一个在找它的人。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>9 号线终点站青石桥。末班车开走以后，你是失物招领处的夜班管理员。每晚都会有人把车厢里捡到的东西送过来：一把伞、一张车票、一封没寄出去的信。翻看它们、对照登记簿，推理出主人是谁，再把东西还回去。</p></div>
+        <div><h4>设计思路</h4><p>物件不会说谎。这里的推理不是破案，而是试着去理解一个陌生人。三个晚上的物件慢慢拼出一家人，故事的中心，是每晚把失物送来、最容易被忽略的那个人。猜错了只会得到温和的提示，鼓励你再仔细看看。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>翻转、细看物件，从小地方找线索</li>
+        <li>在登记簿上把物件和主人对上</li>
+        <li>三夜一个完整故事，结尾的反转值得回头重看</li>
+        <li>归还时会生成一段小片段的分镜</li>
+      </ul></div>
+      <div class="foot"><span class="meta">三夜 · 观察推理</span><div class="actions"><button class="btn" data-play="demos/lost-and-found.html" data-name="末班车失物招领">开始游戏</button><a class="btn ghost" href="demos/lost-and-found.html" target="_blank" rel="noopener">新窗口</a></div></div>
+    </div>
+  </article>
+
+  <article class="game" id="grandma-recipes" hidden>
+    <button class="cover cv-gm" data-play="demos/grandma-recipes.html" data-name="外婆的菜谱" aria-label="开始 外婆的菜谱">
+      <canvas class="art" data-art="gm" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>外婆的菜谱</b><span>GRANDMA'S RECIPES</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>外婆的菜谱</h3><span class="style">暖黄手绘 · 彩铅老厨房</span></div>
+      <p class="quote">「味道是最后才会忘记的记忆。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>外婆记不清名字和面孔了，但还记得味道。周末你回到老厨房，照着一本残缺的菜谱本和她断断续续的口述，做五道家常菜。每做对一道，她就想起一段往事。</p></div>
+        <div><h4>设计思路</h4><p>阿尔茨海默症会先带走名字和面孔，味道往往留到最后。游戏用做菜来对抗遗忘，但结局不是治好她，而是陪她多记住一天。它想让你想起自己家的那道菜，和会做那道菜的人。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>切、搅、看火候、调味、摆盘，每一步都有手感</li>
+        <li>火候和咸淡会影响外婆的反应</li>
+        <li>五道菜对应五个年代的家庭记忆</li>
+        <li>做得怎么样，决定今天她记住了什么</li>
+      </ul></div>
+      <div class="foot"><span class="meta">5 道菜 · 手感小操作</span><div class="actions"><button class="btn" data-play="demos/grandma-recipes.html" data-name="外婆的菜谱">开始游戏</button><a class="btn ghost" href="demos/grandma-recipes.html" target="_blank" rel="noopener">新窗口</a></div></div>
+    </div>
+  </article>
+
+  <article class="game" id="dream-pawnshop" hidden>
+    <button class="cover cv-pawn" data-play="demos/dream-pawnshop.html" data-name="梦境当铺" aria-label="开始 梦境当铺">
+      <canvas class="art" data-art="pawn" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>梦境当铺</b><span>DREAM PAWNSHOP</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>梦境当铺</h3><span class="style">超现实梦境 · 民国当铺</span></div>
+      <p class="quote">「你愿意拿哪段记忆，去换一个愿望？」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>有一间当铺只在梦里开门，收的不是金银，是记忆。你是掌柜，一夜来了五位客人，每人带着一瓶装起来的记忆，想拿它换一个愿望。</p></div>
+        <div><h4>设计思路</h4><p>一做交易，人就得给记忆标个价。你要判断客人说的是不是真话、这段记忆值多少，在讨价还价里看见别人怎样看待自己的过去。收还是不收，游戏不会告诉你哪个是对的。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>看记忆瓶、问话、估价、还价，四步做成一单</li>
+        <li>可以自由提问，每位客人都有底线和秘密</li>
+        <li>收下的记忆会变成店里的陈设</li>
+        <li>多结局，另有一个隐藏结局</li>
+      </ul></div>
+      <div class="foot"><span class="meta">5 位客人 · 多结局</span><div class="actions"><button class="btn" data-play="demos/dream-pawnshop.html" data-name="梦境当铺">开始游戏</button><a class="btn ghost" href="demos/dream-pawnshop.html" target="_blank" rel="noopener">新窗口</a></div></div>
+    </div>
+  </article>
+
+  <article class="game" id="storyteller" hidden>
+    <button class="cover cv-story" data-play="demos/storyteller.html" data-name="无限说书人" aria-label="开始 无限说书人">
+      <canvas class="art" data-art="story" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>无限说书人</b><span>LIVE STORYTELLER</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>无限说书人</h3><span class="style">木刻版画 · 黑朱米黄</span></div>
+      <p class="quote">「故事是说书人和听众一起说完的。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>老茶馆里，说书人一拍醒木开讲。评书本来就是即兴的，老先生会看台下的反应随时改词。在这里，台下每个人都可以喊一声“且慢”，用手机投票决定故事接下来往哪儿走。</p></div>
+        <div><h4>设计思路</h4><p>把说书带回现场。醒木一拍就是一个节点，观众只能赶在醒木落下之前改剧情，所以每一声“且慢”都带着一点紧张和期待。同一个开头，每一场都可能说出不一样的书。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>完整的一场茶馆演出：开场、叫好、且慢、醒木</li>
+        <li>观众投票改剧情，多数票决定走向</li>
+        <li>散场时生成一张“本场回目”</li>
+        <li>适合投到大屏上，一屋子人一起玩</li>
+      </ul></div>
+      <div class="foot"><span class="meta">一场演出 · 多人投票</span><div class="actions"><button class="btn" data-play="demos/storyteller.html" data-name="无限说书人">开始游戏</button><a class="btn ghost" href="demos/storyteller.html" target="_blank" rel="noopener">新窗口</a></div></div>
+    </div>
+  </article>
+
+  <article class="game" id="city-letters" hidden>
+    <button class="cover cv-letters" data-play="demos/city-letters.html" data-name="城市回信" aria-label="开始 城市回信">
+      <canvas class="art" data-art="letters" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>城市回信</b><span>LETTERS TO TONGXI</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>城市回信</h3><span class="style">邮政凸版 · 牛皮纸邮戳</span></div>
+      <p class="quote">「你给一座城写信，城会给你回信。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>桐溪是一座下雨才好看的江南小城。给它写一封信，说说你想过怎样的一天：想吃什么、想看什么、一个人还是带着谁。小城会用本地人的口吻回你，附上一条只给你排的路线、一张明信片，还有沿途小店的盖章任务。</p></div>
+        <div><h4>设计思路</h4><p>打卡式的旅行最后只剩照片。写信让你先说出自己想要什么，城市再来回答，旅行就从“去过”变成了“被回应过”。到店盖了章才能拆下一封信，信纸上的话和脚下的路就连在了一起。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>回信按你的信来写，口吻是小城自己的性格</li>
+        <li>明信片、邮戳、盖章集册</li>
+        <li>盖满章会收到第二封信，带你去一处地图上没标的地方</li>
+        <li>牛皮纸、凸版印刷和邮戳的质感</li>
+      </ul></div>
+      <div class="foot"><span class="meta">一封信 · 一条路线</span><div class="actions"><button class="btn" data-play="demos/city-letters.html" data-name="城市回信">开始游戏</button><a class="btn ghost" href="demos/city-letters.html" target="_blank" rel="noopener">新窗口</a></div></div>
+    </div>
+  </article>
+
+  <article class="game" id="dialect-night" hidden>
+    <button class="cover cv-dia" data-play="demos/dialect-night.html" data-name="方言守夜人" aria-label="开始 方言守夜人">
+      <canvas class="art" data-art="dia" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>方言守夜人</b><span>CANTONESE NIGHT</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>方言守夜人</h3><span class="style">岭南骑楼 · 满洲窗夜色</span></div>
+      <p class="quote">「一种方言消失，就有一扇窗暗下去。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>夜里的一条岭南骑楼老街，只听得懂粤语。街上住着八户人家，每户教你一句粤语，你学着说对了，他家的满洲窗就会亮起来，你也就听到了他们的故事。最后亮起的，是你自己家。</p></div>
+        <div><h4>设计思路</h4><p>方言是乡音，也是回家的钥匙。粤语有九个声调，学方言最难的就是那个调。游戏只抓声调这一件事：先听，再模仿，看着自己的音高曲线和标准曲线慢慢对上。学会一句方言，就是走近一户人家。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>对着麦克风模仿，或用手指描出声调曲线</li>
+        <li>先听按标准声调哼出的调子，再看自己的音高曲线对不对得上</li>
+        <li>八户人家，八段街坊故事</li>
+        <li>满洲窗的彩色玻璃一扇扇亮起</li>
+      </ul></div>
+      <div class="foot"><span class="meta">8 户人家 · 麦克风 / 手指</span><div class="actions"><button class="btn" data-play="demos/dialect-night.html" data-name="方言守夜人">开始游戏</button><a class="btn ghost" href="demos/dialect-night.html" target="_blank" rel="noopener">新窗口</a></div></div>
+    </div>
+  </article>
+
+  <article class="game" id="shadow-play" hidden>
+    <button class="cover cv-sh" data-play="demos/shadow-play.html" data-name="掌中皮影" aria-label="开始 掌中皮影">
+      <canvas class="art" data-art="sh" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>掌中皮影</b><span>SHADOW PLAY</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>掌中皮影</h3><span class="style">背光幕布 · 彩色牛皮</span></div>
+      <p class="quote">「你的手，就是戏台。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>皮影戏和手影本来就是一家：一束光、一双手、一块幕布。在这里，伸出手比个手影，幕布上就走出一个皮影角色；两个角色一靠近，就会即兴对上一段戏。</p></div>
+        <div><h4>设计思路</h4><p>让皮影从“看的东西”变成“玩的东西”。不用学怎么操纵签子，手势就是角色，两个人同时把手伸进画面就能对戏。60 秒一场，站着就能玩，很适合亲子和展厅。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>摄像头认手势召唤角色，没有摄像头也能用指尖操控</li>
+        <li>角色会追、躲、对望、并肩，配上戏词和锣鼓</li>
+        <li>60 秒一场，散场生成一张戏单</li>
+        <li>背光幕布上彩色牛皮的透光质感</li>
+      </ul></div>
+      <div class="foot"><span class="meta">60 秒一场 · 摄像头 / 指尖</span><div class="actions"><button class="btn" data-play="demos/shadow-play.html" data-name="掌中皮影">开始游戏</button><a class="btn ghost" href="demos/shadow-play.html" target="_blank" rel="noopener">新窗口</a></div></div>
+    </div>
+  </article>
+</main>
+
+<footer>所有游戏都在浏览器里直接打开，不用安装。源码在 GitHub：<a href="https://github.com/YuYuYuZero/Interactive-AI-Demo">本清单和其中 7 款</a>，<a href="https://github.com/YuYuYuZero/hunao-zhuangxiu">胡闹装修</a>，<a href="https://github.com/YuYuYuZero/drummer-bootcamp">鼓手修炼场</a>。</footer>
 </div>
 
 <div class="player" id="player" hidden role="dialog" aria-modal="true" aria-labelledby="pname">
@@ -616,16 +586,6 @@ footer{margin-top:40px;font-size:13px;color:var(--ink-2);border-top:1px solid va
   function close(){P.hidden=true;F.src='about:blank';document.body.style.overflow='';last&&last.focus();if(!running){running=true;requestAnimationFrame(frame)}}
   document.getElementById('pclose').addEventListener('click',close);
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden)close()});
-
-  // 分类筛选
-  const tabs=[...document.querySelectorAll('.cats button')],cats=[...document.querySelectorAll('section.cat')];
-  tabs.forEach(t=>t.addEventListener('click',()=>{
-    const k=t.dataset.cat;
-    tabs.forEach(x=>x.setAttribute('aria-pressed',x===t?'true':'false'));
-    cats.forEach(s=>s.hidden=!(k==='all'||s.dataset.cat===k));
-    const top=document.querySelector('.cats').getBoundingClientRect().top+scrollY;
-    if(scrollY>top)scrollTo({top,behavior:'smooth'});
-  }));
 
   // 封面动画：只画屏幕上看得见的封面
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
