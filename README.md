@@ -6,15 +6,15 @@
 
 | 游戏 | 风格 | 链接 |
 |---|---|---|
-| 锔 · 碎瓷重圆 | 大漆暗金 · 博物馆展柜 | [kintsugi](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/kintsugi.html) |
-| 月下红线 | 剪纸 · 靛蓝夜空 · 古筝配乐 · 中英双语 | [red-thread](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/red-thread.html)（[设计思路](docs/red-thread/月下红线-设计思路文档.md) · [迭代过程](docs/red-thread/月下红线-迭代优化过程文档.md)） |
-| 中国色 · 调色铺 | 宣纸水彩 · 明亮通透 | [color-shop](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/color-shop.html) |
-| 雨落青瓦 | 江南水墨 · 青灰雨雾 | [rain-tiles](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/rain-tiles.html) |
-| 灯会 · 光路 | 国潮夜市 · 酒红暖金 | [lantern-light](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/lantern-light.html) |
-| Star Slide | 夜空 · 软萌星星 · 中英双语 | [star-slide](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/star-slide.html)（[设计思路](docs/star-slide/StarSlide-设计思路文档.md) · [迭代过程](docs/star-slide/StarSlide-迭代优化过程文档.md)） |
 | 昨日之我 | 几何极简 · 石墨冷暖 | [echo](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/echo.html) |
 | 胡闹装修 | 玩具屋 3D · 暖木深蓝 | [hunao-zhuangxiu](https://yuyuyuzero.github.io/hunao-zhuangxiu/)（[仓库](https://github.com/YuYuYuZero/hunao-zhuangxiu)） |
+| Star Slide | 夜空 · 软萌星星 · 中英双语 | [star-slide](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/star-slide.html)（[设计思路](docs/star-slide/StarSlide-设计思路文档.md) · [迭代过程](docs/star-slide/StarSlide-迭代优化过程文档.md)） |
+| 月下红线 | 剪纸 · 靛蓝夜空 · 古筝配乐 · 中英双语 | [red-thread](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/red-thread.html)（[设计思路](docs/red-thread/月下红线-设计思路文档.md) · [迭代过程](docs/red-thread/月下红线-迭代优化过程文档.md)） |
 | 鼓手修炼场 | 红色烤漆 · 黄铜镲片 | [drummer-bootcamp](https://yuyuyuzero.github.io/drummer-bootcamp/)（[仓库](https://github.com/YuYuYuZero/drummer-bootcamp)） |
+| 灯会 · 光路 | 国潮夜市 · 酒红暖金 | [lantern-light](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/lantern-light.html) |
+| 锔 · 碎瓷重圆 | 大漆暗金 · 博物馆展柜 | [kintsugi](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/kintsugi.html) |
+| 雨落青瓦 | 江南水墨 · 青灰雨雾 | [rain-tiles](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/rain-tiles.html) |
+| 中国色 · 调色铺 | 宣纸水彩 · 明亮通透 | [color-shop](https://yuyuyuzero.github.io/Interactive-AI-Demo/demos/color-shop.html) |
 
 本仓库里的游戏都是独立的 HTML 文件，没有构建步骤，画面全部由 Canvas / CSS / SVG 绘制，只从 Google Fonts 加载字体，本地双击就能打开。
 
