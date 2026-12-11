@@ -2494,7 +2494,7 @@
   var tab = 'levels';
   var TABS = ['kit', 'levels', 'songs', 'shelf', 'mine', 'metro', 'help'];
   var TAB_ALIAS = { course: 'songs', pop: 'songs', import: 'shelf', setup: 'help' };
-  if (/^#band$/.test(location.hash || '')) location.replace('../band-space/');
+  if (/^#band$/.test(location.hash || '')) location.replace('../band-space/index.html');
   function playTab() { return tab === 'levels' || tab === 'songs' || tab === 'shelf' || tab === 'mine'; }
   function show(t) {
     t = TAB_ALIAS[t] || t;
