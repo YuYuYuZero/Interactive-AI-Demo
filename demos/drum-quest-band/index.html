@@ -42,6 +42,7 @@ nav.tabs button{
   flex:none;min-height:44px;padding:0 16px;margin-right:6px;border-radius:12px 12px 0 0;border:0;
   background:rgba(255,255,255,.06);color:#e8d8d2;font-weight:700;font-size:15px;
 }
+nav.tabs .tabx{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;margin-right:6px;border-radius:12px 12px 0 0;background:rgba(224,165,38,.12);color:#ffd37a;font-weight:700;font-size:15px;text-decoration:none}
 nav.tabs button[aria-selected=true]{background:var(--pan);color:#fff;box-shadow:inset 0 3px 0 var(--red2)}
 .wrap{max-width:1140px;margin:0 auto;padding:16px 16px 40px}
 
@@ -212,45 +213,18 @@ footer{max-width:1140px;margin:0 auto;padding:0 16px 26px;font-size:12px;color:#
   .brand h1{font-size:25px}
   .hud .mode{margin-left:0;flex:1 1 100%}
 }
-.roomroot{position:relative;color:#f6ece8;line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;font-size:15px;-webkit-text-size-adjust:100%}
-.roomroot *{box-sizing:border-box;min-width:0}
-.roomroot [hidden]{display:none!important}
-.roomroot button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
-.roomroot input,.roomroot select,.roomroot textarea{font-family:inherit;font-size:inherit}
-.roomroot{--bg:#0f0a0d;--panel:#1a1216;--panel2:#221820;--line:#332430;--ink:#f6ece8;--mut:#a8949c;
-  --red:#e5454f;--gold:#e0a526;--teal:#4fd1a5;--blue:#6aa9ff;--violet:#a78bfa;--pink:#f472b6;--green:#a3e635;
-  --f:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-  --m:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}.roomroot button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}.roomroot input, .roomroot select, .roomroot textarea{font-family:inherit;font-size:inherit}.roomroot .rm-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-bottom:1px solid var(--line);background:rgba(20,12,16,.9);position:sticky;top:0;z-index:12;backdrop-filter:blur(10px)}.roomroot .logo{display:flex;align-items:baseline;gap:6px;font-weight:900;font-size:20px;letter-spacing:.5px;flex:none}.roomroot .logo em{font-style:normal;color:var(--red)}.roomroot .chip{padding:3px 10px;border-radius:999px;background:var(--gold);color:#2a1a05;font-weight:800;font-size:13px;flex:none}.roomroot .songname{display:flex;align-items:baseline;gap:6px 8px;flex-wrap:wrap;flex:1 1 200px;min-width:0}.roomroot .songname>input{background:transparent;border:0;border-bottom:1px dashed #4a3540;color:#fff;font-weight:800;font-size:17px;padding:2px 4px;min-width:120px;flex:0 1 260px;max-width:100%}.roomroot .songname>input:focus{outline:none;border-bottom-color:var(--gold)}.roomroot .meta{color:var(--mut);font-size:12px;font-family:var(--m);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.roomroot .meta input{background:#241a20;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:2px 6px;font-family:var(--m)}.roomroot .crew{display:flex;align-items:center;gap:6px;flex:none}.roomroot .crew .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#25161a;margin-right:-8px;border:2px solid #141014}.roomroot .crew .on{color:var(--teal);font-size:12px;margin-left:14px}.roomroot .tbtns{display:flex;gap:8px;flex-wrap:wrap;flex:none}.roomroot .tb{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#241a20;font-weight:700;font-size:13px}.roomroot .tb.pri{background:var(--red);border-color:var(--red);color:#fff}.roomroot .tb.gold{background:var(--gold);border-color:var(--gold);color:#2a1a05}.roomroot .rm-main{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start}
-@media (min-width:1180px){.roomroot .rm-main{grid-template-columns:minmax(0,1fr) 340px} }.roomroot .rm-left{min-width:0;padding:10px 0 0}.roomroot .rm-right{min-width:0;padding:14px 16px 24px;border-left:1px solid var(--line);display:grid;gap:12px;align-content:start}.roomroot .gridwrap{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding:0 8px 6px}.roomroot .grid{display:grid;min-width:0}.roomroot .rowhdr{position:sticky;left:0;z-index:6;background:linear-gradient(90deg,#150e12 88%,rgba(21,14,18,0));padding:8px 10px 8px 12px;display:flex;align-items:center;gap:10px;min-height:56px}.roomroot .rowhdr .ic{width:34px;height:34px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-size:15px;flex:none}.roomroot .rowhdr .nm{font-weight:800;font-size:15px;line-height:1.2}.roomroot .rowhdr .who{font-size:12px;color:var(--mut)}.roomroot .rowhdr .who b{color:var(--teal);font-weight:700}.roomroot .hdrline .t{font-size:13px;color:var(--mut)}.roomroot .barhdr{display:flex;align-items:flex-end;font-family:var(--m);font-size:11px;color:#7d6672;position:relative;min-height:34px}.roomroot .barhdr .sec{position:absolute;top:2px;left:0;font-size:11px;font-weight:800;font-family:var(--f);padding:1px 8px;border-radius:4px;white-space:nowrap}.roomroot .barhdr .n{flex:1;text-align:left;padding:0 0 2px 6px;border-left:1px solid rgba(255,255,255,.08)}.roomroot .lane{position:relative;border-top:1px solid rgba(255,255,255,.05);min-height:46px;overflow:hidden}.roomroot .lane .beats{position:absolute;inset:0;pointer-events:none;display:grid}.roomroot .lane .beats i{border-left:1px solid rgba(255,255,255,.055)}.roomroot .lane .beats i.b{border-left-color:rgba(255,255,255,.13)}.roomroot .lyr{display:flex;align-items:center;height:100%;padding:4px 0}.roomroot .lyrcell{flex:1;min-width:0;height:100%;display:flex;align-items:center;padding:0 4px}.roomroot .lyrbox{width:100%;padding:7px 10px;border-radius:10px;border:1px solid #2f5f52;background:#12241f;font-weight:800;font-size:14px;line-height:1.35;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.roomroot .lyrbox.ghost{border-style:dashed;background:transparent;color:#9fb8ae;font-weight:600}.roomroot .lyrbox.cur{border-color:var(--gold);box-shadow:0 0 0 2px rgba(224,165,38,.25)}.roomroot .pitch{width:100%;height:100%;display:block}.roomroot .chd{display:flex;align-items:center;height:100%;padding:4px 0}.roomroot .chdcell{flex:1;min-width:0;height:100%;padding:0 3px;display:flex;align-items:stretch}.roomroot .chdcard{flex:1;border-radius:10px;border:1px solid #3a4d78;background:#151d2e;display:grid;place-items:center;font-weight:900;font-size:18px;letter-spacing:.5px;position:relative;min-height:40px}.roomroot .chdcard small{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:9px;font-family:var(--m);color:#7f93b8;font-weight:600;letter-spacing:1px}.roomroot .chdcard.ghost{border-style:dashed;background:transparent;color:#8fa3c8}.roomroot .strips{position:absolute;inset:0;display:grid;align-content:center;gap:2px;padding:3px 0}.roomroot .strips i{height:5px;border-radius:3px;margin-left:2px;display:block}.roomroot .drm{position:absolute;left:0;top:0;width:100%;height:100%}.roomroot .playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--gold);z-index:7;pointer-events:none;box-shadow:0 0 8px rgba(224,165,38,.7)}.roomroot .playhead .cap{position:absolute;top:-2px;left:-7px;border-left:8px solid transparent;border-right:8px solid transparent;border-top:12px solid var(--gold)}.roomroot .rm-dock{position:sticky;bottom:0;z-index:11;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 16px;border-top:1px solid var(--line);background:rgba(18,11,15,.94);backdrop-filter:blur(10px)}.roomroot .pb{width:44px;height:44px;border-radius:50%;border:0;background:var(--gold);color:#2a1a05;font-size:16px;display:grid;place-items:center;flex:none;font-weight:900}.roomroot .time{font-family:var(--m);font-size:13px;color:var(--mut);flex:none}.roomroot .rm-dock .sp{flex:1 1 12px}.roomroot .dbtn{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#241a20;font-weight:700;font-size:13px;white-space:nowrap}.roomroot .dbtn.rm-go{background:var(--red);border-color:var(--red);color:#fff}.roomroot .dbtn.on{background:var(--gold);border-color:var(--gold);color:#2a1a05}.roomroot .rm-modal{position:fixed;inset:0;background:rgba(8,4,6,.76);z-index:30;padding:16px;overflow:auto}.roomroot .rm-mcard{max-width:560px;margin:5vh auto;background:linear-gradient(180deg,#20161c,#170f14);border:1px solid #3a2a34;border-radius:20px;padding:20px}.roomroot .rm-mcard h2{margin:0 0 6px;font-size:20px}.roomroot .rm-mcard h3{margin:16px 0 6px;font-size:15px;color:var(--gold)}.roomroot .rm-mcard p{margin:0 0 10px;color:var(--mut);font-size:14px}.roomroot .rm-mcard .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.roomroot .rm-mcard textarea{width:100%;min-height:88px;background:#100a0e;border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px;font-family:var(--m);font-size:12px;resize:vertical}.roomroot .verlist{display:grid;gap:8px;max-height:46vh;overflow:auto}.roomroot .ver{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#1d141a;text-align:left;width:100%}.roomroot .ver b{font-family:var(--m);color:var(--gold);flex:none}.roomroot .ver span{font-size:12px;color:var(--mut);flex:1}.roomroot .ver i{font-style:normal;font-size:11px;color:#7d6672}.roomroot .rm-panel{background:linear-gradient(180deg,#1e1520,#181118);border:1px solid #33242e;border-radius:16px;padding:12px 14px}.roomroot .rm-panel .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}.roomroot .qm{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#6d28d9);display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff;flex:none}.roomroot .rm-panel .hd b{font-size:14px}.roomroot .rm-panel .hd small{margin-left:auto;font-size:11px;color:#7d6672}.roomroot .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.roomroot .tag{padding:2px 9px;border-radius:999px;border:1px solid #4a3a24;color:var(--gold);font-size:11px;font-weight:700;background:rgba(224,165,38,.08)}.roomroot .cand{padding:9px 11px;border-radius:10px;border:1px solid #35262f;background:#221821;font-size:14px;line-height:1.4;margin-bottom:6px}.roomroot .cand.g{color:#a9b8c6}.roomroot .candrow{display:flex;gap:6px;margin-top:6px}.roomroot .mini{padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:#2a1e26;font-size:12px;font-weight:700}.roomroot .mini.gold{background:var(--gold);border-color:var(--gold);color:#2a1a05}.roomroot .range{display:flex;align-items:center;gap:8px;margin:6px 0}.roomroot .range label{flex:none;width:52px;font-size:12px;color:var(--mut)}.roomroot .range input{flex:1;accent-color:var(--gold)}.roomroot .range output{flex:none;width:56px;text-align:right;font-family:var(--m);font-size:12px;color:var(--gold)}.roomroot .punch{display:grid;gap:8px}.roomroot .punch .it{display:grid;grid-template-columns:44px 1fr 46px;gap:8px;align-items:center;font-size:13px}.roomroot .punch .bar{height:8px;border-radius:4px;background:#2a1e26;overflow:hidden}.roomroot .punch .bar i{display:block;height:100%;border-radius:4px;background:var(--teal)}.roomroot .punch .v{font-family:var(--m);font-size:12px;text-align:right;color:var(--teal)}.roomroot .hintline{font-size:12px;color:#7d6672;line-height:1.5;margin-top:6px}
-
-
-@media (max-width:760px){.roomroot .rm-top{padding:8px 10px;gap:6px 8px}.roomroot .chip{padding:2px 8px;font-size:12px}.roomroot .songname>input{flex:1 1 100%;border-bottom:0;font-size:16px}.roomroot .songname{order:3;flex:1 1 100%}.roomroot .crew{order:4;flex:1 1 100%;gap:2px}.roomroot .crew .av{width:24px;height:24px;font-size:11px}.roomroot .crew .on{font-size:11px;margin-left:10px}.roomroot .tbtns{order:2;margin-left:auto}.roomroot .tb{padding:6px 10px;font-size:12px}.roomroot .meta input{width:48px}.roomroot .gridwrap{padding:0 4px 6px}.roomroot .rowhdr{min-height:48px;padding:6px 8px}.roomroot .rowhdr .ic{width:28px;height:28px;font-size:13px}.roomroot .rowhdr .nm{font-size:13px}.roomroot .songname input{font-size:15px}.roomroot .lane{min-height:40px}.roomroot .chdcard{font-size:14px}.roomroot .lyrbox{font-size:12px;padding:5px 6px}.roomroot .rm-dock{padding:8px 10px}.roomroot .dbtn{padding:7px 11px;font-size:12px}
-}.roomroot #rm-toast{position:fixed;left:0;right:0;bottom:80px;z-index:40;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s}.roomroot #rm-toast span{display:inline-block;background:#2b1a22;border:1px solid #4a3340;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;max-width:88%}.roomroot #rm-toast.show{opacity:1}
-
-
-.roomroot .meta input[type=number]{flex:0 0 58px;width:58px;max-width:58px;min-height:26px;height:26px;padding:0 6px;font-size:12px;border-radius:6px;text-align:center}
-.roomroot .songname>input[type=text]{flex:0 1 220px;width:220px;max-width:60%;min-height:0;height:30px;font-size:17px;padding:2px 4px;border:0;border-bottom:1px dashed #4a3540;border-radius:0;background:transparent}
-.roomroot .rm-top .tb{min-height:36px}
-.roomroot select,.roomroot input{max-width:100%}
 
 /* 隐藏轨道与导航的滚动条视觉，保留可滚动 */
-nav.tabs::-webkit-scrollbar,.roomroot .gridwrap::-webkit-scrollbar,.roomroot .edscroll::-webkit-scrollbar,.notagrid::-webkit-scrollbar{height:4px;width:4px}
-nav.tabs::-webkit-scrollbar-thumb,.roomroot .gridwrap::-webkit-scrollbar-thumb,.notagrid::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:2px}
-nav.tabs::-webkit-scrollbar-track,.roomroot .gridwrap::-webkit-scrollbar-track,.notagrid::-webkit-scrollbar-track{background:transparent}
+nav.tabs::-webkit-scrollbar,.notagrid::-webkit-scrollbar{height:4px;width:4px}
+nav.tabs::-webkit-scrollbar-thumb,.notagrid::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:2px}
+nav.tabs::-webkit-scrollbar-track,.notagrid::-webkit-scrollbar-track{background:transparent}
 nav.tabs{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
-.roomroot .gridwrap{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
-/* 房间顶栏更紧凑 */
-.roomroot .rm-top{gap:6px 10px;padding:10px 14px}
-.roomroot .songname{flex:1 1 180px}
 
 /* 导航与轨道滚动条：极细、不抢视觉 */
 nav.tabs{padding-bottom:1px}
 nav.tabs::-webkit-scrollbar{height:3px}
 nav.tabs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:2px}
 nav.tabs::-webkit-scrollbar-track{background:transparent}
-.roomroot .gridwrap::-webkit-scrollbar{height:4px}
-.roomroot .gridwrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:2px}
-.roomroot .gridwrap::-webkit-scrollbar-track{background:transparent}
 
 /* ===================== 融合版：布局、练习台、五线谱、曲库、谱架 ===================== */
 .kit .kl,.kit .kl2{paint-order:stroke;stroke:#150c10;stroke-width:4px;stroke-linejoin:round}
@@ -467,7 +441,7 @@ nav.tabs::-webkit-scrollbar-track{background:transparent}
     <button type="button" data-tab="shelf" aria-selected="false">我的谱架</button>
     <button type="button" data-tab="mine" aria-selected="false">写鼓谱</button>
     <button type="button" data-tab="metro" aria-selected="false">节拍器</button>
-    <button type="button" data-tab="band" aria-selected="false">乐队房间</button>
+    <a class="tabx" href="../band-space/">乐队空间 ↗</a>
     <button type="button" data-tab="help" aria-selected="false">玩法与设置</button>
   </nav>
 </header>
@@ -827,89 +801,6 @@ KD: x-------x-x----- | x-------x-x-----"></textarea>
   </section>
 
 
-  <section class="roomroot" id="p-band" hidden>
-<div class="rm-top">
-  <div class="chip">乐队房间</div>
-  <div class="songname">
-    <input id="songTitle" value="放学后的晚风" maxlength="24" aria-label="曲名">
-    <div class="meta">
-      <input id="bpmIn" type="number" min="40" max="200" value="96" aria-label="速度"> BPM
-      <span id="keyLabel">4/4 · C 大调</span>
-      <span id="verLabel">第 1 版</span>
-    </div>
-  </div>
-  <div class="crew">
-    <div class="av" style="background:#e5454f">我</div>
-    <div class="av" style="background:#4fd1a5">鹿</div>
-    <div class="av" style="background:#6aa9ff">哲</div>
-    <div class="av" style="background:#a78bfa">M</div>
-    <div class="on">单人版 · 队友为程序声部</div>
-  </div>
-  <div class="tbtns">
-    <button class="tb" id="btnShare">分享歌曲</button>
-    <button class="tb gold" id="btnExport">导出视频</button>
-    <button class="tb pri" id="btnPunch">合奏闯关</button>
-  </div>
-</div>
-
-<div class="rm-main">
-  <div class="rm-left">
-    <div class="gridwrap" id="gridwrap">
-      <div class="grid" id="grid"></div>
-    </div>
-  </div>
-
-  <aside class="rm-right">
-    <div class="rm-panel">
-      <div class="hd"><span class="qm">千</span><b>歌词灵感</b><small>本地建议</small></div>
-      <div class="tags" id="lyTags"></div>
-      <div id="lyCands"></div>
-    </div>
-
-    <div class="rm-panel">
-      <div class="hd"><span class="qm">千</span><b>和弦与贝斯</b><small>本地建议</small></div>
-      <p style="margin:0 0 8px;font-size:13px;color:var(--mut)" id="chordTip">—</p>
-      <div class="candrow">
-        <button class="mini gold" id="applyChord">用到第 2–8 小节</button>
-        <button class="mini" id="playTry">试听这一段</button>
-      </div>
-      <div class="range" style="margin-top:10px">
-        <label>吉他声像</label><input type="range" id="panG" min="-100" max="100" value="-28"><output id="panGv">L28</output>
-      </div>
-      <div class="range">
-        <label>贝斯音量</label><input type="range" id="volB" min="0" max="100" value="80"><output id="volBv">80</output>
-      </div>
-    </div>
-
-    <div class="rm-panel">
-      <div class="hd"><span class="qm">千</span><b>合拍度</b><small>以我的鼓为基准</small></div>
-      <div class="punch" id="punchList"></div>
-      <p class="hintline">这一栏是模拟数据：单人房间里队友声部由程序演奏，只有「我的鼓」一项按你真实敲击统计。</p>
-    </div>
-
-    <div class="rm-panel">
-      <div class="hd"><span class="qm" style="background:linear-gradient(135deg,#4fd1a5,#0d9488)">留</b></span><b>房间留言</b><small>本地</small></div>
-      <div class="cand g">Momo 留言：副歌这里键盘停一小节？</div>
-      <div class="candrow"><button class="mini" id="btnNote">写一条</button></div>
-    </div>
-  </aside>
-</div>
-
-<div class="rm-dock">
-  <button class="pb" id="playBtn" aria-label="播放">▶</button>
-  <div class="time" id="timeLabel">00:00 / 00:00</div>
-  <button class="dbtn rm-go" id="btnPunch2">合奏闯关</button>
-  <button class="dbtn" id="btnSolo">只听我的声部</button>
-  <button class="dbtn" id="btnVers">版本记录</button>
-  <div class="sp"></div>
-  <button class="dbtn" id="btnHelp">怎么用</button>
-</div>
-
-<div class="rm-modal" id="rm-modal" hidden>
-  <div class="rm-mcard" id="rm-mcard"></div>
-</div>
-<div id="rm-toast"><span></span></div>
-  </section>
 </main>
 
 <footer>鼓点闯关 · 融合了「鼓手修炼场」的曲库与练法。鼓声、贝斯与和弦全部由浏览器实时合成，不加载任何外部音频或字体。</footer>
@@ -926,6 +817,5 @@ KD: x-------x-x----- | x-------x-x-----"></textarea>
 
 <script src="./songs.js"></script>
 <script src="./app.js"></script>
-<script src="./room.js"></script>
 </body>
 </html>

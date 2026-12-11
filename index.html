@@ -112,6 +112,10 @@ img.art{object-fit:cover}
 .cv-dr .ct b{font-weight:900}
 .cv-dr .ct span{color:#e0a526;opacity:1}
 .cv-dr .play{background:#b51f2e;color:#fff}
+.cv-bs{background:radial-gradient(ellipse 85% 80% at 50% 20%,#33193f 0%,#130e18 72%);color:#fff}
+.cv-bs .ct b{font-weight:900}
+.cv-bs .ct span{color:#f5b83d;opacity:1}
+.cv-bs .play{background:#f5b83d;color:#2a1a05}
 
 .info{display:grid;gap:14px;align-content:start;min-width:0}
 .info .top{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
@@ -270,9 +274,32 @@ img.art{object-fit:cover}
         <li>7 首完整流行歌带贝斯与和弦伴奏，每首配 5 步练法；另有风格练习曲、34 条律动与过门、54 条鼓课讲义</li>
         <li>拍照导入鼓谱：复制提示词给 AI 转成文本，贴进来检查、试听、存进谱架</li>
         <li>自定速度、自选起止小节、分声部练、逐遍提速、单段循环</li>
-        <li>还有节拍器、写鼓谱网格和多人乐队房间；所有声音实时合成</li>
+        <li>还有节拍器和写鼓谱网格；想和吉他、贝斯一起合练，去「乐队空间」；所有声音实时合成</li>
       </ul></div>
       <div class="foot"><span class="meta">14 关 · 7 首整歌 · 鼓谱导入 · 键盘 / 触屏</span><div class="actions"><button class="btn" data-play="demos/drum-quest-band/" data-name="鼓点闯关">开始游戏</button><a class="btn ghost" href="demos/drum-quest-band/" target="_blank" rel="noopener">新窗口</a></div></div>
+    </div>
+  </article>
+
+  <article class="game" id="band-space">
+    <button class="cover cv-bs" data-play="demos/band-space/" data-name="乐队空间" aria-label="开始 乐队空间">
+      <canvas class="art" data-art="bs" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
+      <span class="ct"><b>乐队空间</b><span>BAND SPACE</span></span>
+    </button>
+    <div class="info">
+      <div class="top"><h3>乐队空间</h3><span class="style">深夜排练室 · 五色音轨 · 金色播放线</span></div>
+      <p class="quote">「你弹你那一件，剩下的交给乐队。」</p>
+      <div class="cols">
+        <div><h4>背景</h4><p>一个人练琴，最缺的是一支乐队：吉他扫了半天不知道和鼓对不对得上，旋律弹熟了也听不到贝斯托在下面的样子。这里有主旋律、吉他、键盘、贝斯、架子鼓五件乐器，你挑一件上场，其余的自动伴奏；也可以自己组一支乐队，写一首完整的歌。</p></div>
+        <div><h4>设计思路</h4><p>所有乐器共用一条时间线，按乐器给出最顺手的弹法：吉他左手和弦自动按好，你只管扫弦的方向和时机；键盘一键按整个和弦；贝斯和主旋律用琴键弹，只认音名不认八度；鼓的键位和鼓点闯关一样。曲子、课程、导入的谱子、自己写的歌，都是同一种文本谱，所以能互相转来转去。</p></div>
+      </div>
+      <div><h4>特点</h4><ul class="feat">
+        <li>6 首原创五件乐器合奏曲，含 3/4 拍华尔兹；任选一件你来弹，可静音、独奏任意一轨</li>
+        <li>5 件乐器各 6 课，从第一个和弦到分解、切音、行走低音、过门，按准确率给星解锁</li>
+        <li>写歌：按风格生成骨架，改和弦、加减乐器（同种可加多件）、逐小节编辑、跟着乐队录制</li>
+        <li>拍照导入简谱、五线谱、吉他谱、贝斯谱、鼓谱：复制提示词给 AI 转成文本，缺的乐器一键补齐</li>
+        <li>自定速度、起止小节、段落循环、逐遍提速，所有声音实时合成</li>
+      </ul></div>
+      <div class="foot"><span class="meta">5 件乐器 · 6 首合奏 · 30 课 · 写歌 · 谱子导入 · 键盘 / 触屏</span><div class="actions"><button class="btn" data-play="demos/band-space/" data-name="乐队空间">开始游戏</button><a class="btn ghost" href="demos/band-space/" target="_blank" rel="noopener">新窗口</a></div></div>
     </div>
   </article>
 
@@ -646,6 +673,30 @@ img.art{object-fit:cover}
     g.fillStyle='#FFC24D';g.beginPath();g.arc(f[0],f[1]-a*.98-hop,a*.21,Math.PI,0);g.fill();g.fillRect(f[0]-a*.26,f[1]-a*.99-hop,a*.52,a*.06);
   }
   // 鼓点闯关：音符滑向鼓皮，旁边是摆动的节拍器
+  function bsArt(g,w,h,t){
+    const cols=['#4fd1a5','#6aa9ff','#a3e635','#a78bfa','#e5454f'],s=t/600,top=h*.1,lh=h*.085,gap=h*.02,x0=w*.06,x1=w*.95,px=w*.34,sp=w*.085,ic=lh*1.25;
+    for(let r=0;r<5;r++){
+      const y=top+r*(lh+gap),cy=y+lh/2;
+      g.fillStyle='rgba(255,255,255,.045)';g.fillRect(x0,y,x1-x0,lh);
+      g.strokeStyle=cols[r];g.lineWidth=2;g.beginPath();g.arc(x0+lh*.55,cy,lh*.32,0,7);g.stroke();
+      g.save();g.beginPath();g.rect(x0+ic,y,x1-x0-ic,lh);g.clip();
+      for(let n=Math.floor(s)-3;n<s+12;n++){
+        const k=((n*7+r*5)%9+9)%9,x=px+(n-s)*sp;
+        if(x<x0+ic-sp||x>x1)continue;
+        const lit=n<=s&&s-n<.45,a=lit?1:.62;g.globalAlpha=a;g.fillStyle=cols[r];g.strokeStyle=cols[r];
+        if(r===4){g.beginPath();g.arc(x,cy+(n%2?-lh*.18:lh*.18),lh*(n%4===0?.17:.12),0,7);g.fill()}
+        else if(r===1){if(k<2)continue;const d=n%2?-1:1;g.lineWidth=2;g.beginPath();g.moveTo(x,cy-d*lh*.32);g.lineTo(x,cy+d*lh*.25);g.stroke();g.beginPath();g.moveTo(x-lh*.15,cy+d*lh*.12);g.lineTo(x+lh*.15,cy+d*lh*.12);g.lineTo(x,cy+d*lh*.36);g.fill()}
+        else{if(r===0&&k<3||r===3&&n%2)continue;const len=sp*(r===2?1.8:r===3?1.6:.5+k%3*.4),yy=cy+(r===2?0:((k%5)-2)*lh*.14);
+          if(r===2){g.fillRect(x,cy-lh*.3,len-3,lh*.14);g.fillRect(x,cy-lh*.05,len-3,lh*.14);g.fillRect(x,cy+lh*.2,len-3,lh*.12)}
+          else{g.beginPath();g.roundRect?g.roundRect(x,yy-lh*.13,len-4,lh*.26,lh*.13):g.rect(x,yy-lh*.13,len-4,lh*.26);g.fill()}}
+        if(lit&&s-n<.2){g.globalAlpha=(.2-(s-n))*4;g.fillStyle='#fff';g.beginPath();g.arc(px,cy,lh*.34,0,7);g.fill()}
+      }
+      g.globalAlpha=1;g.restore();
+    }
+    const bot=top+5*(lh+gap)-gap;
+    g.strokeStyle='#ffd37a';g.lineWidth=2.5;g.shadowColor='rgba(255,211,122,.9)';g.shadowBlur=10;g.beginPath();g.moveTo(px,top-h*.04);g.lineTo(px,bot+h*.04);g.stroke();g.shadowBlur=0;
+    g.fillStyle='#ffd37a';g.beginPath();g.moveTo(px-6,top-h*.05);g.lineTo(px+6,top-h*.05);g.lineTo(px,top-h*.05+9);g.fill();
+  }
   function drArt(g,w,h,t){
     const T=560,s=t/T,ly=h*.34,lh=Math.max(34,h*.15),lx0=w*.07,lx1=w*.94,tx=w*.17,sp=w*.17,pat=[[0],[0,.5],[0,.5,.75],[0,.25,.5,.75]];
     g.fillStyle='rgba(255,255,255,.06)';g.beginPath();g.roundRect?g.roundRect(lx0,ly-lh/2,lx1-lx0,lh,lh/2):g.rect(lx0,ly-lh/2,lx1-lx0,lh);g.fill();
@@ -699,6 +750,7 @@ img.art{object-fit:cover}
       if(c.dataset.art==='k'){vase(g,w,h,t)}
       else if(c.dataset.art==='hz'){hzArt(g,w,h,t)}
       else if(c.dataset.art==='dr'){drArt(g,w,h,t)}
+      else if(c.dataset.art==='bs'){bsArt(g,w,h,t)}
       else if(c.dataset.art==='r'){
         bokeh.forEach(b=>{const gr=g.createRadialGradient(b.x*w,b.y*h,0,b.x*w,b.y*h,b.r);gr.addColorStop(0,'hsla('+b.h+',90%,70%,.55)');gr.addColorStop(1,'hsla('+b.h+',90%,60%,0)');g.fillStyle=gr;g.beginPath();g.arc(b.x*w,b.y*h,b.r,0,7);g.fill()});
         g.fillStyle='rgba(8,14,26,.9)';for(let i=0;i<9;i++){const bw=w/9;g.fillRect(i*bw,h*(.38+((i*37)%17)/100),bw-3,h)}

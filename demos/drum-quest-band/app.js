@@ -1,7 +1,7 @@
 /* 鼓点闯关
  * 运行环境：普通网页，或小红书小工具容器（Chrome/WebView 61 基线，经典脚本，无内联脚本）
  * 说明：不联网、无 eval；数据优先走容器 Storage 接口，网页里退回 localStorage。
- * 曲库数据在 songs.js（来自「鼓手修炼场」），乐队房间在 room.js。
+ * 曲库数据在 songs.js（来自「鼓手修炼场」）。多乐器合练已独立成「乐队空间」（demos/band-space）。
  */
 (function () {
   'use strict';
@@ -1262,7 +1262,7 @@
         if (wasListen) toast('示范放完了，切到「跟着打」试试');
       }
     }
-    if (tab !== 'metro' && tab !== 'help' && tab !== 'kit' && tab !== 'band') draw();
+    if (tab !== 'metro' && tab !== 'help' && tab !== 'kit') draw();
     if (tab === 'metro') drawMetro();
   }
 
@@ -2492,8 +2492,9 @@
 
   /* ============ 标签页 ============ */
   var tab = 'levels';
-  var TABS = ['kit', 'levels', 'songs', 'shelf', 'mine', 'metro', 'band', 'help'];
+  var TABS = ['kit', 'levels', 'songs', 'shelf', 'mine', 'metro', 'help'];
   var TAB_ALIAS = { course: 'songs', pop: 'songs', import: 'shelf', setup: 'help' };
+  if (/^#band$/.test(location.hash || '')) location.replace('../band-space/');
   function playTab() { return tab === 'levels' || tab === 'songs' || tab === 'shelf' || tab === 'mine'; }
   function show(t) {
     t = TAB_ALIAS[t] || t;
@@ -2507,11 +2508,7 @@
       var p = $('#p-' + k);
       if (p) p.hidden = (k !== t);
     });
-    $('#stage').hidden = (t === 'kit' || t === 'metro' || t === 'help' || t === 'band');
-    /* 房间页由 room.js 接管：切换时暂停鼓点并让它接管键盘 */
-    window.__bandActive = (t === 'band');
-    if (t === 'band') { stopGame(false); stopMetro(); }
-    if (typeof window.__syncBand === 'function') window.__syncBand(t === 'band');
+    $('#stage').hidden = (t === 'kit' || t === 'metro' || t === 'help');
     if (t === 'kit') setDefaultKitName();
     if (t === 'levels' && !G.run) selectLevelPreview();
     if (t === 'songs') {
@@ -3169,7 +3166,6 @@
     var keymap = {};
     Object.keys(DR).forEach(function (k) { keymap[DR[k].code] = k; });
     window.addEventListener('keydown', function (e) {
-      if (window.__bandActive || tab === 'band') return;
       if (!$('#res').hidden) { if (e.code === 'Escape') closeRes(); return; }
       var tag = e.target && e.target.tagName ? e.target.tagName : '';
       var typing = /INPUT|SELECT|TEXTAREA/.test(tag);
