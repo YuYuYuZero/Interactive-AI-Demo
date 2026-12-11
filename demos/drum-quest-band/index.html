@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>鼓点闯关 · 电子鼓与鼓谱工坊</title>
+<title>鼓点闯关 · 电子鼓、整首歌与鼓谱导入</title>
 <style>
 /* ===== 基础 ===== */
 :root{
@@ -251,6 +251,206 @@ nav.tabs::-webkit-scrollbar-track{background:transparent}
 .roomroot .gridwrap::-webkit-scrollbar{height:4px}
 .roomroot .gridwrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:2px}
 .roomroot .gridwrap::-webkit-scrollbar-track{background:transparent}
+
+/* ===================== 融合版：布局、练习台、五线谱、曲库、谱架 ===================== */
+.kit .kl,.kit .kl2{paint-order:stroke;stroke:#150c10;stroke-width:4px;stroke-linejoin:round}
+.kit .dr.auto{filter:drop-shadow(0 0 7px rgba(255,236,220,.5)) brightness(1.1)}
+.kitbox .kit{max-width:620px;margin:0 auto}
+.notabox .nh .nbar{color:#8b1c26;font-weight:700;font-family:var(--n)}
+.notabeat.now{color:#c62a37;font-weight:900}
+.note.sub{margin:0 0 12px}
+
+/* 宽屏：跑道和小节谱在左，电子鼓在右，鼓不再把整页撑满 */
+@media (min-width:980px){
+  .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,390px);column-gap:14px;align-items:start}
+  .stage>.hud{grid-column:1/-1;grid-row:1}
+  .stage>.fig{grid-column:1;grid-row:2;height:250px}
+  .stage>.notabox{grid-column:1;grid-row:3}
+  .stage>.kitbox{grid-column:2;grid-row:2/4;margin-top:0;align-self:stretch;display:flex;flex-direction:column}
+  .stage>.kitbox>#kitStage{flex:1;display:flex;align-items:center}
+  .stage>.ctrl{grid-column:1/-1;grid-row:4}
+  .stage>.deck{grid-column:1/-1;grid-row:5}
+}
+
+/* 练习台 */
+.deck{margin-top:12px;padding-top:14px;border-top:1px solid #3a2027}
+.dk-head{display:flex;flex-wrap:wrap;align-items:baseline;margin:0 -6px 8px}
+.dk-head>*{margin:2px 6px}
+.dk-title b{font-size:19px;margin-right:10px}
+.dk-title span{font-size:13px;color:var(--mut);font-family:var(--n)}
+.dk-tip{flex:1 1 100%;font-size:13px;color:#d6c1bc;max-width:80ch}
+.smap{display:flex;margin:0 -3px 10px;overflow-x:auto}
+.smap>*{margin:0 3px}
+.sg{flex:1 1 0;min-width:3.6em;min-height:52px;border:0;border-radius:10px;padding:6px 10px;text-align:left;display:grid;align-content:center;overflow:hidden;background:#4a383b;color:#fff;cursor:pointer;transition:transform .08s,box-shadow .08s}
+.sg b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg span{font:500 12px var(--n);opacity:.85;white-space:nowrap;overflow:hidden}
+.sg.all{flex:0 0 auto;background:#f2e9df;color:#3a1219}
+.sg:hover{transform:translateY(-2px)}
+.sg.sel{box-shadow:0 0 0 3px var(--brass)}
+.sg.on{box-shadow:inset 0 0 0 3px #fff,0 0 0 3px var(--brass);transform:translateY(-3px)}
+.smap.many{flex-wrap:wrap;margin:-3px -3px 7px}
+.smap.many>*{margin:3px;flex:0 0 auto;min-height:44px;max-width:15em}
+.dk-ctl{display:grid;grid-gap:10px;gap:10px;background:rgba(255,255,255,.03);border:1px solid #3a2027;border-radius:14px;padding:12px 14px}
+.dk-g{display:flex;flex-wrap:wrap;align-items:center;margin:-4px -6px}
+.dk-g>*{margin:4px 6px}
+.dk-l{font-weight:800;font-size:13px;color:var(--brass);min-width:2.6em}
+.dk-g label{display:inline-flex;align-items:center;font-size:14px;color:#e2d2cc}
+.dk-g input[type=number]{width:4.6em;min-height:38px;margin:0 6px;text-align:center;padding:0 4px}
+.dk-g .chk input[type=number]{width:3.2em;height:auto;min-height:32px;margin:0 4px;accent-color:auto}
+.dk-g input[type=range]{flex:1 1 150px;width:auto;min-height:32px;max-width:280px}
+.dk-g select{min-height:38px;margin-left:6px}
+.dk-g .chk{min-height:38px}
+.rnd.sm{width:40px;height:40px;font-size:13px}
+.chips{display:inline-flex;flex-wrap:wrap;margin:-3px}
+.chipb{margin:3px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:#241a20;color:#e8d8d2;font-size:12px;font-weight:700;font-family:var(--n)}
+.chipb.sel{background:var(--brass);border-color:var(--brass);color:#2a1a05}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#1b1114}
+.seg button{border:0;background:transparent;color:#e8d8d2;font-weight:700;font-size:14px;padding:0 16px;min-height:38px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.seg.big{border-radius:14px;margin-bottom:16px}
+.seg.big button{min-height:46px;padding:0 18px;font-size:15px}
+.dk-foot{font-size:12px;color:#9d8886;margin-top:6px}
+
+/* 五线谱（全谱 / 小节拆解共用） */
+.score{position:relative;margin-top:12px;background:#f8f1e7;border-radius:14px;padding:4px 0;max-height:420px;overflow:auto;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.score .lnw{position:relative}
+.score svg.ln{display:block}
+.score .sl,.paper .sl{stroke:#a3948a;stroke-width:1}
+.score .bl,.paper .bl{stroke:#6d5a5c;stroke-width:1.2}
+.score .sec{font:700 14px var(--f);fill:#b51f2e}
+.score .bn{font:500 12px var(--n);fill:#8a7477}
+.score .chd{font:800 13px var(--f);fill:#5a3d6b}
+.score .nh,.paper .nh{fill:#22151a;stroke:#22151a}
+.score .nh ellipse,.paper .nh ellipse{stroke:none}
+.score .xh,.paper .xh{stroke-width:1.9;fill:none}
+.score .oh,.paper .oh{fill:none;stroke-width:1.4}
+.score .nh.acc{opacity:.28}
+.score .nh.ok{fill:#c48a00;stroke:#c48a00}
+.score .nh.bad{fill:#d0202f;stroke:#d0202f}
+.score .stem,.paper .stem{stroke:#22151a;stroke-width:1.4}
+.score .bm,.paper .bm{fill:#22151a}
+.score .tu,.paper .tu{font:italic 700 13px var(--n);fill:#22151a}
+.score .c1,.paper .c1{font:800 12px var(--n);fill:#22151a;text-anchor:middle}
+.score .c2,.paper .c2{font:400 12px var(--n);fill:#9a8487;text-anchor:middle}
+.score .dim{fill:#f8f1e7;opacity:.68;pointer-events:none}
+.score .hitb{fill:transparent;cursor:pointer}
+.score .hitb:hover{fill:rgba(198,42,55,.07)}
+.score .startmk{fill:#c62a37}
+.scur{position:absolute;left:0;top:0;width:3px;height:160px;background:rgba(181,31,46,.85);border-radius:2px;pointer-events:none}
+
+/* 曲库：唱片架与歌曲详情 */
+.shelfrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-gap:14px;gap:14px}
+.alb{display:grid;grid-gap:4px;gap:4px;align-content:start;padding:0;border:0;background:none;text-align:left;cursor:pointer;color:var(--ink)}
+.cov{position:relative;padding-top:100%;border-radius:14px;background:var(--c);overflow:hidden;color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.35);transition:transform .12s}
+.cov svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.cov small{position:absolute;left:10px;top:8px;font:800 12px var(--n);opacity:.9}
+.cov b{position:absolute;left:10px;right:8px;bottom:8px;font-weight:900;font-size:18px;line-height:1.15}
+.alb .an{font-weight:700;line-height:1.3;margin-top:4px}
+.alb .am{font:500 12px var(--n);color:var(--mut)}
+.alb:hover .cov{transform:translateY(-3px)}
+.alb.sel .cov{box-shadow:0 0 0 3px var(--brass),0 8px 18px rgba(0,0,0,.35)}
+.popd{display:grid;grid-gap:16px;gap:16px;margin-top:22px}
+.pd1{display:grid;grid-template-columns:140px minmax(0,1fr);grid-gap:20px;gap:20px;align-items:center}
+.pd1 h3{font-size:28px;line-height:1.2;margin:0}
+.pd1 .note{margin:8px 0 10px;font-size:14px;color:#e2d2cc}
+.pmeta{display:flex;flex-wrap:wrap;margin:6px -9px 0;color:var(--mut);font-size:14px}
+.pmeta>*{margin:2px 9px}
+.pmeta b{color:var(--ink);font-family:var(--n)}
+.pmeta .st{color:var(--gold)}
+.pd2{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-gap:16px;gap:16px;align-items:start}
+.plan ol{list-style:none;padding:0;margin:0;counter-reset:p}
+.plan li{counter-increment:p;display:grid;grid-template-columns:32px minmax(0,1fr) auto;grid-gap:12px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);margin:0}
+.plan li::before{content:counter(p);width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font:800 14px var(--n)}
+.plan li small{display:block;color:var(--mut);font-size:13px}
+.pts{margin:0;padding-left:1.2em;color:#ecddd6;font-size:15px}
+.pts li{margin-bottom:6px}
+.brk h3{font-size:20px;margin:6px 0 2px}
+.pats{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));grid-gap:12px;gap:12px;margin-top:10px}
+.pat{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;grid-gap:8px;gap:8px;align-content:start}
+.pat h4{margin:0;font-size:16px}
+.pat .u{font-size:12px;color:var(--mut)}
+.pat p{margin:0;color:var(--mut);font-size:14px}
+.paper{background:#f8f1e7;border-radius:10px;padding:2px 4px}
+.paper svg{display:block;width:100%;height:auto}
+.grid3{display:grid;grid-gap:12px;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.scard{display:grid;grid-gap:4px;gap:4px;align-content:start;text-align:left;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer}
+.scard.sel{border-color:var(--red2);background:rgba(198,42,55,.14)}
+.scard .en{font:800 12px var(--n);color:var(--red2);letter-spacing:.5px}
+.scard .et{font-weight:800;font-size:17px}
+.scard .ed{font-size:13px;color:var(--mut);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.scard .eb{font-size:12px;color:var(--gold)}
+.gblock{margin-bottom:20px}
+.gblock h3{font-size:19px;margin:0 0 2px}
+.gblock .note{margin:0 0 10px}
+.ex .eb{display:block}
+
+/* 谱架 */
+.shelfhead{display:flex;align-items:baseline;margin:0 -6px 10px}
+.shelfhead>*{margin:0 6px}
+.shelfhead h3{font-size:18px}
+.shelfgrid{display:grid;grid-gap:10px;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.shcard{background:var(--pan);border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-gap:8px;gap:8px}
+.shcard.sel{border-color:var(--red2);background:rgba(198,42,55,.12)}
+.shmain{display:grid;grid-gap:2px;gap:2px;text-align:left;background:none;border:0;padding:0;color:var(--ink);cursor:pointer}
+.shmain b{font-size:17px;line-height:1.3}
+.shmain span{font:600 13px var(--n);color:#e2d2cc}
+.shmain small{font-size:12px;color:var(--mut)}
+.shacts{display:flex;flex-wrap:wrap;margin:-3px}
+.mini{margin:3px;padding:5px 11px;border-radius:9px;border:1px solid var(--line);background:#2a1e24;color:#ecddd6;font-size:13px;font-weight:700;cursor:pointer}
+.mini.danger{color:#ffb0a8}
+.mini.armed{background:#c62a37;border-color:#c62a37;color:#fff}
+.shempty h3{font-size:17px}
+.impwrap{display:grid;grid-gap:14px;gap:14px;margin-top:18px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:980px){.impwrap{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.impwrap .ai{grid-column:2;grid-row:1}.impwrap .imp{grid-column:1;grid-row:1}}
+.cardh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:-4px -6px 6px}
+.cardh>*{margin:4px 6px}
+.cardh h3,.ai h3{margin:0}
+.stepn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font:800 13px var(--n);margin-right:8px;vertical-align:2px}
+.codebox.tall{min-height:300px}
+.ai .codebox{min-height:220px;font-size:12px;color:#cdb9b4}
+.steps{margin:10px 0 10px;padding-left:1.3em;color:#ecddd6;font-size:14px}
+.steps li{margin-bottom:6px}
+.edit-note{background:rgba(224,165,38,.12);border:1px solid rgba(224,165,38,.35);border-radius:10px;padding:8px 10px;color:#f3dca5}
+.linkb{background:none;border:0;color:var(--gold);text-decoration:underline;font-size:13px;padding:0 4px;cursor:pointer}
+.rep{border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}
+.rep b{display:block;margin-bottom:2px}
+.rep p{margin:2px 0 0;color:#e2d2cc}
+.rep ul{margin:4px 0 0;padding-left:1.2em;color:#f3dca5}
+.rep .btn{margin-top:8px}
+.rep.ok{background:rgba(79,209,165,.1);border:1px solid rgba(79,209,165,.4)}
+.rep.ok b{color:#7fe0bd}
+.rep.warn{background:rgba(224,165,38,.1);border:1px solid rgba(224,165,38,.35)}
+.rep.warn b{color:var(--gold)}
+.rep.note2{background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.rep.note2 ul{color:#e2d2cc}
+.rep.err{background:rgba(229,69,79,.12);border:1px solid rgba(229,69,79,.45)}
+.rep.err b{color:#ff8a8f}
+.fmt{margin-top:12px;font-size:13px;color:#d6c1bc}
+.fmt summary{cursor:pointer;font-weight:700;color:#e8d8d2}
+.fmt ul{padding-left:1.2em;margin:8px 0 0}
+.fmt li{margin-bottom:6px}
+.fmt code{font-family:var(--n);background:#3a2229;border-radius:4px;padding:0 5px;color:#ffd9a0}
+
+@media (max-width:1000px){
+  .shelfrow{display:flex;overflow-x:auto;padding:4px 4px 10px;margin:0 -4px}
+  .shelfrow>.alb{flex:0 0 132px;margin:0 6px}
+}
+@media (max-width:760px){.pd2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){
+  #lvGrid,#crsGrid,.gblock .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ex{padding:9px 10px}
+  .ex .et{font-size:14px}
+  .pd1{grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:start}
+  .pd1 h3{font-size:22px}
+  .seg.big button{padding:0 12px;font-size:14px;flex:1 1 auto}
+  .dk-g input[type=range]{flex-basis:100%;max-width:none}
+  .smap{flex-wrap:wrap;margin:-3px -3px 7px;overflow:visible}
+  .smap>*{margin:3px}
+  .sg{flex:1 1 5em;min-height:44px;padding:5px 8px}
+  .sg.all{flex:1 1 5em}
+  .dk-title b{display:block;margin-bottom:2px}
+  .score{max-height:360px}
+}
 </style>
 </head>
 <body>
@@ -258,13 +458,14 @@ nav.tabs::-webkit-scrollbar-track{background:transparent}
 <header class="top">
   <div class="brand">
     <h1>鼓点<span>闯关</span></h1>
-    <p>电子鼓认位置 · 鼓课谱导入 · 自己录鼓谱</p>
+    <p>认鼓位 · 闯关练节奏 · 带伴奏打整首歌 · 拍照导入自己的鼓谱</p>
   </div>
   <nav class="tabs" aria-label="页面">
     <button type="button" data-tab="kit" aria-selected="false">电子鼓</button>
     <button type="button" data-tab="levels" aria-selected="true">闯关</button>
-    <button type="button" data-tab="course" aria-selected="false">鼓谱库</button>
-    <button type="button" data-tab="mine" aria-selected="false">我的鼓谱</button>
+    <button type="button" data-tab="songs" aria-selected="false">曲库</button>
+    <button type="button" data-tab="shelf" aria-selected="false">我的谱架</button>
+    <button type="button" data-tab="mine" aria-selected="false">写鼓谱</button>
     <button type="button" data-tab="metro" aria-selected="false">节拍器</button>
     <button type="button" data-tab="band" aria-selected="false">乐队房间</button>
     <button type="button" data-tab="help" aria-selected="false">玩法与设置</button>
@@ -286,7 +487,8 @@ nav.tabs::-webkit-scrollbar-track{background:transparent}
     <div class="notabox">
       <div class="nh">
         <b>当前小节谱</b>
-        <span id="notaHint">亮起来的那一列就是现在该打的位置</span>
+        <span class="nbar" id="notaBar"></span>
+        <span id="notaHint">红色数字是现在打到的位置</span>
       </div>
       <div id="nota"></div>
     </div>
@@ -305,6 +507,51 @@ nav.tabs::-webkit-scrollbar-track{background:transparent}
       <label class="chk"><input type="checkbox" id="guide" checked>示范音</label>
       <label class="chk"><input type="checkbox" id="click" checked>节拍器</label>
       <span class="hint" id="offHint"></span>
+    </div>
+
+    <div class="deck" id="deck" hidden>
+      <div class="dk-head">
+        <div class="dk-title"><b id="dkName">—</b><span id="dkMeta"></span></div>
+        <p class="dk-tip" id="dkTip" hidden></p>
+      </div>
+      <div class="smap" id="dkMap" aria-label="歌曲结构：点一段只练这一段"></div>
+      <div class="dk-ctl">
+        <div class="dk-g">
+          <span class="dk-l">范围</span>
+          <label>从第 <input type="number" id="dkFrom" min="1" value="1" aria-label="从第几小节开始"> 小节</label>
+          <label>到第 <input type="number" id="dkTo" min="1" value="1" aria-label="到第几小节"> 小节</label>
+          <span class="hint">也可以直接点下面谱上的小节</span>
+        </div>
+        <div class="dk-g">
+          <span class="dk-l">速度</span>
+          <button type="button" class="rnd sm" id="dkMinus" aria-label="减慢 5">−5</button>
+          <input type="number" id="dkBpm" min="30" max="240" value="80" aria-label="速度 BPM"> <span class="hint">BPM</span>
+          <button type="button" class="rnd sm" id="dkPlus" aria-label="加快 5">+5</button>
+          <input type="range" id="dkRange" min="30" max="240" value="80" aria-label="速度滑块">
+          <span class="hint" id="dkPct"></span>
+          <span class="chips" id="dkPcts"></span>
+        </div>
+        <div class="dk-g">
+          <span class="dk-l">练法</span>
+          <span class="seg" id="dkMode" role="group" aria-label="模式">
+            <button type="button" data-m="play" aria-pressed="true">跟着打</button>
+            <button type="button" data-m="listen" aria-pressed="false">听示范</button>
+          </span>
+          <label>你负责 <select id="dkPart">
+            <option value="0">全部自己打</option>
+            <option value="1">只打镲（右手）</option>
+            <option value="2">镲 + 军鼓（双手）</option>
+            <option value="3">镲 + 军鼓 + 双脚</option>
+            <option value="4">只练双脚</option>
+            <option value="5">只练军鼓和嗵鼓（过门）</option>
+          </select></label>
+          <label class="chk"><input type="checkbox" id="dkLoop">循环</label>
+          <label class="chk"><input type="checkbox" id="dkClimb">每遍 +<input type="number" id="dkStep" min="1" max="20" value="3" aria-label="每遍加多少 BPM">BPM 直到原速</label>
+          <label class="chk" id="dkBackL"><input type="checkbox" id="dkBack" checked>贝斯和弦伴奏</label>
+        </div>
+      </div>
+      <div class="score" id="score" aria-label="全谱"></div>
+      <p class="dk-foot">× 是镲，o 是开镲，括号是轻音，小节上方是和弦。点谱上任意一小节，从那里开始打；按住 Shift 再点，设成结束小节。灰掉的音由程序帮你打。</p>
     </div>
   </section>
 
@@ -338,25 +585,105 @@ nav.tabs::-webkit-scrollbar-track{background:transparent}
     </div>
   </section>
 
-  <section class="panel" id="p-course" hidden>
+  <section class="panel" id="p-songs" hidden>
     <div class="ph">
-      <h2>鼓谱库：你的鼓课讲义</h2>
-      <p>这里是按你给的两份讲义录入的谱子。<b>鼓课 A</b> 是 32 条单线读谱，全部打军鼓；<b>鼓课 B</b> 是 22 条完整鼓组律动，要打到不同的鼓上。</p>
+      <h2>曲库：从一条律动到一整首歌</h2>
+      <p>7 首完整流行歌带贝斯与和弦伴奏，还有风格练习曲、常见律动与过门、鼓课讲义。选好以后在上面的练习台里挑段落、调速度、选你负责打哪几面鼓。曲子都是原创练习曲。</p>
     </div>
-    <div class="rowset" style="margin-top:0">
-      <button type="button" class="btn go sm" id="crsA">鼓课 A · 32 条</button>
-      <button type="button" class="btn ghost sm" id="crsB">鼓课 B · 22 条</button>
-      <span class="hint" id="crsHint">选一组开始</span>
+    <div class="seg big" id="sgTabs" role="group" aria-label="曲库分类">
+      <button type="button" data-g="pop" aria-pressed="true">流行歌曲 · 7</button>
+      <button type="button" data-g="style" aria-pressed="false">风格练习 · 12</button>
+      <button type="button" data-g="groove" aria-pressed="false">律动与过门 · 34</button>
+      <button type="button" data-g="course" aria-pressed="false">鼓课讲义 · 54</button>
     </div>
-    <div class="grid2" id="crsGrid" style="margin-top:12px">
-      <div class="card"><h3>正在准备鼓谱…</h3><p class="note">共 54 条练习，分两组。</p></div>
+
+    <div id="sg-pop">
+      <div class="shelfrow" id="popShelf"></div>
+      <div class="popd" id="popD"></div>
+    </div>
+
+    <div id="sg-style" hidden>
+      <p class="note sub">从认鼓位、第一首摇滚，到 Swing、Shuffle、波萨诺瓦、雷鬼。点一首装进上面的练习台。</p>
+      <div class="grid3" id="styleGrid"></div>
+    </div>
+
+    <div id="sg-groove" hidden>
+      <p class="note sub">每一例点开就开始循环。律动先求稳，过门是「一小节律动 + 一小节过门」，循环时正好回到吊镲。</p>
+      <div id="grooveList"></div>
+    </div>
+
+    <div id="sg-course" hidden>
+      <p class="note sub">按两份鼓课讲义录入：<b>鼓课 A</b> 是 32 条单线读谱，全部打军鼓；<b>鼓课 B</b> 是 22 条完整鼓组律动，要打到不同的鼓上。点一条直接开始。</p>
+      <div class="rowset">
+        <button type="button" class="btn go sm" id="crsA">鼓课 A · 32 条</button>
+        <button type="button" class="btn ghost sm" id="crsB">鼓课 B · 22 条</button>
+        <span class="hint" id="crsHint">选一组开始</span>
+      </div>
+      <div class="grid2" id="crsGrid" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-shelf" hidden>
+    <div class="ph">
+      <h2>我的谱架：把整首鼓谱导进来练</h2>
+      <p>鼓谱拍了照，先让 AI 按提示词转成文本，再贴到这里。保存后可以随时回来练：自己定速度、从任意一小节开始、只循环某一段。</p>
+    </div>
+    <div class="shelfhead"><h3>已导入的鼓谱</h3><span class="hint" id="shelfCount"></span></div>
+    <div class="shelfgrid" id="shelfList"></div>
+
+    <div class="impwrap" id="impCard">
+      <div class="card imp">
+        <div class="cardh">
+          <h3><span class="stepn">2</span>贴入文本鼓谱</h3>
+          <div class="rowset">
+            <button type="button" class="btn ghost sm" id="impSample">填入示例</button>
+            <button type="button" class="btn ghost sm" id="impClear">清空</button>
+          </div>
+        </div>
+        <p class="note edit-note" id="impEditing" hidden>正在修改「<b id="impEditingName"></b>」，保存会覆盖原来那首。<button type="button" class="linkb" id="impCancel">改成另存为新的一首</button></p>
+        <textarea class="codebox tall" id="impText" spellcheck="false" placeholder="把 AI 回复的整个代码块粘贴到这里，例如：
+# 我的歌
+bpm=90
+
+[主歌 x2]
+HH: x-x-x-x-x-x-x-x- | x-x-x-x-x-x-x-x-
+SD: ----x-------x--- | ----x-------x---
+KD: x-------x-x----- | x-------x-x-----"></textarea>
+        <div class="rowset">
+          <button type="button" class="btn go" id="impCheck">检查并试听</button>
+          <button type="button" class="btn" id="impSave">保存到谱架</button>
+        </div>
+        <div id="impReport" aria-live="polite"></div>
+        <details class="fmt">
+          <summary>文本鼓谱怎么写</summary>
+          <ul>
+            <li>开头三行：<code># 曲名</code>、<code>bpm=90</code>、<code>beats=4</code>（每小节几拍，可省略）。</li>
+            <li>每行一面鼓：<code>代号: 小节 | 小节 | …</code>。代号 <code>CC</code> 吊镲、<code>RD</code> 叮叮镲、<code>HH</code> 踩镲、<code>HP</code> 踩镲脚、<code>S1</code> 高嗵、<code>S2</code> 中嗵、<code>FT</code> 落地嗵、<code>SD</code> 军鼓、<code>KD</code> 底鼓；也认 BD、Kick、底鼓这类写法。</li>
+            <li>4/4 拍一小节 16 格（一格一个十六分音符），三连音小节 24 格。<code>x</code> 打、<code>-</code> 空、<code>o</code> 开镲、<code>g</code> 轻音。</li>
+            <li><code>[段落名]</code> 分段，<code>[副歌 x2]</code> 整段反复；一个小节写 <code>%</code> 表示和上一小节一样；同一面鼓可以分几行写，会自动接上。</li>
+            <li>可选的 <code>和弦: C | G | Am | F</code> 一小节一个，练习时会配上贝斯与和弦。</li>
+            <li>以 <code>//</code> 开头的行是注释。最多 400 小节。</li>
+          </ul>
+        </details>
+      </div>
+
+      <div class="card ai">
+        <h3><span class="stepn">1</span>拍照的鼓谱：让 AI 转成文本</h3>
+        <ol class="steps">
+          <li>点「复制提示词」。</li>
+          <li>打开你常用、能看图片的 AI 助手，把提示词和鼓谱照片一起发过去。照片拍正、拍全、别反光，一张一页。</li>
+          <li>把它回复的代码块整段复制，贴到左边，点「检查并试听」。听一遍、对照原谱看一眼，没问题再保存。</li>
+        </ol>
+        <div class="rowset"><button type="button" class="btn go sm" id="aiCopy">复制提示词</button><span class="hint">识别难免有错，下面的检查结果会提示可疑的小节</span></div>
+        <textarea class="codebox" id="aiPrompt" readonly spellcheck="false" aria-label="给 AI 的提示词"></textarea>
+      </div>
     </div>
   </section>
 
   <section class="panel" id="p-mine" hidden>
     <div class="ph">
-      <h2>我的鼓谱：想到什么节奏就录下来</h2>
-      <p>一格是一个十六分音符，一拍四格，深色竖线是拍线。点格子就能写谱；写完先听，再让「润色建议」看看哪里能更像首歌。</p>
+      <h2>写鼓谱：想到什么节奏就点出来</h2>
+      <p>一格是一个十六分音符，一拍四格，深色竖线是拍线。点格子就能写谱；写完先听，再让「润色建议」看看哪里能更像首歌。保存后放进「我的谱架」，和导入的鼓谱在一起。</p>
     </div>
     <div class="card">
       <div class="form" style="margin-top:0">
@@ -381,14 +708,14 @@ nav.tabs::-webkit-scrollbar-track{background:transparent}
         <button type="button" class="btn ghost" id="edAnalyze">润色建议</button>
         <button type="button" class="btn ghost" id="edPolish">一键润色</button>
         <button type="button" class="btn ghost" id="edUndo">撤销润色</button>
-        <button type="button" class="btn ghost" id="edSave">保存到我的鼓谱</button>
+        <button type="button" class="btn ghost" id="edSave">保存到谱架</button>
       </div>
       <div class="adv" id="edAdv"></div>
     </div>
 
     <div class="card" style="margin-top:14px">
-      <h3>文本谱：导入导出都走这里</h3>
-      <p class="note" style="margin-top:0">每行一面鼓，<b>HH=踩镲 SD=军鼓 KD=底鼓 S1=高嗵 S2=中嗵 FT=落地嗵 CC=吊镲 RD=叮叮镲</b>。一小节 16 格，用 | 分隔小节；x 打一下、- 空、o 开镲、g 轻音。文本框可直接长按全选复制。</p>
+      <h3>文本谱：和网格互相转换</h3>
+      <p class="note" style="margin-top:0">每行一面鼓，<b>HH=踩镲 SD=军鼓 KD=底鼓 S1=高嗵 S2=中嗵 FT=落地嗵 CC=吊镲 RD=叮叮镲</b>。一小节 16 格，用 | 分隔小节；x 打一下、- 空、o 开镲、g 轻音。整首长谱请到「我的谱架」导入。</p>
       <textarea class="codebox" id="edCode" spellcheck="false"></textarea>
       <div class="rowset">
         <button type="button" class="btn ghost sm" id="edCodeLoad">把文本框导入编辑区</button>
@@ -396,13 +723,6 @@ nav.tabs::-webkit-scrollbar-track{background:transparent}
       </div>
     </div>
 
-    <div class="ph" style="margin-top:20px">
-      <h2>我存下的鼓谱</h2>
-      <p>保存在当前小工具内。点一首就装进编辑区，可以直接改再播放。</p>
-    </div>
-    <div class="grid2" id="mineList">
-      <div class="card"><h3>还没有存下的鼓谱</h3><p class="note">在编辑区写好之后点「保存到我的鼓谱」。</p></div>
-    </div>
   </section>
 
   <section class="panel" id="p-metro" hidden>
@@ -496,6 +816,7 @@ nav.tabs::-webkit-scrollbar-track{background:transparent}
         <ol>
           <li>先把鼓位点熟：认错鼓比打不准更耽误事。</li>
           <li>鼓课 A 是读谱地基，A1–A8 能连着打对再去打 B。</li>
+          <li>整首歌按曲库里的 5 步练：先听，再分声部，最后原速。</li>
           <li>鼓课 B 每条先用 60 BPM 打三遍，再加 4–5 BPM。</li>
           <li>嘴里数「1 e &amp; a」，能数出声的节奏才是真的会了。</li>
           <li>自己录谱时先写军鼓和底鼓的骨架，再补踩镲和镲片。</li>
@@ -590,7 +911,7 @@ nav.tabs::-webkit-scrollbar-track{background:transparent}
   </section>
 </main>
 
-<footer>鼓点闯关 · 电子鼓、鼓课谱与鼓谱工坊，鼓声全部由浏览器实时合成，不加载任何外部音频或字体。</footer>
+<footer>鼓点闯关 · 融合了「鼓手修炼场」的曲库与练法。鼓声、贝斯与和弦全部由浏览器实时合成，不加载任何外部音频或字体。</footer>
 
 <div id="toast" role="status"><span></span></div>
 
@@ -602,6 +923,7 @@ nav.tabs::-webkit-scrollbar-track{background:transparent}
   </div>
 </div>
 
+<script src="./songs.js"></script>
 <script src="./app.js"></script>
 <script src="./room.js"></script>
 </body>

@@ -253,25 +253,26 @@ img.art{object-fit:cover}
     </div>
   </article>
 
-  <article class="game" id="drummer-bootcamp">
-    <button class="cover cv-dr" data-play="https://yuyuyuzero.github.io/drummer-bootcamp/" data-name="鼓手修炼场" aria-label="开始 鼓手修炼场">
+  <article class="game" id="drum-quest">
+    <button class="cover cv-dr" data-play="demos/drum-quest-band/" data-name="鼓点闯关" aria-label="开始 鼓点闯关">
       <canvas class="art" data-art="dr" aria-hidden="true"></canvas><span class="play">▶ 开始</span>
-      <span class="ct"><b>鼓手修炼场</b><span>DRUMMER BOOTCAMP</span></span>
+      <span class="ct"><b>鼓点闯关</b><span>DRUM QUEST</span></span>
     </button>
     <div class="info">
-      <div class="top"><h3>鼓手修炼场</h3><span class="style">红色烤漆 · 黄铜镲片</span></div>
-      <p class="quote">「从四分音符到前八后十六，一拍一拍练成高手。」</p>
+      <div class="top"><h3>鼓点闯关</h3><span class="style">红色烤漆 · 黄铜镲片</span></div>
+      <p class="quote">「先把一拍打稳，再把一首歌打完。」</p>
       <div class="cols">
-        <div><h4>背景</h4><p>学架子鼓，第一道坎往往不是手速，而是家里没有鼓、身边没人带，也听不出自己哪一下打早了。这里把一套红色架子鼓搬进浏览器：键盘上每个键对应一个鼓件，跟着鼓谱打原创练习曲和 7 首完整的流行歌曲，贝斯与和弦跟着底鼓一起走，像在和乐队排练。</p></div>
-        <div><h4>设计思路</h4><p>照着上鼓课的顺序来：先认鼓位，再练节奏型，最后进歌曲。一首歌拆成前奏、主歌、副歌这些段落，可以只循环其中一段；可以先只打镲，再加军鼓，再加双脚，其余声部自动伴奏；速度先降到原速的六七成，每遍自动加一点，直到原速。每一下都按毫秒判定准不准，节拍器、延迟校准这些练习工具也都在同一个页面里。</p></div>
+        <div><h4>背景</h4><p>学架子鼓，第一道坎往往不是手速，而是家里没有鼓、身边没人带，也听不出自己哪一下打早了。这里把一套红色架子鼓搬进浏览器：键盘或手指敲鼓面，音符滑到鼓皮上时打下去，每一下都按毫秒判定。手里有一张想练的鼓谱？拍下来交给 AI 转成文本，导进来就能跟着练。</p></div>
+        <div><h4>设计思路</h4><p>照着上鼓课的顺序来：先认鼓位，再闯关把节奏型打稳，最后进整首歌。歌曲拆成前奏、主歌、副歌，可以只循环一段，或者从任意一小节开始；可以先只打镲，再加军鼓，再加双脚，其余声部自动伴奏；速度先降到六七成，每遍自动加一点直到原速。练的时候上面是跑道，下面是五线谱，光标一直告诉你打到了哪里。</p></div>
       </div>
       <div><h4>特点</h4><ul class="feat">
-        <li>7 首完整流行歌曲：抒情、摇滚、中国风、R&amp;B、电子、民谣、嘻哈，每首配 5 步练法</li>
-        <li>15 关节奏闯关，从四分音符一路练到三连音</li>
-        <li>分声部练习、逐遍提速、单段循环，还能录入自己的歌</li>
-        <li>鼓声、伴奏和节拍器全部实时合成，不加载音频文件</li>
+        <li>14 关节奏闯关，从四分音符一路练到三连音，按准确率给星</li>
+        <li>7 首完整流行歌带贝斯与和弦伴奏，每首配 5 步练法；另有风格练习曲、34 条律动与过门、54 条鼓课讲义</li>
+        <li>拍照导入鼓谱：复制提示词给 AI 转成文本，贴进来检查、试听、存进谱架</li>
+        <li>自定速度、自选起止小节、分声部练、逐遍提速、单段循环</li>
+        <li>还有节拍器、写鼓谱网格和多人乐队房间；所有声音实时合成</li>
       </ul></div>
-      <div class="foot"><span class="meta">7 首歌 · 15 关 · 键盘 / 触屏</span><div class="actions"><button class="btn" data-play="https://yuyuyuzero.github.io/drummer-bootcamp/" data-name="鼓手修炼场">开始游戏</button><a class="btn ghost" href="https://yuyuyuzero.github.io/drummer-bootcamp/" target="_blank" rel="noopener">新窗口</a></div></div>
+      <div class="foot"><span class="meta">14 关 · 7 首整歌 · 鼓谱导入 · 键盘 / 触屏</span><div class="actions"><button class="btn" data-play="demos/drum-quest-band/" data-name="鼓点闯关">开始游戏</button><a class="btn ghost" href="demos/drum-quest-band/" target="_blank" rel="noopener">新窗口</a></div></div>
     </div>
   </article>
 
@@ -644,7 +645,7 @@ img.art{object-fit:cover}
     g.fillStyle='#F2CDA8';g.beginPath();g.arc(f[0],f[1]-a*.92-hop,a*.19,0,7);g.fill();
     g.fillStyle='#FFC24D';g.beginPath();g.arc(f[0],f[1]-a*.98-hop,a*.21,Math.PI,0);g.fill();g.fillRect(f[0]-a*.26,f[1]-a*.99-hop,a*.52,a*.06);
   }
-  // 鼓手修炼场：音符滑向鼓皮，旁边是摆动的节拍器
+  // 鼓点闯关：音符滑向鼓皮，旁边是摆动的节拍器
   function drArt(g,w,h,t){
     const T=560,s=t/T,ly=h*.34,lh=Math.max(34,h*.15),lx0=w*.07,lx1=w*.94,tx=w*.17,sp=w*.17,pat=[[0],[0,.5],[0,.5,.75],[0,.25,.5,.75]];
     g.fillStyle='rgba(255,255,255,.06)';g.beginPath();g.roundRect?g.roundRect(lx0,ly-lh/2,lx1-lx0,lh,lh/2):g.rect(lx0,ly-lh/2,lx1-lx0,lh);g.fill();
