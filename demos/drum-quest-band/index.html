@@ -660,7 +660,8 @@ KD: x-------x-x----- | x-------x-x-----"></textarea>
             <li>开头三行：<code># 曲名</code>、<code>bpm=90</code>、<code>beats=4</code>（每小节几拍，可省略）。</li>
             <li>每行一面鼓：<code>代号: 小节 | 小节 | …</code>。代号 <code>CC</code> 吊镲、<code>RD</code> 叮叮镲、<code>HH</code> 踩镲、<code>HP</code> 踩镲脚、<code>S1</code> 高嗵、<code>S2</code> 中嗵、<code>FT</code> 落地嗵、<code>SD</code> 军鼓、<code>KD</code> 底鼓；也认 BD、Kick、底鼓这类写法。</li>
             <li>4/4 拍一小节 16 格（一格一个十六分音符），三连音小节 24 格。<code>x</code> 打、<code>-</code> 空、<code>o</code> 开镲、<code>g</code> 轻音。</li>
-            <li><code>[段落名]</code> 分段，<code>[副歌 x2]</code> 整段反复；一个小节写 <code>%</code> 表示和上一小节一样；同一面鼓可以分几行写，会自动接上。</li>
+            <li><code>[段落名]</code> 分段，<code>[副歌 x2]</code> 整段反复；一个小节写 <code>%</code> 表示和上一小节一样。</li>
+            <li>长段落按原谱一行一组写：每组把用到的鼓各写一行，下一组再各写一行，会接在后面。某个鼓在这一组里不打，最好也写一行 <code>-</code> 占位；漏写了也会按组对齐，不会错位。</li>
             <li>可选的 <code>和弦: C | G | Am | F</code> 一小节一个，练习时会配上贝斯与和弦。</li>
             <li>以 <code>//</code> 开头的行是注释。最多 400 小节。</li>
           </ul>

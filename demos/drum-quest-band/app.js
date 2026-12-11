@@ -437,7 +437,23 @@
     var res = { chart: null, warnings: [], errors: [], notes: [] };
     var meta = { name: '', bpm: 0, beats: 4 };
     var blocks = [], cur = null, bad = { bad: 0 }, unknown = [], lastBar = {};
-    function block(name, rep) { cur = { name: name, rep: rep, rows: {}, chords: [] }; blocks.push(cur); }
+    function block(name, rep) { cur = { name: name, rep: rep, rows: {}, chords: [], seen: {}, last: '', gs: 0, groups: 0, gshort: [] }; blocks.push(cur); }
+    /* 按谱面一行一组对齐：同一个鼓（不是紧接着续写）再次出现，说明进入了原谱的下一行。
+       新的一组从上一组最长的位置开始，这一组里第一次出现的鼓会先补休止再接上，
+       所以 AI 在某一行省略了整行休止的鼓，也不会错位。 */
+    function groupFor(code) {
+      if (cur.seen[code] && cur.last !== code) {
+        var mx = 0, c, sh = [];
+        for (c in cur.rows) if (own(cur.rows, c) && cur.rows[c].length > mx) mx = cur.rows[c].length;
+        for (c in cur.seen) if (own(cur.seen, c) && cur.rows[c] && cur.rows[c].length < mx) sh.push(c);
+        cur.groups++;
+        if (sh.length) cur.gshort.push('第 ' + cur.groups + ' 行的 ' + sh.join('、'));
+        cur.gs = mx;
+        cur.seen = {};
+      }
+      cur.seen[code] = 1;
+      cur.last = code;
+    }
     String(text || '').split(/\r?\n/).forEach(function (raw, ln) {
       var line = raw.replace(/^\s+|\s+$/g, '');
       if (/^\/\//.test(line)) { var nt = line.replace(/^\/\/\s*/, ''); if (nt && res.notes.length < 8) res.notes.push(nt); return; }
@@ -474,12 +490,16 @@
       while (parts.length && !parts[parts.length - 1]) parts.pop();
       if (CHORD_KEYS[key] || CHORD_KEYS[m[1]]) {
         if (parts.length === 1) parts = parts[0].split(/\s+/);
+        groupFor('_CH');
+        while (cur.chords.length < cur.gs) cur.chords.push('');
         parts.forEach(function (c) { cur.chords.push(c === '-' || c === '%' ? '' : c); });
         return;
       }
       var code = ALIAS[key] || ALIAS[m[1].replace(/\s+/g, '')];
       if (!code) { unknown.push(ln + 1); return; }
+      groupFor(code);
       var row = cur.rows[code] || (cur.rows[code] = []);
+      if (row.length < cur.gs) { while (row.length < cur.gs) row.push(null); lastBar[code] = ''; }
       parts.forEach(function (p) {
         var bar;
         if (/^[%％／]+$/.test(p) || p === '//') bar = lastBar[code] || '';
@@ -496,7 +516,8 @@
       var codes = Object.keys(bk.rows), nb = 0, k, b, L, c;
       codes.forEach(function (c2) { if (bk.rows[c2].length > nb) nb = bk.rows[c2].length; });
       if (!nb) { if (bk.name) res.warnings.push('段落「' + bk.name + '」里没有鼓的行，已跳过。'); return; }
-      var short = codes.filter(function (c2) { return bk.rows[c2].length < nb; });
+      var short = codes.filter(function (c2) { return bk.rows[c2].length < nb && bk.seen[c2]; });
+      if (bk.gshort.length) res.warnings.push('段落「' + (bk.name || '第 ' + (bi + 1) + ' 段') + '」' + bk.gshort.join('；') + ' 比同一行的其他鼓少写了小节，按休止补齐。');
       if (short.length) res.warnings.push('段落「' + (bk.name || '第 ' + (bi + 1) + ' 段') + '」有 ' + nb + ' 小节，但 ' + short.join('、') + ' 只写了 ' + short.map(function (c2) { return bk.rows[c2].length; }).join('/') + ' 小节，后面按休止补齐。');
       var barsOut = [];
       for (b = 0; b < nb; b++) {
@@ -2148,8 +2169,8 @@
     '2. 这一小节里只要出现三连音，这一小节的所有鼓都改成每拍 6 格（4/4 拍就是 24 格）：八分三连音占每拍的第 1、3、5 格，十六分三连音 6 格都占。其他小节仍然写 16 格。',
     '3. 符号：x = 打一下；- = 不打；o = 开镲（只用在 HH，符头上方有小圆圈）；g = 轻音（只用在 SD，括号里的军鼓）。重音记号、装饰音、闪音、滚奏的第一下都按 x 记。',
     '4. 一个音只记在它开始的那一格，后面的时值用 - 补满。一拍里常见写法：四分音符 x---，两个八分 x-x-，前八后十六 x-xx，前十六后八 xxx-，附点八分 + 十六分 x--x，四个十六分 xxxx，八分休止 + 八分 --x-。',
-    '5. 小节之间用 | 分隔。一行写 4 个小节左右；太长就换行，再写一次同一个代号，内容会自动接在后面。',
-    '6. 同一个段落里，每个鼓的小节数必须一样；同一个小节里，每个鼓的格数必须一样。某个鼓在某小节没有音，也要写满 - 占位。',
+    '5. 小节之间用 | 分隔。长的段落按原谱的一行一组来写：每组 4 小节左右，组里把这一段用到的每个鼓各写一行；下一组再把这些鼓按同样的顺序各写一行，会自动接在上一组后面（见示例里的 [副歌]）。',
+    '6. 每一组里所有鼓的小节数必须一样。某个鼓在这一组里一下都不打，也要写一行全是 - 的占位，不要省略这一行。同一个小节里，每个鼓的格数必须一样。',
     '',
     '【段落与反复】',
     '- 按谱上的段落标记分段（前奏 / 主歌 / 副歌 / Intro / Verse / Chorus / A / B……），写成 [段落名]；谱上没有段落标记，就按谱面的行分成 [第1行] [第2行]……',
@@ -2178,6 +2199,17 @@
     'S1: ---------------- | % | ---------------- | ------------xx--',
     'FT: ---------------- | % | ---------------- | --------------xx',
     'KD: x-------x-x----- | % | x-------x-x----- | x---------------',
+    '',
+    '[副歌]',
+    '// 8 小节分两组写：第一组是第 1–4 小节，第二组是第 5–8 小节；军鼓在第一组没有音，也照样写一行 - 占位',
+    'CC: x--------------- | ---------------- | ---------------- | ----------------',
+    'HH: --x-x-x-x-x-x-x- | x-x-x-x-x-x-x-x- | % | %',
+    'SD: ---------------- | % | % | %',
+    'KD: x-------x-x----- | % | % | %',
+    'CC: ---------------- | ---------------- | ---------------- | ----------------',
+    'HH: x-x-x-x-x-x-x-x- | % | % | x-x-x-x---------',
+    'SD: ----x-------x--- | % | % | ----x---xxxx----',
+    'KD: x-------x-x----- | % | % | x---------------',
     '',
     '现在开始转写我发的鼓谱。有多张图片就按顺序全部写进同一个代码块。'
   ].join('\n');
